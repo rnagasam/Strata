@@ -164,6 +164,17 @@ theorem Map.fmap_insert [DecidableEq α] (f : β → γ) (m : Map α β) (k : α
     split <;> simp
     congr
 
+theorem Map.fmap_congr {f g : β → γ} (m : Map α β)
+    (h : ∀ p : α × β, List.Mem p m → f p.2 = g p.2) :
+    Map.fmap f m = Map.fmap g m := by
+  induction m with
+  | nil => rfl
+  | cons p rest ih =>
+    simp only [Map.fmap, List.map_cons]
+    congr 1
+    · congr 1; exact h p (.head _)
+    · exact ih (fun q hq => h q (.tail _ hq))
+
 theorem Subst.applyCtx_addVar (S : Subst) (Γ : Ctx) (x : String) (σ : Scheme) :
     S.applyCtx (Γ.addVar x σ) = (S.applyCtx Γ).addVar x (S.applyScheme σ) := by
     simp [Subst.applyCtx, Ctx.addVar, Map.fmap_insert]

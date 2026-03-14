@@ -50,7 +50,7 @@ def Subst.compose (S₂ S₁ : Subst) : Subst :=
   (S₁.fmap (S₂.apply ·)) ++ S₂
 
 def Subst.applyScheme (S : Subst) (σ : Scheme) : Scheme :=
-  let S' : Subst := S.filter (fun (v, _) => v ∉ σ.vars)
+  let S' : Subst := S.filter (fun p => !decide (p.1 ∈ σ.vars))
   ⟨σ.vars, S'.apply σ.body⟩
 
 def Subst.applyCtx (S : Subst) (Γ : Ctx) : Ctx :=

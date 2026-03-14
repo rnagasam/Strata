@@ -421,6 +421,12 @@ def unifyList (as bs : List Ty) : Except String Subst :=
 /-- If `unify s t` succeeds with `S`, then `S` unifies `s` and `t`. -/
 axiom unify_sound (h : unify s t = .ok S) : S.apply s = S.apply t
 
+/-- The domain and range of the unification substitution only involve
+    variables from the input types. -/
+axiom unify_vars (h : unify s t = .ok S) :
+    (∀ α, S.find? α ≠ none → α ∈ s.freeVars ++ t.freeVars) ∧
+    (∀ α ∈ substFreeVars S, α ∈ s.freeVars ++ t.freeVars)
+
 
 -- Top-level counterexample: reachable from unify
 -- unify (.con "g" [.var 0, .var 0]) (.con "g" [.var 2, .con "f" [.var 0, .var 1]])

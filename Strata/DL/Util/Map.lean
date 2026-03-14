@@ -144,6 +144,17 @@ theorem Map.find?_mem_values [DecidableEq α] (m : Map α β)
     · -- Case: head.fst ≠ k
       simp [Map.values]; right; exact ih h
 
+theorem Map.find?_mem [DecidableEq α] (m : Map α β)
+  (h : Map.find? m k = some v) :
+  List.Mem (k, v) m := by
+  induction m with
+  | nil => simp [Map.find?] at h
+  | cons head tail ih =>
+    simp [Map.find?] at h; split at h
+    · rename_i hk; obtain rfl := Option.some.inj h
+      cases head with | mk a b => simp at hk; subst hk; exact .head _
+    · exact .tail _ (ih h)
+
 theorem Map.find?_of_not_mem_values [DecidableEq α] (S : Map α β)
   (h1 : Map.find? S i = none) : i ∉ Map.keys S := by
   induction S; all_goals simp_all [Map.keys]
