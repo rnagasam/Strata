@@ -1,0 +1,304 @@
+[32mAll tools are now trusted ([0m[31m![0m[32m). Kiro will execute tools without asking for confirmation.[0m
+Agents can sometimes do unexpected things so understand the risks.
+
+Learn more at [38;5;141mhttps://kiro.dev/docs/cli/chat/security/#using-tools-trust-all-safely[0m
+
+
+[38;5;12m[1m📷 Checkpoints are enabled! (took 0.41s)
+
+[0m
+[38;5;252m[0m[?25l[38;5;141m> [0m[0m[0m
+[0m[0m
+Let me analyze the [38;5;10munify_domDisjoint[0m lemma carefully.[0m[0m
+[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: The lemma to prove is:
+
+```lean
+theorem unify_domDisjoint (h : unify s t = .ok S) (α : Nat)
+    (hs : α ∉ s.freeVars) (ht : α ∉ t.freeVars) :
+    S.find? α = none
+```
+
+This says: if `unify s t` succeeds producing substitution `S`, and `α` is not free in either `s` or `t`, then `S` does not map `α` (i.e., `S.find? α = none`).
+
+I need to understand the `unify` function and the relevant types. Let me look at the codebase to understand the definitions.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[?25l[0m[0mSearching for symbols matching: [38;5;141m"unify"[0m in [38;5;244m/local/home/rnagasam/Strata-HM[0m[38;5;244m (using tool: code)[0mSearching for symbols matching: [38;5;141m"freeVars"[0m [[38;5;12mlimit=10[0m] in [38;5;244m/local/home/rnagasam/Strata-HM[0m[38;5;244m (using tool: code)[0m
+
+⠋ Loading...
+⠙ Loading...
+⠹ Loading...[2K[1G[1A[?25l
+No symbols found (scoped to: /local/home/rnagasam/Strata-HM)
+[38;5;244m - Completed in 0.169s[0m
+
+
+
+⠋ Loading...
+⠙ Loading...[2K[1G[1A[?25l
+No symbols found (scoped to: /local/home/rnagasam/Strata-HM)
+[38;5;244m - Completed in 0.89s[0m
+
+[?25l[0m[?25l[0m[0mSearching for files: [38;5;141m**/*.lean[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m[38;5;244m (using tool: glob)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m479 files[0m under /local/home/rnagasam/Strata-HM (result is truncated)
+[38;5;244m - Completed in 0.15s[0m
+
+[?25l[0m[?25l[0m[0mSearching for files: [38;5;141m**/HM/**/*.lean[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m[38;5;244m (using tool: glob)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m12 files[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.15s[0m
+
+[?25l[0m[?25l[?25l[?25l[0m[0mGetting symbols from: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Unify.lean[0m [[38;5;12mtop_level=true[0m][38;5;244m (using tool: code)[0mGetting symbols from: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Ty.lean[0m [[38;5;12mtop_level=true[0m][38;5;244m (using tool: code)[0mGetting symbols from: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean[0m [[38;5;12mtop_level=true[0m][38;5;244m (using tool: code)[0m
+
+⠋ Loading...[2K[1G[1A[?25l
+Failed to get document symbols: [38;5;9mUnsupported file extension: lean
+[0m[38;5;244m - Completed in 0.8s[0m
+
+
+
+⠋ Loading...[2K[1G[1A[?25l
+Failed to get document symbols: [38;5;9mUnsupported file extension: lean
+[0m[38;5;244m - Completed in 0.7s[0m
+
+
+
+⠋ Loading...[2K[1G[1A[?25l
+Failed to get document symbols: [38;5;9mUnsupported file extension: lean
+[0m[38;5;244m - Completed in 0.7s[0m
+
+[?25l[0m[?25l[0m[0mBatch fs_read operation with [38;5;141m3[0m operations[38;5;244m (using tool: read)[0m
+
+↱ Operation 1: Reading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Unify.lean[0m, all lines
+↱ Operation 2: Reading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Ty.lean[0m, all lines
+↱ Operation 3: Reading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean[0m, all lines
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m18169 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Unify.lean
+
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m6491 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Ty.lean
+
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m2911 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean
+
+ ⋮ 
+
+[38;5;244m- [0mSummary: 3 operations processed, 3 successful, 0 failed
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I understand the structure. Let me look at the `unify` function more carefully:
+
+```lean
+def unify (s t : Ty) : Except String Subst :=
+  (unifyOne (s, t) Subst.id).map (·.subst)
+```
+
+And `unifyOne` works on a constraint `(s, t)` with an accumulator substitution `S`:
+
+```lean
+def unifyOne (c : Constraint) (S : Subst) : Except String (ValidSubst [c] S) :=
+  match c with
+  | (.var n, t) =>
+    let t' := S.apply t
+    let s' := S.apply (.var n)
+    if s' == t' then .ok ⟨S, ...⟩
+    else if t'.occurs n then .error ...
+    else .ok ⟨(n, t') :: S, ...⟩
+  | (s, .var n) =>
+    let s' := S.apply s
+    let t' := S.apply (.var n)
+    if t' == s' then .ok ⟨S, ...⟩
+    else if s'.occurs n then .error ...
+    else .ok ⟨(n, s') :: S, ...⟩
+  | (.con n as, .con m bs) =>
+    if n = m ∧ as.length = bs.length then
+      match unifyCore (as.zip bs) S with
+      | .ok r => .ok ⟨r.subst, ...⟩
+      | .error e => .error e
+    else .error ...
+```
+
+So `unify s t` calls `unifyOne (s, t) []` (since `Subst.id = []`).
+
+The lemma says: if `unify s t = .ok S` and `α ∉ s.freeVars` and `α ∉ t.freeVars`, then `S.find? α = none`.
+
+The key insight is that the unification algorithm only introduces bindings for variables that appear in the input types. If `α` doesn't appear in either `s` or `t`, then the algorithm never creates a binding for `α`.
+
+Let me think about this more carefully. The `unifyOne` function:
+- For `(.var n, t)`: it may add `(n, t')` to S. Here `n` is a free var of `.var n`, so `n ∈ (.var n).freeVars`.
+- For `(s, .var n)`: it may add `(n, s')` to S. Here `n` is a free var of `.var n`, so `n ∈ (.var n).freeVars`.
+- For `(.con n as, .con m bs)`: it recurses on `as.zip bs`.
+
+So the domain of the output substitution is a subset of the free variables of the input constraint.
+
+Actually, let me think about this differently. The `ValidSubst` structure has a `bounded` field that says `substBounded cs subst oldS`, which means `substFreeVars newS ⊆ Constraints.vars cs ++ substFreeVars oldS`. But this is about the *range* (free vars in the range), not the *domain*.
+
+I need to prove something about the domain. Let me look at what bindings are added:
+- `(.var n, t)`: adds `(n, t')` where `n` is from the constraint
+- `(s, .var n)`: adds `(n, s')` where `n` is from the constraint
+- `(.con n as, .con m bs)`: recurses on `as.zip bs`
+
+So the domain of the output substitution is always a subset of the free variables of the input constraint plus the domain of the input substitution.
+
+Since `unify` starts with `Subst.id = []`, the domain of the output is a subset of the free variables of `(s, t)`, which is `s.freeVars ++ t.freeVars`.
+
+If `α ∉ s.freeVars` and `α ∉ t.freeVars`, then `α` is not in the domain, so `S.find? α = none`.
+
+This is the informal proof. Now let me think about how to formalize it.
+
+I need to prove a lemma about `unifyOne` and `unifyCore` that says the domain of the output substitution is bounded by the constraint variables plus the domain of the input substitution.
+
+Actually, let me look more carefully. The `unifyOne` function pattern matches on the constraint:
+1. `(.var n, t)`: checks if `S.apply (.var n) == S.apply t`. If equal, returns `S` unchanged. Otherwise, adds `(n, S.apply t)` to `S`. So the new binding has key `n`, which is in `(.var n).freeVars`.
+2. `(s, .var n)`: similar, adds `(n, S.apply s)` to `S`. Key `n` is in `(.var n).freeVars`.
+3. `(.con n as, .con m bs)`: recurses on `as.zip bs` with the same `S`.
+
+So the keys added are always variables from the constraint. The domain of the output is `domain(S) ∪ {keys from constraint vars}`.
+
+For `unify s t`, starting with `S = []`, the domain of the output is a subset of `s.freeVars ∪ t.freeVars`.
+
+Let me formalize this. I need a mutual induction on `unifyOne` and `unifyCore`.
+
+Actually, let me think about what approach to take. I could:
+1. Prove a general lemma about `unifyOne`/`unifyCore` that the domain is bounded
+2. Then derive `unify_domDisjoint` from it
+
+Let me look at the `Map.find?` definition to understand the domain.
+
+Actually, the key insight is simpler. Let me define "domain disjointness" as: for all `α` not in the constraint vars and not in the domain of the input `S`, `α` is not in the domain of the output.
+
+For `unify`, the input `S` is `[]`, so the domain of the input is empty. The constraint vars are `s.freeVars ++ t.freeVars`. So if `α ∉ s.freeVars` and `α ∉ t.freeVars`, then `α` is not in the domain of the output.
+
+Let me write the informal proof and the hint file.
+
+Actually wait - I need to be more careful. Let me re-read the problem statement:
+
+"Lemma to prove: **unify_domDisjoint** — `unify s t = .ok S → α ∉ s.freeVars → α ∉ t.freeVars → S.find? α = none`. Sorry'd helper."
+
+So this is a sorry'd helper in the Soundness file. I need to write an informal proof to the hint file.
+
+Let me write the informal proof.
+
+[38;5;244m - Completed in 0.53s[0m
+[38;5;12m[1m [1.1][0m[0m
+[?25l[0m[38;5;141m> [0mNow let me look at the [38;5;10mMap.find?[0m and understand the domain structure better:[0m[0m
+[?25l[0m[0m
+[?25l[0m[0mSearching for: [38;5;141mdef Map.find\?[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0mSearching for: [38;5;141mabbrev Map[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.50s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m2 matches[0m in [38;5;244m2 files[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.48s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/DL/Util/Map.lean[0m, from line [38;5;141m1[0m to [38;5;141m80[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m2070 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/DL/Util/Map.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I understand the full picture. `Map.find?` is a simple linear search on a list of pairs. The key insight for `unify_domDisjoint` is:
+
+1. `unify s t` calls `unifyOne (s, t) []` (since `Subst.id = []`)
+2. `unifyOne` only adds bindings `(n, ...)` where `n` is a variable that appears in the constraint
+3. `unifyCore` only adds bindings through `unifyOne` calls
+4. So the domain of the output substitution is a subset of the free variables of the input constraint
+5. If `α ∉ s.freeVars` and `α ∉ t.freeVars`, then `α` is not in the constraint variables, so `S.find? α = none`
+
+The proof strategy would be:
+- Prove a mutual lemma about `unifyOne` and `unifyCore` that says: if `α` is not in the constraint variables and `S.find? α = none`, then the output substitution also has `find? α = none`.
+- Then apply this to `unify` where the initial substitution is `[]` (so `find? α = none` trivially).
+
+The key tactics needed would be:
+- `fun_induction` or mutual induction on `unifyOne`/`unifyCore`
+- Case analysis on the constraint structure
+- `simp` with `Map.find?` lemmas
+
+Let me write the informal proof now.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me check the [38;5;10mConstraint.vars[0m definition and how free vars relate to the constraint:[0m[0m
+[?25l[0m[0m
+[?25l[0m[0mSearching for: [38;5;141mScheme.instantiate[0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0mSearching for: [38;5;141mdef Subst.id[0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m10 matches[0m in [38;5;244m3 files[0m under /local/home/rnagasam/Strata-HM/Strata/Experiment/HM (result is truncated)
+[38;5;244m - Completed in 0.10s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata-HM/Strata/Experiment/HM
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me check the [38;5;10mSoundnessLemmas.lean[0m file to see if there are already helper lemmas:[0m[0m
+[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/SoundnessLemmas.lean[0m, all lines[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m9860 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/SoundnessLemmas.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I have a good understanding. Let me also check if there's a `Map.find?_mem_values` or similar lemma, and look at the `Soundness.lean` file to see the exact location of the sorry.
+
+The lemma is:
+```lean
+theorem unify_domDisjoint (h : unify s t = .ok S) (α : Nat)
+    (hs : α ∉ s.freeVars) (ht : α ∉ t.freeVars) :
+    S.find? α = none
+```
+
+The proof approach:
+1. Unfold `unify` to get `unifyOne (s, t) Subst.id` 
+2. Prove a mutual lemma that `unifyOne` and `unifyCore` preserve domain disjointness: if `α` is not in the constraint variables and `S.find? α = none`, then the output substitution also has `find? α = none`.
+3. Apply with `Subst.id = []` where `[].find? α = none` trivially.
+
+The key observation for each case of `unifyOne`:
+- `(.var n, t)`: Either returns `S` unchanged, or adds `(n, S.apply t)`. Since `n ∈ (.var n).freeVars ⊆ constraint vars`, and `α ∉ constraint vars`, we have `n ≠ α`. So `((n, S.apply t) :: S).find? α = S.find? α = none`.
+- `(s, .var n)`: Similar, adds `(n, S.apply s)` where `n ∈ (.var n).freeVars`.
+- `(.con n as, .con m bs)`: Recurses on `as.zip bs`. The constraint vars of `as.zip bs` are a subset of the constraint vars of `(.con n as, .con m bs)`.
+
+For `unifyCore`:
+- `[]`: Returns `S` unchanged.
+- `c :: cs`: Calls `unifyOne c S` to get `S₁`, then `unifyCore cs S₁`. By IH on `unifyOne`, `S₁.find? α = none`. By IH on `unifyCore`, the final result also has `find? α = none`.
+
+This is a clean structural induction. Let me write the informal proof.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me check the [38;5;10mConstraint.vars[0m definition to confirm the free variable relationship:[0m[0m
+[?25l[0m[0mSearching: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Unify.lean[0m for pattern: [38;5;141mconstraint.vars[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mFound 9 matches for pattern 'Constraint.vars' in /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Unify.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mGood. Now I have all the information I need. Let me write the informal proof to the hint file.[0m[0m
+[?25l[0m[0mI'll create the following file: [38;5;141m/local/home/rnagasam/Strata-HM/hints/__unify_domDisjoint______unify_s_t____ok_S___α___s_freeVars___α___t_freeVars___S_find__α___none___Sorry_d_helper_.md[0m[38;5;244m (using tool: write)[0m
+
+[49m[38;5;10m+     1[0m:[38;5;10m[49m INFORMAL PROOF:
+[0m[49m[38;5;10m+     2[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     3[0m:[38;5;10m[49m Goal: If `unify s t = .ok S` and `α ∉ s.freeVars` and `α ∉ t.freeVars`, then `S.find? α = none`. That is, the output substitution of unification does not bind any variable that was absent from both input types.
+[0m[49m[38;5;10m+     4[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     5[0m:[38;5;10m[49m Approach: Unfold `unify` into `unifyOne (s, t) Subst.id`, then prove a stronger mutual lemma about `unifyOne`/`unifyCore`: if `α` is not in the constraint's free variables and `S.find? α = none`, then the output substitution also satisfies `find? α = none`. Apply this with `Subst.id = []` where `[].find? α = none` trivially.
+[0m[49m[38;5;10m+     6[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     7[0m:[38;5;10m[49m Steps:
+[0m[49m[38;5;10m+     8[0m:[38;5;10m[49m 1. Define the strengthened property: for `unifyOne c S` (resp. `unifyCore cs S`), if `α ∉ Constraint.vars c` (resp. `α ∉ Constraints.vars cs`) and `S.find? α = none`, then the output `.subst.find? α = none`.
+[0m[49m[38;5;10m+     9[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    10[0m:[38;5;10m[49m 2. Prove by mutual induction on `unifyOne`/`unifyCore`:
+[0m[49m[38;5;10m+    11[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    12[0m:[38;5;10m[49m    **unifyOne cases:**
+[0m[49m[38;5;10m+    13[0m:[38;5;10m[49m    - `(.var n, t)`: The function either returns `S` unchanged (if `S.apply (.var n) == S.apply t`) or returns `(n, S.apply t) :: S`. Since `α ∉ Constraint.vars (.var n, t) = [n] ++ t.freeVars`, we have `n ≠ α`. So `Map.find? ((n, S.apply t) :: S) α = Map.find? S α = none` (by `Map.find?` definition with `n ≠ α`).
+[0m[49m[38;5;10m+    14[0m:[38;5;10m[49m    - `(s, .var n)`: Symmetric. Adds `(n, S.apply s)` where `n ∈ (.var n).freeVars`, so `n ≠ α`, and `find?` passes through.
+[0m[49m[38;5;10m+    15[0m:[38;5;10m[49m    - `(.con n as, .con m bs)`: Recurses via `unifyCore (as.zip bs) S`. The constraint vars of `as.zip bs` are a subset of `Ty.varsOfList as ++ Ty.varsOfList bs = (.con n as).freeVars ++ (.con m bs).freeVars` (by `Constraints.vars_zip_subset`). Since `α` is not in the original constraint vars, it's not in the zip's vars either. Apply the IH for `unifyCore`.
+[0m[49m[38;5;10m+    16[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    17[0m:[38;5;10m[49m    **unifyCore cases:**
+[0m[49m[38;5;10m+    18[0m:[38;5;10m[49m    - `[]`: Returns `S` unchanged. Immediate.
+[0m[49m[38;5;10m+    19[0m:[38;5;10m[49m    - `c :: cs`: Calls `unifyOne c S` to get `S₁`, then `unifyCore cs S₁`. Since `α ∉ Constraints.vars (c :: cs)`, we have `α ∉ Constraint.vars c` and `α ∉ Constraints.vars cs`. By IH on `unifyOne`, `S₁.find? α = none`. By IH on `unifyCore`, the final result also has `find? α = none`.
+[0m[49m[38;5;10m+    20[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    21[0m:[38;5;10m[49m 3. Apply to `unify`: `unify s t` calls `(unifyOne (s, t) Subst.id).map (·.subst)`. We have `Subst.id = []`, so `Map.find? [] α = none`. The constraint vars are `s.freeVars ++ t.freeVars`, and `α` is in neither. By the mutual lemma, the output has `find? α = none`.
+[0m[49m[38;5;10m+    22[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    23[0m:[38;5;10m[49m Key tactics likely needed:
+[0m[49m[38;5;10m+    24[0m:[38;5;10m[49m - Mutual induction matching the `unifyOne`/`unifyCore` recursion (possibly via `fun_induction` or a custom mutual induction principle)
+[0m[49m[38;5;10m+    25[0m:[38;5;10m[49m - `simp [Map.find?, unify, Except.map]` to unfold definitions
+[0m[49m[38;5;10m+    26[0m:[38;5;10m[49m - Case splits on the `if` branches in `unifyOne`
+[0m[49m[38;5;10m+    27[0m:[38;5;10m[49m - `Constraints.vars_zip_subset` to relate zip constraint vars to con free vars
+[0m[49m[38;5;10m+    28[0m:[38;5;10m[49m - `List.mem_append`, `Constraint.vars`, `Constraints.vars` for membership reasoning
+[0m[49m[38;5;10m+    29[0m:[38;5;10m[49m - The key `Map.find?` fact: `Map.find? ((k, v) :: S) α = Map.find? S α` when `k ≠ α`
+[0m[K
+Creating: [38;5;141m/local/home/rnagasam/Strata-HM/hints/__unify_domDisjoint______unify_s_t____ok_S___α___s_freeVars___α___t_freeVars___S_find__α___none___Sorry_d_helper_.md[0m
+[38;5;244m - Completed in 0.56s[0m
+[38;5;12m[1m [1.2][0m[0m
+[?25l[0m[38;5;141m> [0mDONE: unify_domDisjoint[0m[0m[38;5;12m[1m✓ Created checkpoint 1
+
+[0m[0m
+[38;5;8m
+ ▸ Credits: 8.47 • Time: 2m 41s
+
+[0m[1G[0m[0m[?25h
+Exit code: 0

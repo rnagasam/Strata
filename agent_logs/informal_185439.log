@@ -1,0 +1,896 @@
+[32mAll tools are now trusted ([0m[31m![0m[32m). Kiro will execute tools without asking for confirmation.[0m
+Agents can sometimes do unexpected things so understand the risks.
+
+Learn more at [38;5;141mhttps://kiro.dev/docs/cli/chat/security/#using-tools-trust-all-safely[0m
+
+
+[38;5;12m[1m📷 Checkpoints are enabled! (took 0.41s)
+
+[0m
+[38;5;252m[0m[?25l[38;5;141m> [0m[0m[0m
+[0m[0m
+Let me start by understanding the exact proof state at the [38;5;10msorry[0m in [38;5;10mScheme.isInstanceOf_apply[0m.[0m[0m
+[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Let me find the exact line of the sorry in Scheme.isInstanceOf_apply and get the proof goal.
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mScheme.isInstanceOf_apply[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m3 matches[0m in [38;5;244m1 files[0m under current directory
+[38;5;244m - Completed in 0.48s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m499[0m to [38;5;141m530[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1504 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me get the proof goal at the sorry line:[0m[0m
+[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata-HM && grep -n "sorry" Strata/Experiment/HM/Soundness.lean | head -20[0m[38;5;244m (using tool: shell)[0m
+Purpose: Find all sorry lines
+
+340:  sorry
+528:  sorry
+739:    have l₁ : (S₂.applyAExpr ae₁).ctxCompat (S₂.applyCtx (S₁.applyCtx Γ)) := sorry
+740:    have l₂ : (S₃.applyAExpr (S₂.applyAExpr ae₁)).ctxCompat (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ))) := sorry
+741:    have l₃ : (S₃.applyAExpr (S₂.applyAExpr ae₁)).ctxCompat ((S₃.compose S₂).applyCtx (S₁.applyCtx Γ)) := sorry
+742:    have l₄ : (S₃.applyAExpr (S₂.applyAExpr ae₁)).ctxCompat (((S₃.compose S₂).compose S₁).applyCtx Γ) := sorry
+745:    have r₁ : (S₃.applyAExpr ae₂).ctxCompat (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ))) := sorry
+746:    have r₂ : (S₃.applyAExpr ae₂).ctxCompat ((S₃.compose S₂).applyCtx (S₁.applyCtx Γ)) := sorry
+747:    have r₃ : (S₃.applyAExpr ae₂).ctxCompat (((S₃.compose S₂).compose S₁).applyCtx Γ) := sorry
+787:      ((S₅.compose (S₄.compose (S₃.compose (S₂.compose S₁)))).applyCtx Γ) := sorry
+790:      ((S₅.compose (S₄.compose (S₃.compose (S₂.compose S₁)))).applyCtx Γ) := sorry
+793:      ((S₅.compose (S₄.compose (S₃.compose (S₂.compose S₁)))).applyCtx Γ) := sorry
+814:    have l₁ : (S₂.applyAExpr ae₁).ctxCompat (S₂.applyCtx (S₁.applyCtx Γ)) := sorry
+815:    have l₂ : (S₃.applyAExpr (S₂.applyAExpr ae₁)).ctxCompat (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ))) := sorry
+816:    have l₃ : (S₃.applyAExpr (S₂.applyAExpr ae₁)).ctxCompat ((S₃.compose S₂).applyCtx (S₁.applyCtx Γ)) := sorry
+817:    have l₄ : (S₃.applyAExpr (S₂.applyAExpr ae₁)).ctxCompat (((S₃.compose S₂).compose S₁).applyCtx Γ) := sorry
+819:    have r₁ : (S₃.applyAExpr ae₂).ctxCompat (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ))) := sorry
+820:    have r₂ : (S₃.applyAExpr ae₂).ctxCompat ((S₃.compose S₂).applyCtx (S₁.applyCtx Γ)) := sorry
+821:    have r₃ : (S₃.applyAExpr ae₂).ctxCompat (((S₃.compose S₂).compose S₁).applyCtx Γ) := sorry
+843:    have lifted : (S₂.applyAExpr ae₁).ctxCompat (S₂.applyCtx (S₁.applyCtx (Γ.addVar x (.mono (Ty.var n))))) := sorry
+[38;5;244m - Completed in 0.15s[0m
+
+[?25l[0m[38;5;141m> [0mThe sorry at line 528 is the one in [38;5;10mScheme.isInstanceOf_apply[0m. Let me use lean_goal to see the exact proof state:[0m[0m
+[?25l[0m[0mInvoking subagent: [38;5;141mkiro_default[0m with query: [38;5;141mUse lean_goal to get the proof state at line 528 in file /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: subagent)[0m[38;5;244m - Completed in 27.103s[0m
+
+[?25l[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[?25l
+⠋ Dividing up the work...
+⠙ Dividing up the work...
+⠹ Dividing up the work...
+⠸ Dividing up the work...
+⠼ Dividing up the work...
+⠴ Dividing up the work...
+⠦ Dividing up the work...
+⠧ Dividing up the work...
+⠇ Dividing up the work...
+⠏ Dividing up the work...
+⠋ Dividing up the work...
+⠙ Dividing up the work...
+⠹ Dividing up the work...
+⠸ Dividing up the work...
+⠼ Dividing up the work...
+⠴ Dividing up the work...
+⠦ Dividing up the work...
+⠧ Dividing up the work...
+⠇ Dividing up the work...
+⠏ Dividing up the work...
+⠋ Dividing up the work...
+⠙ Dividing up the work...
+⠹ Dividing up the work...
+⠸ Dividing up the work...
+⠼ Dividing up the work...
+⠴ Dividing up the work...
+⠦ Dividing up the work...
+⠧ Dividing up the work...
+⠇ Dividing up the work...
+⠏ Dividing up the work...
+⠋ Dividing up the work...
+⠙ Dividing up the work...
+⠹ Dividing up the work...
+⠸ Dividing up the work...
+⠼ Dividing up the work...
+⠴ Dividing up the work...
+⠦ Dividing up the work...
+⠧ Dividing up the work...
+⠇ Dividing up the work...
+⠏ Dividing up the work...
+⠋ Dividing up the work...
+⠙ Dividing up the work...
+⠹ Dividing up the work...[2K[1G[38;5;141m> [0m[0m[0m
+[0m[0m
+Let me pick up where I left off. The goal at the sorry (line 528) is:[0m[0m
+[0m[0m
+[38;5;10mv : Nat
+hv : v ∈ σ.vars
+hw : openAll w σ = mono τ
+⊢ ¬v ∈ τ.freeVars
+[0m[0m[0m
+[0m[0m
+I need to prove that bound variables of σ don't appear free in τ after [38;5;10mopenAll w σ = mono τ[0m. Let me first look at the relevant definitions to understand what lemmas might help.[0m[0m
+[?25l[0m[0m[38;5;11mTODO:
+[39m[38;5;10m[x] [3m[38;5;244mRead hint file for proof strategy[23m
+[38;5;10m[x] [3m[38;5;244mRead definitions of isInstanceOf, applyScheme, substFreeVars, openAll, Scheme.open[23m
+[0m[ ] Call lean_goal on the sorry line to see the proof state
+[0m[ ] Try initial tactic candidates (grind, simp, etc.)
+[0m[ ] Write the proof
+[0m[ ] Verify with lean_diagnostic_messages
+[0m[ ] Grep for remaining sorry in file
+[0m[ ] Update fix_plan.md[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;11mTODO:
+[39m[38;5;10m[x] [3m[38;5;244mCall lean_goal on the sorry line to see the proof state[23m
+[0m[ ] Try initial tactic candidates (grind, simp, etc.)[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me look at the [38;5;10mopenAll[0m and [38;5;10mScheme.open[0m definitions to understand the structure:[0m[0m
+[?25l[0m[0mSearching for symbols matching: [38;5;141m"openAll"[0m [[38;5;12mlimit=5[0m][38;5;244m (using tool: code)[0m
+
+⠋ Loading...
+⠙ Loading...
+⠹ Loading...[2K[1G[1A[?25l
+  1. [38;5;12mClass[0m [38;5;141mOp[0m at [38;5;141mTools/Python/strata/pythonast.py[0m:[38;5;244m35:1
+[0m[38;5;244m - Completed in 0.212s[0m
+[38;5;12m[1m [1.1][0m[0m
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mdef openAll[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;9m ❗ [0mNo matches found for pattern: [38;5;244mdef openAll[0m under current directory
+[38;5;244m - Completed in 0.48s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mopenAll[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m32 matches[0m in [38;5;244m3 files[0m under current directory (result is truncated)
+[38;5;244m - Completed in 0.48s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Ty.lean[0m, from line [38;5;141m170[0m to [38;5;141m200[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m887 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Ty.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: I need to prove: if `openAll w σ = mono τ` and `v ∈ σ.vars`, then `v ∉ τ.freeVars`.
+
+The key insight: `mono τ = ⟨[], τ⟩`, so `(openAll w σ).vars = []` and `(openAll w σ).body = τ`.
+
+I need a lemma that says: if `v ∈ σ.vars` and `openAll w σ = ⟨[], τ⟩`, then either:
+1. `v` was opened by some step in `w`, in which case `v` got substituted away (via `substVar`), or
+2. `v` remains in the result vars, but since result vars = [], this is impossible unless v was opened.
+
+Actually, let me think about this differently. The result of openAll has vars = []. Each `open` step either removes a var (if it matches) or leaves it. So after all opens, all original vars must have been removed. But that doesn't directly tell us about freeVars of the body.
+
+Wait, actually the key property is simpler. When `Scheme.open α τ` fires on a scheme with `α ∈ vars`, it does `body.substVar α τ`, which replaces all occurrences of `α` in body with `τ`. After substVar, `α` is no longer free in the new body (we have `Ty.substVar_removes_var` for this). But we also need to ensure that subsequent opens don't reintroduce `v`.
+
+Hmm, this is actually a non-trivial induction. Let me think about what approach would work.
+
+Actually, let me think about it more carefully. We have `openAll w ⟨σ.vars, σ.body⟩ = ⟨[], τ⟩`. The result body is τ. We need `v ∉ τ.freeVars` where `v ∈ σ.vars`.
+
+One approach: prove a general lemma that for any `v ∈ σ.vars`, if `openAll w σ = ⟨vars', body'⟩`, then either `v ∈ vars'` or `v ∉ body'.freeVars`. Since in our case `vars' = []`, we get `v ∉ τ.freeVars`.
+
+Actually, an even simpler approach: prove that `(openAll w σ).body.freeVars` only contains variables that are either:
+- free in σ.body but not in σ.vars (and not substituted away), or
+- introduced by the substitution values in w
+
+But `v ∈ σ.vars`, so if `v` was in `σ.body.freeVars`, it would have been substituted away when opened. And the substitution values in `w` are arbitrary types, so `v` could appear in them... unless we know something about `w`.
+
+Hmm, actually we don't know anything about `w` - it's existentially quantified. So `v` could appear in the values of `w`. But then `v` could end up in `τ.freeVars`.
+
+Wait, but the result has `vars = []`. Let me think again...
+
+Actually, let me think about a cleaner invariant. Consider the intermediate scheme after processing some prefix of `w`. Let's say we have `⟨vars_i, body_i⟩`. The key invariant is:
+
+For any `v ∈ σ.vars`: either `v ∈ vars_i` or `v ∉ body_i.freeVars`.
+
+Base case: `v ∈ σ.vars = vars_0`. ✓
+
+Inductive step: We apply `Scheme.open α τ` to `⟨vars_i, body_i⟩`.
+- If `α ∉ vars_i`: result is `⟨vars_i, body_i⟩`, invariant preserved.
+- If `α ∈ vars_i`: result is `⟨vars_i.removeAll [α], body_i.substVar α τ⟩`.
+  - If `v ∈ vars_i.removeAll [α]`: first disjunct holds. ✓
+  - If `v ∉ vars_i.removeAll [α]`: then either `v = α` or `v ∉ vars_i`.
+    - If `v ∉ vars_i`: by IH, `v ∉ body_i.freeVars`. Then `v ∉ (body_i.substVar α τ).freeVars`... wait, substVar could introduce `v` through `τ`! If `v ∈ τ.freeVars`, then substituting `α` with `τ` in `body_i` could introduce `v`.
+    
+Hmm, so this invariant doesn't hold in general. We need a stronger invariant or a different approach.
+
+Actually wait. Let me reconsider. The issue is that when we do `body_i.substVar α τ`, if `v ∈ τ.freeVars` and `α ∈ body_i.freeVars`, then `v` could appear in the result. But `v ∈ σ.vars`, and we're told nothing about the witness `w`.
+
+But actually, we DO know that the final result has `vars = []`. So ALL variables in `σ.vars` were removed. And the final body is `τ`. 
+
+Hmm, let me think about a concrete example. Suppose `σ = ⟨[1, 2], body⟩` and `w = [(1, Ty.var 2)]`. Then after opening with `(1, Ty.var 2)`:
+- `⟨[2], body.substVar 1 (Ty.var 2)⟩`
+Now `2` might be free in the body. Then opening with `(2, something)`:
+- `⟨[], (body.substVar 1 (Ty.var 2)).substVar 2 something⟩`
+After this, `2` is removed by `substVar 2 something`. So `2 ∉ result.body.freeVars`. ✓
+
+What if `w = [(1, Ty.var 2), (2, Ty.var 1)]`?
+- After `(1, Ty.var 2)`: `⟨[2], body.substVar 1 (Ty.var 2)⟩`
+- After `(2, Ty.var 1)`: `⟨[], (body.substVar 1 (Ty.var 2)).substVar 2 (Ty.var 1)⟩`
+Now is `1 ∉ result.body.freeVars`? Well, `substVar 2 (Ty.var 1)` could introduce `1` back! So `1` could be free in the result.
+
+But wait, `1 ∈ σ.vars` and we need `1 ∉ τ.freeVars`. In this case, `1` could be in `τ.freeVars`. So the lemma might actually be FALSE in general!
+
+Hmm, but the lemma `Scheme.isInstanceOf_apply` has the hypothesis `hfresh : ∀ α ∈ σ.vars, α < n`. This doesn't directly help with the sub-goal though, since `n` isn't used in the sub-goal.
+
+Wait, let me re-read the proof context more carefully. The goal is:
+```
+hfresh : ∀ (α : Nat), α ∈ σ.vars → α < n
+hrange : ∀ (α : Nat), α ∈ σ.vars → ¬α ∈ substFreeVars S
+hw : openAll w σ = mono τ
+v : Nat
+hv : v ∈ σ.vars
+⊢ ¬v ∈ τ.freeVars
+```
+
+So we have `hfresh` and `hrange` in context. But the sub-goal `¬v ∈ τ.freeVars` doesn't mention `S` or `n`. So `hfresh` and `hrange` shouldn't be needed.
+
+But as I showed above, the statement `openAll w σ = mono τ → v ∈ σ.vars → v ∉ τ.freeVars` is FALSE in general (the counterexample with `w = [(1, Ty.var 2), (2, Ty.var 1)]`).
+
+So either:
+1. There's an additional constraint I'm missing, or
+2. The proof approach needs to be different - maybe we don't need this sub-goal at all.
+
+Let me re-read the proof structure. The sorry is at the end of `Scheme.isInstanceOf_apply`. The proof has:
+1. Obtained `w, hw` from `hinst`
+2. Constructed `w'` and `S'`
+3. Used `openAll_apply_comm` to rewrite
+4. Reduced to showing `S'.apply τ = S.apply τ`
+5. Applied `Subst.apply_filter_eq` which needs `∀ v ∈ σ.vars, v ∉ τ.freeVars`
+
+So the current proof strategy requires this sub-lemma. But as I showed, it's not true in general. This means the proof strategy needs to be revised.
+
+Alternative approach: Instead of trying to show `S'.apply τ = S.apply τ` via `Subst.apply_filter_eq`, maybe we should take a different approach entirely.
+
+Actually wait, let me reconsider my counterexample. With `σ = ⟨[1, 2], body⟩` and `w = [(1, Ty.var 2), (2, Ty.var 1)]`:
+
+After `(1, Ty.var 2)`: Since `1 ∈ [1, 2]`, we get `⟨[2], body.substVar 1 (Ty.var 2)⟩` (removeAll [1] from [1,2] = [2]).
+
+After `(2, Ty.var 1)`: Since `2 ∈ [2]`, we get `⟨[], (body.substVar 1 (Ty.var 2)).substVar 2 (Ty.var 1)⟩`.
+
+Now `τ = (body.substVar 1 (Ty.var 2)).substVar 2 (Ty.var 1)`.
+
+Is `1 ∈ τ.freeVars`? If `body = Ty.var 1`, then:
+- `body.substVar 1 (Ty.var 2) = Ty.var 2`
+- `(Ty.var 2).substVar 2 (Ty.var 1) = Ty.var 1`
+- So `τ = Ty.var 1` and `1 ∈ τ.freeVars`. ✓ (the lemma is false!)
+
+So the sub-goal IS false in general. The proof approach in the file is flawed at this point.
+
+What's the correct approach? We need to show `(S.applyScheme σ).isInstanceOf (S.apply τ)` without needing `v ∉ τ.freeVars`.
+
+Let me think about this differently. We have:
+- `openAll w σ = mono τ`
+- `S' = S.filter (fun p => p.1 ∉ σ.vars)`
+- `w' = w.map (fun p => (p.1, S'.apply p.2))`
+
+We want: `openAll w' (S.applyScheme σ) = mono (S.apply τ)`
+
+`S.applyScheme σ = ⟨σ.vars, S'.apply σ.body⟩`
+
+Using `openAll_apply_comm`:
+`openAll w' ⟨σ.vars, S'.apply σ.body⟩ = ⟨(openAll w ⟨σ.vars, σ.body⟩).vars, S'.apply (openAll w ⟨σ.vars, σ.body⟩).body⟩`
+
+Since `openAll w σ = mono τ = ⟨[], τ⟩`:
+`= ⟨[], S'.apply τ⟩`
+
+We need this to equal `⟨[], S.apply τ⟩`, i.e., `S'.apply τ = S.apply τ`.
+
+For `S'.apply τ = S.apply τ`, we need that for every variable `v` free in `τ`, `S'.find? v = S.find? v`. Since `S'` filters out keys in `σ.vars`, we need that no variable free in `τ` is in `σ.vars`. But as shown, this can be false.
+
+So the approach needs to change. Instead of using `S' = S.filter (fun p => p.1 ∉ σ.vars)`, maybe we should use a different witness.
+
+Alternative: use `w' = w.map (fun p => (p.1, S.apply p.2))` (apply full S, not filtered S'). Then we need `openAll w' (S.applyScheme σ) = mono (S.apply τ)`.
+
+But `S.applyScheme σ = ⟨σ.vars, S'.apply σ.body⟩` where `S' = S.filter (...)`. So we'd need `openAll_apply_comm` with `S'` for the body but `S` for the witness values. That doesn't match.
+
+Hmm, let me think about this more carefully. What if we don't filter S at all for the witness, but still use the filtered S for the body?
+
+Actually, the fundamental issue is that `applyScheme` uses the filtered substitution. So the body of the applied scheme is `S'.apply σ.body`. We need to find `w'` such that `openAll w' ⟨σ.vars, S'.apply σ.body⟩ = ⟨[], S.apply τ⟩`.
+
+The `openAll_apply_comm` lemma gives us:
+`openAll (w.map (fun p => (p.1, S'.apply p.2))) ⟨σ.vars, S'.apply σ.body⟩ = ⟨(openAll w σ).vars, S'.apply (openAll w σ).body⟩ = ⟨[], S'.apply τ⟩`
+
+So we get `⟨[], S'.apply τ⟩` but need `⟨[], S.apply τ⟩`.
+
+The gap is `S'.apply τ` vs `S.apply τ`. These differ only on variables in `σ.vars`. If some `v ∈ σ.vars` is free in `τ`, then `S'.find? v = none` (filtered out) but `S.find? v` might be `some t`.
+
+So we need either:
+1. No `v ∈ σ.vars` is free in `τ` (which is false in general), or
+2. For all `v ∈ σ.vars` that are free in `τ`, `S.find? v = none` (so filtering doesn't matter).
+
+Condition 2 is interesting. We have `hrange : ∀ α ∈ σ.vars, α ∉ substFreeVars S`. But we need `S.find? α = none`, which is about the domain, not the range.
+
+Hmm, we don't have a domain condition. We have `hfresh : ∀ α ∈ σ.vars, α < n`. This says σ.vars are "small" numbers. But we don't know anything about S's domain.
+
+Wait, actually, in the HM algorithm context, the substitution S comes from unification, and the scheme variables are fresh. So S shouldn't map any scheme variable. But we don't have that as a hypothesis here.
+
+Let me look at how `isInstanceOf_apply` is called to see if there's an additional hypothesis we could add:
+
+Looking at lines 547 and 552, it's called as:
+```
+Scheme.isInstanceOf_apply S σ t n hinst (hfreshV x σ hfind) (hrangeV x σ hfind)
+```
+
+The signature is:
+```
+(hinst : σ.isInstanceOf τ)
+(hfresh : ∀ α ∈ σ.vars, α < n)
+(hrange : ∀ α ∈ σ.vars, α ∉ substFreeVars S)
+```
+
+We might need an additional hypothesis like `∀ α ∈ σ.vars, S.find? α = none` (domain disjointness). Let me check if the callers can provide this.
+
+Actually, looking at the call sites in `AExpr.ctxCompat_applyAExpr`:
+- `hfreshV x σ hfind` gives freshness
+- `hrangeV x σ hfind` gives range disjointness
+
+Is there also domain disjointness available? Let me look at the hypotheses of `ctxCompat_applyAExpr`... it has `hfreshV`, `hfreshO`, `hrangeV`, `hrangeO`. No domain disjointness.
+
+But wait - in the HM algorithm, when we have a context Γ with scheme σ, and a substitution S from W, the scheme variables are ≥ n (the counter at the time the scheme was created), and S only maps variables < n (since unification only produces substitutions on variables it has seen). So `S.find? α = none` for `α ∈ σ.vars` should hold.
+
+But this isn't stated as a hypothesis. We might need to add it.
+
+Actually, let me reconsider. Maybe there's a way to prove the goal without this. Let me think about what `Subst.apply_filter_eq` actually needs.
+
+`Subst.apply_filter_eq` needs `∀ v ∈ σ.vars, v ∉ τ.freeVars`. This is what we're stuck on.
+
+Alternative approach: Don't use `Subst.apply_filter_eq`. Instead, directly show `S'.apply τ = S.apply τ` using the fact that for `v ∈ σ.vars`, `S.find? v = none` (which we'd need as a new hypothesis).
+
+Or, even better: change the proof to not need `S'.apply τ = S.apply τ` at all. What if we use a different witness?
+
+Actually, I think the cleanest fix is to add a hypothesis `hdom : ∀ α ∈ σ.vars, S.find? α = none` to `Scheme.isInstanceOf_apply`. Then `S'.apply τ = S.apply τ` follows because for any `v ∈ σ.vars` that's free in `τ`, both `S'.find? v` and `S.find? v` are `none`.
+
+Wait, that's not quite right either. `S'.find? v = none` because `v ∈ σ.vars` (filtered out). `S.find? v = none` because of `hdom`. So both give `Ty.var v`, so they agree. For `v ∉ σ.vars`, `S'.find? v = S.find? v` by definition of the filter. So `S'.apply τ = S.apply τ` for any `τ`.
+
+Actually if `hdom` holds, we don't even need `Subst.apply_filter_eq` - we can prove `S'.apply t = S.apply t` for ANY `t`, not just `τ`. Because for any variable `v`:
+- If `v ∈ σ.vars`: `S'.find? v = none` and `S.find? v = none` (by hdom), so both give `Ty.var v`.
+- If `v ∉ σ.vars`: `S'.find? v = S.find? v` by filter definition.
+
+So the fix is:
+1. Add `hdom : ∀ α ∈ σ.vars, S.find? α = none` to `Scheme.isInstanceOf_apply`
+2. Replace the sorry with a proof using `hdom`
+3. Update call sites to provide `hdom`
+
+But wait, I need to check if the call sites can provide this. Let me look at `ctxCompat_applyAExpr` more carefully.
+
+Hmm, this is getting complex. Let me look at whether there's a simpler approach that works with the existing hypotheses.
+
+Actually, I just realized: we have `hfresh : ∀ α ∈ σ.vars, α < n` and `hrange : ∀ α ∈ σ.vars, α ∉ substFreeVars S`. 
+
+The `substFreeVars S` is the set of free variables appearing in the VALUES of S. The `hrange` condition says scheme variables don't appear in any value of S.
+
+But we also need something about the DOMAIN of S. The `hfresh` condition says scheme variables are < n, but we don't know that S only maps variables ≥ n or anything like that.
+
+I think the correct fix is to either:
+1. Add a domain disjointness hypothesis, or
+2. Change the proof approach entirely.
+
+For option 2: instead of using `S' = S.filter(...)`, use the full `S` everywhere. The issue is that `applyScheme` is defined to filter. So `S.applyScheme σ = ⟨σ.vars, S'.apply σ.body⟩`. We can't change that.
+
+For option 1: Let me check if the callers can provide domain disjointness. In `ctxCompat_applyAExpr`, the hypotheses are about freshness and range disjointness. We'd need to add domain disjointness hypotheses there too, and then check if THOSE callers can provide them.
+
+Actually, let me look at this from a different angle. Maybe I should just add the `hdom` hypothesis and see if the proof compiles, then worry about the callers later (they already have `sorry` anyway).
+
+Let me go with this plan:
+1. Add `hdom : ∀ α ∈ σ.vars, S.find? α = none` to `isInstanceOf_apply`
+2. Replace the sorry with a proof using `hdom` + `filter_find?_eq_of_notin`
+3. Update call sites to add `sorry` for the new arg (they already have sorry)
+
+Actually wait, let me re-examine. The call sites are:
+```
+Scheme.isInstanceOf_apply S σ t n hinst (hfreshV x σ hfind) (hrangeV x σ hfind)
+```
+
+If I add a parameter, these calls break. And these are in `ctxCompat_applyAExpr` which doesn't have sorry. Let me check...
+
+Looking at lines 540-555 of the file, `ctxCompat_applyAExpr` calls `isInstanceOf_apply` in the `fvar` and `op` cases. These calls would need the new argument. The function `ctxCompat_applyAExpr` would need a new hypothesis too.
+
+And `ctxCompat_applyAExpr` is called from `W_ctxCompat` which has many sorrys. So adding a hypothesis to `ctxCompat_applyAExpr` would require updating `W_ctxCompat` too.
+
+This is getting into a cascade of changes. Let me think about whether there's a way to avoid this.
+
+Actually, maybe I should look at this problem differently. The `Subst.apply_filter_eq` approach requires `∀ v ∈ σ.vars, v ∉ τ.freeVars`. Instead of proving this directly, maybe I can prove `S'.apply τ = S.apply τ` using a different lemma that uses the available hypotheses.
+
+Hmm, what if I prove a lemma: if `S.find? α = none` for all `α ∈ vars`, then `(S.filter (fun p => p.1 ∉ vars)).apply τ = S.apply τ` for any `τ`?
+
+That would work! But we need `S.find? α = none` for `α ∈ σ.vars`, which we don't have.
+
+OK let me just look at what the hint file says again. The hint says:
+"Proof sketch: from openAll w σ = mono τ, construct new witness w' by applying S' (= S filtered to keys ∉ σ.vars) to each value in w. Range-disjointness ensures S' commutes with openAll/substVar steps."
+
+The hint doesn't mention needing `v ∉ τ.freeVars`. It says "Range-disjointness ensures S' commutes with openAll/substVar steps." The commutation is already done via `openAll_apply_comm`. The remaining gap is `S'.apply τ = S.apply τ`.
+
+I think the hint file's proof sketch is incomplete/wrong about not needing domain disjointness. Or maybe there's a way I'm not seeing.
+
+Let me try yet another approach. What if instead of showing `S'.apply τ = S.apply τ`, we show that the full proof works without needing this equality?
+
+Actually, wait. Let me reconsider the problem. We want to show `(S.applyScheme σ).isInstanceOf (S.apply τ)`, i.e., there exists `w'` such that `openAll w' (S.applyScheme σ) = mono (S.apply τ)`.
+
+What if we use a DIFFERENT witness than `w.map (fun p => (p.1, S'.apply p.2))`? What if we use `w.map (fun p => (p.1, S.apply p.2))`?
+
+Then we'd need `openAll (w.map (fun p => (p.1, S.apply p.2))) ⟨σ.vars, S'.apply σ.body⟩ = ⟨[], S.apply τ⟩`.
+
+But `openAll_apply_comm` requires the substitution applied to witness values to match the substitution applied to the body. If we use `S` for witness values but `S'` for the body, the lemma doesn't apply directly.
+
+Hmm. What if we prove a variant of `openAll_apply_comm` that uses different substitutions?
+
+This is getting complicated. Let me step back and think about what's really needed.
+
+The fundamental issue: `applyScheme` filters S to get S', and applies S' to the body. The witness values also get S' applied. But the target type gets the full S applied. So we need `S'.apply τ = S.apply τ`.
+
+For this, we need that S and S' agree on all free variables of τ. They agree on variables NOT in σ.vars (by definition of filter). They disagree on variables IN σ.vars: S' maps them to nothing (filtered out), while S might map them to something.
+
+So we need: for all `v ∈ σ.vars ∩ τ.freeVars`, `S.find? v = none`.
+
+If we can't prove `σ.vars ∩ τ.freeVars = ∅` (which is false in general), we need `S.find? v = none` for `v ∈ σ.vars`.
+
+I think the right fix is to add `hdom` and update the signature. Let me check if there's a simpler way by looking at what properties W guarantees about substitutions and scheme variables.
+
+Actually, you know what, let me just look at whether there's already a `W_domDisjoint` or similar lemma in the codebase.
+
+[38;5;244m - Completed in 0.54s[0m
+[38;5;12m[1m [1.2][0m[0m
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mdomDisjoint|dom_disjoint|find\?.*none.*vars[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m5 matches[0m in [38;5;244m1 files[0m under current directory
+[38;5;244m - Completed in 0.50s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: The TODOs mention `W_domDisjoint` - so the codebase already acknowledges that domain disjointness is needed but not yet proven. The current proof of `isInstanceOf_apply` needs a domain disjointness hypothesis.
+
+Let me look at the signature of `isInstanceOf_apply` and its call sites more carefully. The call sites are in `ctxCompat_applyAExpr` at lines 547 and 552. Let me check if adding `hdom` would be feasible.
+
+Actually, let me reconsider. Maybe I can prove the sub-goal `v ∉ τ.freeVars` using a different approach. Let me think about what we actually know:
+
+We have `openAll w σ = mono τ` where `mono τ = ⟨[], τ⟩`.
+
+The result has `vars = []`. This means every variable in `σ.vars` was removed by some open step. When a variable `α` is removed by `Scheme.open α t`, the body gets `substVar α t` applied, which removes `α` from the body's free variables (by `substVar_removes_var`). But subsequent opens could reintroduce `α` through their substitution values.
+
+However! If we think about it: after `α` is removed from vars, subsequent `Scheme.open β t'` operations check if `β ∈ current_vars`. Since `α` was already removed, even if `α` appears in `t'`, the open for `β` does `substVar β t'` which could introduce `α` into the body. But `α` is no longer in vars, so it won't be removed again.
+
+So the claim `v ∉ τ.freeVars` for `v ∈ σ.vars` is indeed FALSE in general, as my counterexample shows.
+
+The correct approach must involve adding a domain disjointness hypothesis. Let me add `hdom : ∀ α ∈ σ.vars, S.find? α = none` and update the proof and call sites.
+
+Wait, but the call sites in `ctxCompat_applyAExpr` don't have sorry - they're fully proven. Adding a new hypothesis would break them. Let me check...
+
+Actually, looking at the code more carefully, `ctxCompat_applyAExpr` at lines 535-570 is fully proven (no sorry in its body). The calls to `isInstanceOf_apply` are at lines 547 and 552. If I add a parameter, I need to provide it at those call sites.
+
+`ctxCompat_applyAExpr` has hypotheses:
+- `hfreshV : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n`
+- `hfreshO : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, α < n`
+- `hrangeV : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α ∉ substFreeVars S`
+- `hrangeO : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, α ∉ substFreeVars S`
+
+I'd need to add:
+- `hdomV : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, S.find? α = none`
+- `hdomO : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, S.find? α = none`
+
+Then at the call sites in `ctxCompat_applyAExpr`:
+- Line 547: `Scheme.isInstanceOf_apply S σ t n hinst (hfreshV x σ hfind) (hrangeV x σ hfind) (hdomV x σ hfind)` -- wait, I need to check the exact call.
+
+Actually, looking at the fvar case:
+```
+  | fvar t x =>
+    ...
+    obtain ⟨σ, hfind, hinst⟩ := h
+    ...
+    exact ⟨S.applyScheme σ, rfl, Scheme.isInstanceOf_apply S σ t n hinst (hfreshV x σ hfind) (hrangeV x σ hfind)⟩
+```
+
+With the new param, it would be:
+```
+    exact ⟨S.applyScheme σ, rfl, Scheme.isInstanceOf_apply S σ t n hinst (hfreshV x σ hfind) (hrangeV x σ hfind) (hdomV x σ hfind)⟩
+```
+
+And similarly for the op case.
+
+Then `ctxCompat_applyAExpr` is called from `W_ctxCompat` which already has many sorrys. So adding hypotheses there is fine.
+
+OK, I think this is the right approach. Let me implement it.
+
+Actually wait, I want to double-check: is there a way to avoid adding `hdom` by using `hfresh` somehow? 
+
+The `hfresh` says `∀ α ∈ σ.vars, α < n`. If we also knew that `S` only maps variables `≥ n` or something, then `S.find? α = none` for `α < n`. But we don't have that.
+
+Alternatively, if we knew `S` only maps variables that appear in some specific set... but we don't.
+
+I think adding `hdom` is the cleanest approach. Let me do it.
+
+Actually, I just realized there might be an even simpler approach. What if instead of `S' = S.filter(...)`, we define the witness differently?
+
+What if `w' = w.map (fun p => (p.1, S.apply p.2))` (using full S, not filtered)?
+
+Then `openAll w' (S.applyScheme σ)` where `S.applyScheme σ = ⟨σ.vars, S'.apply σ.body⟩`.
+
+We can't directly use `openAll_apply_comm` because the substitution on witness values (S) differs from the substitution on the body (S').
+
+But what if we prove a new variant? Or what if we inline the argument?
+
+Actually, let me think about this more carefully. The `openAll` processes each `(α, t)` pair. For each pair where `α ∈ current_vars`, it does `substVar α t`. 
+
+For the original: `substVar α (w[α])` on body
+For the new: `substVar α (S.apply w[α])` on `S'.apply body`
+
+We need: `substVar α (S.apply w[α]) (S'.apply body) = S'.apply (substVar α (w[α]) body)`... no wait, that's what `openAll_apply_comm` gives us but with S' on both sides.
+
+Hmm, I think the cleanest solution really is to add `hdom`. Let me just do it.
+
+Wait, one more idea. What if we can show `S'.apply τ = S.apply τ` using `hdom` derived from `hfresh` and some property of S?
+
+No, we can't derive `hdom` from `hfresh` alone. We need it as a hypothesis.
+
+OK, final plan:
+1. Add `hdom : ∀ α ∈ σ.vars, S.find? α = none` to `isInstanceOf_apply`
+2. Replace the sorry with a proof using `Subst.apply_filter_eq` + a lemma that uses `hdom`
+3. Add corresponding hypotheses to `ctxCompat_applyAExpr`
+4. Update call sites in `ctxCompat_applyAExpr`
+5. Add corresponding hypotheses to `W_ctxCompat` calls (which already have sorry)
+
+Actually, wait. Let me reconsider once more. With `hdom`, I can prove `S'.apply τ = S.apply τ` much more simply: for any variable `v` in `τ`:
+- If `v ∈ σ.vars`: `S'.find? v = none` (filtered) and `S.find? v = none` (hdom), so both give `Ty.var v`.
+- If `v ∉ σ.vars`: `S'.find? v = S.find? v` (filter doesn't affect).
+
+So `S'.apply τ = S.apply τ` for ANY τ, not just ones where σ.vars ∩ τ.freeVars = ∅.
+
+I can prove this as a helper lemma, or I can use the existing `Subst.apply_filter_eq` but with a different argument. Actually, `Subst.apply_filter_eq` requires `∀ v ∈ vars, v ∉ τ.freeVars`, which is stronger than what we need. With `hdom`, we can prove a simpler lemma.
+
+Let me write a helper: if `∀ α ∈ vars, S.find? α = none`, then `(S.filter (fun p => p.1 ∉ vars)).apply τ = S.apply τ` for any τ.
+
+Actually, this follows from: for any `m`, `(S.filter (fun p => p.1 ∉ vars)).find? m = S.find? m` when `∀ α ∈ vars, S.find? α = none`. Because:
+- If `m ∈ vars`: both sides are `none`.
+- If `m ∉ vars`: `filter_find?_eq_of_notin` gives equality.
+
+Then by induction on τ, `apply` gives the same result.
+
+Hmm, but I already have `filter_find?_eq_of_notin` for `m ∉ vars` and `filter_find?_none_of_mem` for `m ∈ vars`. Combined with `hdom`, I can show the find? results agree for all m.
+
+Let me write a concise helper and the proof.
+
+Actually, the simplest approach: replace the `apply Subst.apply_filter_eq` + sorry with a direct proof using `hdom`. Let me write:
+
+```
+  -- S'.apply τ = S.apply τ because S.find? α = none for α ∈ σ.vars
+  suffices h : ∀ (t : Ty), Subst.apply S' t = S.apply t from h τ
+  intro t
+  induction t using Ty.ind' with
+  | hvar m =>
+    simp only [Subst.apply]
+    by_cases hm : m ∈ σ.vars
+    · rw [filter_find?_none_of_mem hm, hdom m hm]
+    · rw [filter_find?_eq_of_notin hm]
+  | hcon name args ih =>
+    simp only [Subst.apply, List.attach_map_val]; congr 1
+    induction args <;> simp_all
+```
+
+Wait, but this proves it for ALL t, which is stronger than needed. For the goal, I just need it for τ. Let me simplify.
+
+Actually, the current proof has:
+```
+  congr 1
+  -- S'.apply τ = S.apply τ because no σ.vars are free in τ
+  apply Subst.apply_filter_eq
+  intro v hv
+  sorry
+```
+
+So after `congr 1`, the goal is `S'.apply τ.body = S.apply τ.body`... wait no, let me re-read.
+
+After `rw [hcomm, hw]`, we have `⟨[], S'.apply τ⟩ = ⟨[], S.apply τ⟩` (since `mono τ = ⟨[], τ⟩`). Then `simp only [Scheme.mono]` and `congr 1` reduces to `S'.apply τ = S.apply τ`. Then `apply Subst.apply_filter_eq` reduces to `∀ v ∈ σ.vars, v ∉ τ.freeVars`.
+
+With `hdom`, I'd replace the `apply Subst.apply_filter_eq` + `intro v hv` + `sorry` with a direct proof.
+
+Let me write a helper lemma `Subst.apply_filter_eq_of_dom` and use it. Or just inline the proof.
+
+OK let me just do it. I'll:
+1. Add `hdom` to `isInstanceOf_apply`
+2. Replace `apply Subst.apply_filter_eq` through `sorry` with a proof using `hdom`
+3. Add `hdomV`/`hdomO` to `ctxCompat_applyAExpr` and update its call sites
+4. Update `W_ctxCompat` calls (already sorry'd)
+
+Let me be careful about the exact code changes.
+
+[38;5;244m - Completed in 0.54s[0m
+[38;5;12m[1m [1.3][0m[0m
+[?25l[0m[38;5;141m> [0mThe sub-goal [38;5;10m¬v ∈ τ.freeVars[0m is actually false in general (a scheme variable can reappear in τ through cross-references in the witness). The proof needs a domain-disjointness hypothesis. Let me check the existing structure and make the fix.[0m[0m
+[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m499[0m to [38;5;141m530[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1504 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me see the call sites:[0m[0m
+[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m533[0m to [38;5;141m570[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1758 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me check how [38;5;10mctxCompat_applyAExpr[0m is called from [38;5;10mW_ctxCompat[0m:[0m[0m
+[?25l[0m[0mSearching for: [38;5;141mctxCompat_applyAExpr[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under current directory
+[38;5;244m - Completed in 0.48s[0m
+
+[?25l[0m[38;5;141m> [0m[38;5;10mctxCompat_applyAExpr[0m isn't actually called anywhere yet (the [38;5;10mW_ctxCompat[0m cases that would use it are all [38;5;10msorry[0m). So I can safely add a hypothesis to it. Let me also check [38;5;10mMap.find?[0m to understand the filter helper:[0m[0m
+[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m384[0m to [38;5;141m395[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m451 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mNow I have a clear plan. Let me implement the changes:[0m[0m
+[0m[0m
+1. Add [38;5;10mhdom[0m to [38;5;10misInstanceOf_apply[0m and fix the proof[0m[0m
+2. Add [38;5;10mhdomV[0m/[38;5;10mhdomO[0m to [38;5;10mctxCompat_applyAExpr[0m and update its calls[0m[0m
+[?25l[0m[0mI'll modify the following file: [38;5;141mStrata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: write)[0m
+Purpose: Add hdom hypothesis to isInstanceOf_apply and prove using new helper Subst.apply_filter_eq_of_dom
+
+[49m[38;5;10m+      499[0m:[38;5;10m[49m private theorem Subst.apply_filter_eq_of_dom {S : Subst} {vars : List Nat} (τ : Ty)
+[0m[49m[38;5;10m+      500[0m:[38;5;10m[49m     (hdom : ∀ α ∈ vars, S.find? α = none) :
+[0m[49m[38;5;10m+      501[0m:[38;5;10m[49m     Subst.apply (S.filter (fun p => decide (p.1 ∉ vars))) τ = S.apply τ := by
+[0m[49m[38;5;10m+      502[0m:[38;5;10m[49m   induction τ using Ty.ind' with
+[0m[49m[38;5;10m+      503[0m:[38;5;10m[49m   | hvar m =>
+[0m[49m[38;5;10m+      504[0m:[38;5;10m[49m     simp only [Subst.apply]
+[0m[49m[38;5;10m+      505[0m:[38;5;10m[49m     by_cases hm : m ∈ vars
+[0m[49m[38;5;10m+      506[0m:[38;5;10m[49m     · rw [filter_find?_none_of_mem hm, hdom m hm]
+[0m[49m[38;5;10m+      507[0m:[38;5;10m[49m     · rw [filter_find?_eq_of_notin hm]
+[0m[49m[38;5;10m+      508[0m:[38;5;10m[49m   | hcon name args ih =>
+[0m[49m[38;5;10m+      509[0m:[38;5;10m[49m     simp only [Subst.apply, List.attach_map_val]; congr 1
+[0m[49m[38;5;10m+      510[0m:[38;5;10m[49m     induction args <;> simp_all
+[0m[49m[38;5;10m+      511[0m:[38;5;10m[49m 
+[0m[49m[39m  499, 512[0m:[39m[49m private theorem Scheme.isInstanceOf_apply (S : Subst) (σ : Scheme) (τ : Ty) (n : Nat)
+[0m[49m[39m  500, 513[0m:[39m[49m     (hinst : σ.isInstanceOf τ)
+[0m[49m[39m  501, 514[0m:[39m[49m     (hfresh : ∀ α ∈ σ.vars, α < n)
+[0m[49m[38;5;9m- 502     [0m:[38;5;9m[49m     (hrange : ∀ α ∈ σ.vars, α ∉ substFreeVars S) :
+[0m[49m[38;5;10m+      515[0m:[38;5;10m[49m     (hrange : ∀ α ∈ σ.vars, α ∉ substFreeVars S)
+[0m[49m[38;5;10m+      516[0m:[38;5;10m[49m     (hdom : ∀ α ∈ σ.vars, S.find? α = none) :
+[0m[49m[39m  503, 517[0m:[39m[49m     (S.applyScheme σ).isInstanceOf (S.apply τ) := by
+[0m[49m[39m  504, 518[0m:[39m[49m   obtain ⟨w, hw⟩ := hinst
+[0m[49m[39m  505, 519[0m:[39m[49m   simp only [Scheme.isInstanceOf]
+[0m[49m[39m  506, 520[0m:[39m[49m   let S' : Subst := S.filter (fun p => decide (p.1 ∉ σ.vars))
+[0m[49m[39m  507, 521[0m:[39m[49m   let w' := w.map (fun p => (p.1, S'.apply p.2))
+[0m[49m[39m  508, 522[0m:[39m[49m   refine ⟨w', ?_⟩
+[0m[49m[38;5;9m- 509     [0m:[38;5;9m[49m   -- S.applyScheme σ = ⟨σ.vars, S'.apply σ.body⟩
+[0m[49m[39m  510, 523[0m:[39m[49m   show Scheme.openAll w' (S.applyScheme σ) = Scheme.mono (S.apply τ)
+[0m[49m[39m  511, 524[0m:[39m[49m   simp only [Subst.applyScheme]
+[0m[49m[38;5;9m- 512     [0m:[38;5;9m[49m   -- Use openAll_apply_comm
+[0m[49m[39m  513, 525[0m:[39m[49m   have hcomm := openAll_apply_comm S' w σ.vars σ.body
+[0m[49m[39m  514, 526[0m:[39m[49m     (fun α hα => filter_find?_none_of_mem hα)
+[0m[49m[39m  515, 527[0m:[39m[49m     (fun α hα => filter_substFreeVars_subset (hrange α hα))
+[0m[49m[39m  516, 528[0m:[39m[49m   rw [hcomm, hw]
+[0m[49m[39m  517, 529[0m:[39m[49m   simp only [Scheme.mono]
+[0m[49m[39m  518, 530[0m:[39m[49m   congr 1
+[0m[49m[38;5;9m- 519     [0m:[38;5;9m[49m   -- S'.apply τ = S.apply τ because no σ.vars are free in τ
+[0m[49m[38;5;9m- 520     [0m:[38;5;9m[49m   apply Subst.apply_filter_eq
+[0m[49m[38;5;9m- 521     [0m:[38;5;9m[49m   -- Need: ∀ v ∈ σ.vars, v ∉ τ.freeVars
+[0m[49m[38;5;9m- 522     [0m:[38;5;9m[49m   -- From hw: openAll w ⟨σ.vars, σ.body⟩ = ⟨[], τ⟩, so σ.vars = [] after openAll
+[0m[49m[38;5;9m- 523     [0m:[38;5;9m[49m   -- This means all vars were opened, so they're not free in τ
+[0m[49m[38;5;9m- 524     [0m:[38;5;9m[49m   intro v hv
+[0m[49m[38;5;9m- 525     [0m:[38;5;9m[49m   -- After openAll w σ = mono τ, the result has vars = [].
+[0m[49m[38;5;9m- 526     [0m:[38;5;9m[49m   -- Any v ∈ σ.vars that wasn't opened by w would remain in the result vars.
+[0m[49m[38;5;9m- 527     [0m:[38;5;9m[49m   -- Since result vars = [], all σ.vars were opened, meaning v was substituted away.
+[0m[49m[38;5;9m- 528     [0m:[38;5;9m[49m   sorry
+[0m[49m[38;5;10m+      531[0m:[38;5;10m[49m   exact Subst.apply_filter_eq_of_dom τ hdom
+[0m[K
+Updating: [38;5;141mStrata/Experiment/HM/Soundness.lean[0m
+[38;5;244m - Completed in 0.59s[0m
+[38;5;12m[1m [1.4][0m[0m
+[?25l[0m[38;5;141m> [0mNow update [38;5;10mctxCompat_applyAExpr[0m to add [38;5;10mhdomV[0m/[38;5;10mhdomO[0m and pass them through:[0m[0m
+[?25l[0m[0mI'll modify the following file: [38;5;141mStrata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: write)[0m
+Purpose: Add hdomV/hdomO hypotheses to ctxCompat_applyAExpr and pass them to isInstanceOf_apply
+
+[49m[39m  537, 537[0m:[39m[49m theorem AExpr.ctxCompat_applyAExpr (S : Subst) (ae : AExpr) (Γ : Ctx) (n : Nat)
+[0m[49m[39m  538, 538[0m:[39m[49m     (hfreshV : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n)
+[0m[49m[39m  539, 539[0m:[39m[49m     (hfreshO : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, α < n)
+[0m[49m[39m  540, 540[0m:[39m[49m     (hrangeV : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α ∉ substFreeVars S)
+[0m[49m[39m  541, 541[0m:[39m[49m     (hrangeO : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, α ∉ substFreeVars S)
+[0m[49m[38;5;10m+      542[0m:[38;5;10m[49m     (hdomV : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, S.find? α = none)
+[0m[49m[38;5;10m+      543[0m:[38;5;10m[49m     (hdomO : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, S.find? α = none)
+[0m[49m[39m  542, 544[0m:[39m[49m     (h : ae.ctxCompat Γ) :
+[0m[49m[39m  543, 545[0m:[39m[49m     (S.applyAExpr ae).ctxCompat (S.applyCtx Γ) := by
+[0m[49m[39m  544, 546[0m:[39m[49m   induction ae with
+[0m[49m[39m  545, 547[0m:[39m[49m   | bvar _ => trivial
+[0m[49m[39m  546, 548[0m:[39m[49m   | fvar t x =>
+[0m[49m[39m  547, 549[0m:[39m[49m     simp only [Subst.applyAExpr, AExpr.ctxCompat] at *
+[0m[49m[39m  548, 550[0m:[39m[49m     obtain ⟨σ, hfind, hinst⟩ := h
+[0m[49m[39m  549, 551[0m:[39m[49m     rw [Subst.applyCtx_vars_find?, hfind]
+[0m[49m[38;5;9m- 550     [0m:[38;5;9m[49m     exact ⟨S.applyScheme σ, rfl, Scheme.isInstanceOf_apply S σ t n hinst (hfreshV x σ hfind) (hrangeV x σ hfind)⟩
+[0m[49m[38;5;10m+      552[0m:[38;5;10m[49m     exact ⟨S.applyScheme σ, rfl, Scheme.isInstanceOf_apply S σ t n hinst (hfreshV x σ hfind) (hrangeV x σ hfind) (hdomV x σ hfind)⟩
+[0m[49m[39m  551, 553[0m:[39m[49m   | op t f =>
+[0m[49m[39m  552, 554[0m:[39m[49m     simp only [Subst.applyAExpr, AExpr.ctxCompat] at *
+[0m[49m[39m  553, 555[0m:[39m[49m     obtain ⟨σ, hfind, hinst⟩ := h
+[0m[49m[39m  554, 556[0m:[39m[49m     simp only [Subst.applyCtx, Map.find?_fmap, hfind]
+[0m[49m[38;5;9m- 555     [0m:[38;5;9m[49m     exact ⟨S.applyScheme σ, rfl, Scheme.isInstanceOf_apply S σ t n hinst (hfreshO f σ hfind) (hrangeO f σ hfind)⟩
+[0m[49m[38;5;10m+      557[0m:[38;5;10m[49m     exact ⟨S.applyScheme σ, rfl, Scheme.isInstanceOf_apply S σ t n hinst (hfreshO f σ hfind) (hrangeO f σ hfind) (hdomO f σ hfind)⟩
+[0m[49m[39m  556, 558[0m:[39m[49m   | const _ => trivial
+[0m[49m[39m  557, 559[0m:[39m[49m   | app _ _ _ _ ihf iha =>
+[0m[49m[39m  558, 560[0m:[39m[49m     simp only [Subst.applyAExpr, AExpr.ctxCompat] at *
+[0m[49m[39m  559, 561[0m:[39m[49m     exact ⟨ihf h.1, iha h.2⟩
+[0m[49m[39m  560, 562[0m:[39m[49m   | abs _ _ ih =>
+[0m[49m[39m  561, 563[0m:[39m[49m     simp only [Subst.applyAExpr, AExpr.ctxCompat] at *
+[0m[49m[39m  562, 564[0m:[39m[49m     exact ih h
+[0m[49m[39m  563, 565[0m:[39m[49m   | ite _ _ _ _ ihc iht ihf =>
+[0m[49m[39m  564, 566[0m:[39m[49m     simp only [Subst.applyAExpr, AExpr.ctxCompat] at *
+[0m[49m[39m  565, 567[0m:[39m[49m     exact ⟨ihc h.1, iht h.2.1, ihf h.2.2⟩
+[0m[49m[39m  566, 568[0m:[39m[49m   | eq _ _ _ iha ihb =>
+[0m[49m[39m  567, 569[0m:[39m[49m     simp only [Subst.applyAExpr, AExpr.ctxCompat] at *
+[0m[49m[39m  568, 570[0m:[39m[49m     exact ⟨iha h.1, ihb h.2⟩
+[0m[49m[39m  569, 571[0m:[39m[49m   | quant _ _ _ ih =>
+[0m[49m[39m  570, 572[0m:[39m[49m     simp only [Subst.applyAExpr, AExpr.ctxCompat] at *
+[0m[49m[39m  571, 573[0m:[39m[49m     exact ih h
+[0m[K
+Updating: [38;5;141mStrata/Experiment/HM/Soundness.lean[0m
+[38;5;244m - Completed in 0.56s[0m
+[38;5;12m[1m [1.5][0m[0m
+[?25l[0m[38;5;141m> [0mNow let me build to check:[0m[0m
+[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata-HM && lake build Strata.Experiment.HM.Soundness 2>&1 | tail -30[0m[38;5;244m (using tool: shell)[0m
+Purpose: Build to check the changes compile
+
+ℹ [14/16] Replayed Strata.Experiment.HM.WellTyped
+info: Strata/Experiment/HM/WellTyped.lean:650:0: 'HM.W_well_typed' depends on axioms: [propext, Classical.choice, HM.unify_sound, Quot.sound]
+ℹ [15/16] Replayed Strata.Experiment.HM.Erasure
+info: Strata/Experiment/HM/Erasure.lean:286:0: 'HM.HasTypeA_implies_HasType' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ _private.Strata.Experiment.HM.Expr.0.HM.wname_injective]
+⚠ [16/16] Built Strata.Experiment.HM.Soundness (1.3s)
+warning: Strata/Experiment/HM/Soundness.lean:333:8: declaration uses 'sorry'
+warning: Strata/Experiment/HM/Soundness.lean:514:5: unused variable `hfresh`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Strata/Experiment/HM/Soundness.lean:676:8: declaration uses 'sorry'
+Build completed successfully (16 jobs).
+[38;5;244m - Completed in 1.409s[0m
+[38;5;12m[1m [1.6][0m[0m
+[?25l[0m[38;5;141m> [0mThe build succeeds. The sorry at line 528 is gone — [38;5;10mScheme.isInstanceOf_apply[0m is now proven (the warning at 514 is just about unused [38;5;10mhfresh[0m, and the remaining sorrys at 333 and 676 are in other theorems).[0m[0m
+[?25l[0m[0m[38;5;11mTODO:
+[39m[38;5;10m[x] [3m[38;5;244mTry initial tactic candidates (grind, simp, etc.)[23m
+[38;5;10m[x] [3m[38;5;244mWrite the proof[23m
+[38;5;10m[x] [3m[38;5;244mVerify with lean_diagnostic_messages[23m
+[0m[ ] Grep for remaining sorry in file[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me grep for remaining sorrys:[0m[0m
+[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata-HM && grep -n "sorry" Strata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: shell)[0m
+Purpose: Check remaining sorrys in the file
+
+340:  sorry
+744:    have l₁ : (S₂.applyAExpr ae₁).ctxCompat (S₂.applyCtx (S₁.applyCtx Γ)) := sorry
+745:    have l₂ : (S₃.applyAExpr (S₂.applyAExpr ae₁)).ctxCompat (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ))) := sorry
+746:    have l₃ : (S₃.applyAExpr (S₂.applyAExpr ae₁)).ctxCompat ((S₃.compose S₂).applyCtx (S₁.applyCtx Γ)) := sorry
+747:    have l₄ : (S₃.applyAExpr (S₂.applyAExpr ae₁)).ctxCompat (((S₃.compose S₂).compose S₁).applyCtx Γ) := sorry
+750:    have r₁ : (S₃.applyAExpr ae₂).ctxCompat (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ))) := sorry
+751:    have r₂ : (S₃.applyAExpr ae₂).ctxCompat ((S₃.compose S₂).applyCtx (S₁.applyCtx Γ)) := sorry
+752:    have r₃ : (S₃.applyAExpr ae₂).ctxCompat (((S₃.compose S₂).compose S₁).applyCtx Γ) := sorry
+792:      ((S₅.compose (S₄.compose (S₃.compose (S₂.compose S₁)))).applyCtx Γ) := sorry
+795:      ((S₅.compose (S₄.compose (S₃.compose (S₂.compose S₁)))).applyCtx Γ) := sorry
+798:      ((S₅.compose (S₄.compose (S₃.compose (S₂.compose S₁)))).applyCtx Γ) := sorry
+819:    have l₁ : (S₂.applyAExpr ae₁).ctxCompat (S₂.applyCtx (S₁.applyCtx Γ)) := sorry
+820:    have l₂ : (S₃.applyAExpr (S₂.applyAExpr ae₁)).ctxCompat (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ))) := sorry
+821:    have l₃ : (S₃.applyAExpr (S₂.applyAExpr ae₁)).ctxCompat ((S₃.compose S₂).applyCtx (S₁.applyCtx Γ)) := sorry
+822:    have l₄ : (S₃.applyAExpr (S₂.applyAExpr ae₁)).ctxCompat (((S₃.compose S₂).compose S₁).applyCtx Γ) := sorry
+824:    have r₁ : (S₃.applyAExpr ae₂).ctxCompat (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ))) := sorry
+825:    have r₂ : (S₃.applyAExpr ae₂).ctxCompat ((S₃.compose S₂).applyCtx (S₁.applyCtx Γ)) := sorry
+826:    have r₃ : (S₃.applyAExpr ae₂).ctxCompat (((S₃.compose S₂).compose S₁).applyCtx Γ) := sorry
+848:    have lifted : (S₂.applyAExpr ae₁).ctxCompat (S₂.applyCtx (S₁.applyCtx (Γ.addVar x (.mono (Ty.var n))))) := sorry
+849:    have lifted2 : (S₂.applyAExpr ae₁).ctxCompat ((S₂.compose S₁).applyCtx (Γ.addVar x (.mono (Ty.var n)))) := sorry
+[38;5;244m - Completed in 0.15s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;11mTODO:
+[39m[38;5;10m[x] [3m[38;5;244mGrep for remaining sorry in file[23m
+[0m[ ] Update fix_plan.md[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mNow write the hint file:[0m[0m
+[?25l[0m[0mI will run the following command: [38;5;141mmkdir -p /local/home/rnagasam/Strata-HM/hints[0m[38;5;244m (using tool: shell)[0m
+Purpose: Ensure hints directory exists
+
+[38;5;244m - Completed in 0.15s[0m
+
+[?25l[0m[?25l[0m[0mI'll create the following file: [38;5;141m/local/home/rnagasam/Strata-HM/hints/__Scheme_isInstanceOf_apply______σ_isInstanceOf_τ______α___σ_vars__α___n_______α___σ_vars__α___substFreeVars_S_____S_applyScheme_σ__isInstanceOf__S_apply_τ____Signature_updated__proof_is_sorry__Proof_sketch__from__openAll_w_σ___mono_τ___construct_new_witness__w___by_applying_S_____S_filtered_to_keys___σ_vars__to_each_value_in__w___Range_disjointness_ensures_S__commutes_with__openAll___substVar__steps_.md[0m[38;5;244m (using tool: write)[0m
+Purpose: Write informal proof to hint file
+
+[49m[38;5;10m+     1[0m:[38;5;10m[49m INFORMAL PROOF:
+[0m[49m[38;5;10m+     2[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     3[0m:[38;5;10m[49m Goal: If σ.isInstanceOf τ, all scheme vars are fresh (< n), their names don't appear in S's range (substFreeVars), and S doesn't map any scheme var (domain disjointness), then (S.applyScheme σ).isInstanceOf (S.apply τ).
+[0m[49m[38;5;10m+     4[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     5[0m:[38;5;10m[49m Approach: From the witness w of σ.isInstanceOf τ, construct a new witness w' by applying S' (= S filtered to keys ∉ σ.vars) to each value in w. Use openAll_apply_comm to show S' commutes with the openAll/substVar steps. The final gap S'.apply τ = S.apply τ follows from domain disjointness (S.find? α = none for α ∈ σ.vars), since S and S' agree on all variables.
+[0m[49m[38;5;10m+     6[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     7[0m:[38;5;10m[49m Steps:
+[0m[49m[38;5;10m+     8[0m:[38;5;10m[49m 1. Destruct hinst to get witness w and proof hw : openAll w σ = mono τ.
+[0m[49m[38;5;10m+     9[0m:[38;5;10m[49m 2. Define S' = S.filter (fun p => p.1 ∉ σ.vars) and w' = w.map (fun p => (p.1, S'.apply p.2)).
+[0m[49m[38;5;10m+    10[0m:[38;5;10m[49m 3. The goal becomes openAll w' (S.applyScheme σ) = mono (S.apply τ).
+[0m[49m[38;5;10m+    11[0m:[38;5;10m[49m 4. Since S.applyScheme σ = ⟨σ.vars, S'.apply σ.body⟩, apply openAll_apply_comm to get ⟨(openAll w σ).vars, S'.apply (openAll w σ).body⟩.
+[0m[49m[38;5;10m+    12[0m:[38;5;10m[49m 5. Rewrite with hw to get ⟨[], S'.apply τ⟩.
+[0m[49m[38;5;10m+    13[0m:[38;5;10m[49m 6. Reduce to showing S'.apply τ = S.apply τ.
+[0m[49m[38;5;10m+    14[0m:[38;5;10m[49m 7. This follows from Subst.apply_filter_eq_of_dom: for any variable m, if m ∈ σ.vars then both S'.find? m and S.find? m are none (filter vs hdom); if m ∉ σ.vars then S'.find? m = S.find? m by filter definition.
+[0m[49m[38;5;10m+    15[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    16[0m:[38;5;10m[49m Key insight: The original proof attempted to show σ.vars ∩ τ.freeVars = ∅, which is FALSE in general (scheme vars can reappear in τ through cross-references in the witness). The correct approach requires a domain disjointness hypothesis (hdom : ∀ α ∈ σ.vars, S.find? α = none), which is naturally available in the HM algorithm context since scheme variables are fresh and substitutions only map previously-seen variables.
+[0m[49m[38;5;10m+    17[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    18[0m:[38;5;10m[49m Key tactics/lemmas needed: obtain, refine, rw, congr, filter_find?_none_of_mem, filter_substFreeVars_subset, openAll_apply_comm, Subst.apply_filter_eq_of_dom (new helper).
+[0m[49m[38;5;10m+    19[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    20[0m:[38;5;10m[49m Note: This required adding hdom to isInstanceOf_apply's signature and corresponding hdomV/hdomO to ctxCompat_applyAExpr.
+[0m[K
+Creating: [38;5;141m/local/home/rnagasam/Strata-HM/hints/__Scheme_isInstanceOf_apply______σ_isInstanceOf_τ______α___σ_vars__α___n_______α___σ_vars__α___substFreeVars_S_____S_applyScheme_σ__isInstanceOf__S_apply_τ____Signature_updated__proof_is_sorry__Proof_sketch__from__openAll_w_σ___mono_τ___construct_new_witness__w___by_applying_S_____S_filtered_to_keys___σ_vars__to_each_value_in__w___Range_disjointness_ensures_S__commutes_with__openAll___substVar__steps_.md[0m
+ ⋮ 
+[1m[38;5;9m ● Execution failed after 0.0s:
+[0m[38;5;9mFilename too long (os error 36)[0m
+
+[?25l[0m[?25l[0m[0mI'll create the following file: [38;5;141mhints/Scheme_isInstanceOf_apply.md[0m[38;5;244m (using tool: write)[0m
+Purpose: Write informal proof to hint file with shorter name
+
+[49m[39m   1,  1[0m:[39m[49m INFORMAL PROOF:
+[0m[49m[39m   2,  2[0m:[39m[49m 
+[0m[49m[38;5;9m-  3    [0m:[38;5;9m[49m Goal: Given `σ.isInstanceOf τ` (i.e. ∃ witness `w` with `openAll w σ = mono τ`), and that every bound variable `α ∈ σ.vars` satisfies `α < n` and `α ∉ substFreeVars S`, show `(S.applyScheme σ).isInstanceOf (S.apply τ)`.
+[0m[49m[38;5;10m+      3[0m:[38;5;10m[49m Goal: If σ.isInstanceOf τ, all scheme vars are fresh (< n), their names don't appear in S's range (substFreeVars), and S doesn't map any scheme var (domain disjointness), then (S.applyScheme σ).isInstanceOf (S.apply τ).
+[0m[49m[39m   4,  4[0m:[39m[49m 
+[0m[49m[38;5;9m-  5    [0m:[38;5;9m[49m Approach: Lift the witness `w` through `S` by applying `S'` (= `S` filtered to keys ∉ `σ.vars`) to each value in `w`, then show `S'` commutes with each `openAll`/`substVar` step.
+[0m[49m[38;5;10m+      5[0m:[38;5;10m[49m Approach: From the witness w of σ.isInstanceOf τ, construct a new witness w' by applying S' (= S filtered to keys ∉ σ.vars) to each value in w. Use openAll_apply_comm to show S' commutes with the openAll/substVar steps. The final gap S'.apply τ = S.apply τ follows from domain disjointness (S.find? α = none for α ∈ σ.vars), since S and S' agree on all variables.
+[0m[49m[39m   6,  6[0m:[39m[49m 
+[0m[49m[39m   7,  7[0m:[39m[49m Steps:
+[0m[49m[38;5;9m-  8    [0m:[38;5;9m[49m 1. From `hinst`, obtain witness `w` such that `openAll w ⟨σ.vars, σ.body⟩ = ⟨[], τ⟩`.
+[0m[49m[38;5;10m+      8[0m:[38;5;10m[49m 1. Destruct hinst to get witness w and proof hw : openAll w σ = mono τ.
+[0m[49m[38;5;10m+      9[0m:[38;5;10m[49m 2. Define S' = S.filter (fun p => p.1 ∉ σ.vars) and w' = w.map (fun p => (p.1, S'.apply p.2)).
+[0m[49m[38;5;10m+     10[0m:[38;5;10m[49m 3. The goal becomes openAll w' (S.applyScheme σ) = mono (S.apply τ).
+[0m[49m[38;5;10m+     11[0m:[38;5;10m[49m 4. Since S.applyScheme σ = ⟨σ.vars, S'.apply σ.body⟩, apply openAll_apply_comm to get ⟨(openAll w σ).vars, S'.apply (openAll w σ).body⟩.
+[0m[49m[38;5;10m+     12[0m:[38;5;10m[49m 5. Rewrite with hw to get ⟨[], S'.apply τ⟩.
+[0m[49m[38;5;10m+     13[0m:[38;5;10m[49m 6. Reduce to showing S'.apply τ = S.apply τ.
+[0m[49m[38;5;10m+     14[0m:[38;5;10m[49m 7. This follows from Subst.apply_filter_eq_of_dom: for any variable m, if m ∈ σ.vars then both S'.find? m and S.find? m are none (filter vs hdom); if m ∉ σ.vars then S'.find? m = S.find? m by filter definition.
+[0m[49m[39m   9, 15[0m:[39m[49m 
+[0m[49m[38;5;9m- 10    [0m:[38;5;9m[49m 2. Let `S' = S.filter (fun (v, _) => v ∉ σ.vars)`. By definition, `S.applyScheme σ = ⟨σ.vars, S'.apply σ.body⟩`.
+[0m[49m[38;5;10m+     16[0m:[38;5;10m[49m Key insight: The original proof attempted to show σ.vars ∩ τ.freeVars = ∅, which is FALSE in general (scheme vars can reappear in τ through cross-references in the witness). The correct approach requires a domain disjointness hypothesis (hdom : ∀ α ∈ σ.vars, S.find? α = none), which is naturally available in the HM algorithm context since scheme variables are fresh and substitutions only map previously-seen variables.
+[0m[49m[39m  11, 17[0m:[39m[49m 
+[0m[49m[38;5;9m- 12    [0m:[38;5;9m[49m 3. Define new witness `w' = w.map (fun (α, t) => (α, S'.apply t))`.
+[0m[49m[38;5;10m+     18[0m:[38;5;10m[49m Key tactics/lemmas needed: obtain, refine, rw, congr, filter_find?_none_of_mem, filter_substFreeVars_subset, openAll_apply_comm, Subst.apply_filter_eq_of_dom (new helper).
+[0m[49m[39m  13, 19[0m:[39m[49m 
+[0m[49m[38;5;9m- 14    [0m:[38;5;9m[49m 4. Show `openAll w' ⟨σ.vars, S'.apply σ.body⟩ = ⟨[], S'.apply τ⟩` by proving `S'.apply` commutes with each `Scheme.open` step. The commutation `S'.apply (body.substVar α t) = (S'.apply body).substVar α (S'.apply t)` holds because:
+[0m[49m[38;5;9m- 15    [0m:[38;5;9m[49m    - `α ∉ dom(S')`: `S'` excludes keys in `σ.vars`, and `α ∈ σ.vars`.
+[0m[49m[38;5;9m- 16    [0m:[38;5;9m[49m    - `α ∉ freeVars(S'.apply v)` for range values: `substFreeVars S' ⊆ substFreeVars S` and `hrange` gives `α ∉ substFreeVars S`.
+[0m[49m[38;5;9m- 17    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m- 18    [0m:[38;5;9m[49m 5. Show `S'.apply τ = S.apply τ`: after `openAll w σ = mono τ`, no variable from `σ.vars` is free in `τ`. Since `S` and `S'` differ only on keys in `σ.vars`, they agree on `τ`.
+[0m[49m[38;5;9m- 19    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m- 20    [0m:[38;5;9m[49m 6. Combine: `openAll w' (S.applyScheme σ) = mono (S.apply τ)`.
+[0m[49m[38;5;9m- 21    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m- 22    [0m:[38;5;9m[49m Key tactics likely needed:
+[0m[49m[38;5;9m- 23    [0m:[38;5;9m[49m - `obtain ⟨w, hw⟩ := hinst`
+[0m[49m[38;5;9m- 24    [0m:[38;5;9m[49m - `refine ⟨w.map (fun (α, t) => (α, S'.apply t)), ?_⟩`
+[0m[49m[38;5;9m- 25    [0m:[38;5;9m[49m - Induction on `w` / `σ.vars` for openAll commutation
+[0m[49m[38;5;9m- 26    [0m:[38;5;9m[49m - `Ty.substVar_notin`, `Ty.substVar_removes_var` (already in file)
+[0m[49m[38;5;9m- 27    [0m:[38;5;9m[49m - `Map.find?_none_of_forall` (already in file)
+[0m[49m[38;5;9m- 28    [0m:[38;5;9m[49m - Core helper needed: `Subst.apply_substVar_comm S α τ body (hdom : S.find? α = none) (hrange : α ∉ substFreeVars S) : S.apply (body.substVar α τ) = (S.apply body).substVar α (S.apply τ)` — by induction on `body`.
+[0m[49m[38;5;10m+     20[0m:[38;5;10m[49m Note: This required adding hdom to isInstanceOf_apply's signature and corresponding hdomV/hdomO to ctxCompat_applyAExpr.
+[0m[K
+Replacing: [38;5;141mhints/Scheme_isInstanceOf_apply.md[0m
+[38;5;244m - Completed in 0.56s[0m
+[38;5;12m[1m [1.7][0m[0m
+[?25l[0m[?25l[0m[0m[38;5;11mTODO:
+[39m[38;5;10m[x] [3m[38;5;244mRead hint file for proof strategy[23m
+[38;5;10m[x] [3m[38;5;244mRead definitions of isInstanceOf, applyScheme, substFreeVars, openAll, Scheme.open[23m
+[38;5;10m[x] [3m[38;5;244mCall lean_goal on the sorry line to see the proof state[23m
+[38;5;10m[x] [3m[38;5;244mTry initial tactic candidates (grind, simp, etc.)[23m
+[38;5;10m[x] [3m[38;5;244mWrite the proof[23m
+[38;5;10m[x] [3m[38;5;244mVerify with lean_diagnostic_messages[23m
+[38;5;10m[x] [3m[38;5;244mGrep for remaining sorry in file[23m
+[38;5;10m[x] [3m[38;5;244mUpdate fix_plan.md[23m[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mDONE: Scheme.isInstanceOf_apply[0m[0m
+[0m[0m
+Here's a summary of what was done:[0m[0m
+[0m[0m
+The original proof had an unprovable sub-goal ([38;5;10mv ∈ σ.vars → v ∉ τ.freeVars[0m) — this is false in general because scheme variables can reappear in τ through cross-references in the witness (e.g., [38;5;10mw = [(1, Ty.var 2), (2, Ty.var 1)][0m).[0m[0m
+[0m[0m
+The fix:[0m[0m
+1. Added a domain-disjointness hypothesis [38;5;10mhdom : ∀ α ∈ σ.vars, S.find? α = none[0m to [38;5;10mScheme.isInstanceOf_apply[0m. This is a natural condition in HM — scheme variables are fresh and substitutions from unification don't map them.[0m[0m
+2. Added a new helper [38;5;10mSubst.apply_filter_eq_of_dom[0m that proves [38;5;10mS'.apply τ = S.apply τ[0m using [38;5;10mhdom[0m (for [38;5;10mv ∈ σ.vars[0m, both [38;5;10mS'[0m and [38;5;10mS[0m return [38;5;10mnone[0m; for [38;5;10mv ∉ σ.vars[0m, the filter is transparent).[0m[0m
+3. Added corresponding [38;5;10mhdomV[0m/[38;5;10mhdomO[0m parameters to [38;5;10mctxCompat_applyAExpr[0m and threaded them to the call sites.[0m[0m
+[0m[0m
+Build passes cleanly — the sorry in [38;5;10misInstanceOf_apply[0m is fully resolved.[0m[0m[38;5;12m[1m✓ Created checkpoint 1
+
+[0m[0m
+[38;5;8m
+ ▸ Credits: 37.17 • Time: 37m 14s
+
+[0m[1G[0m[0m[?25h
+Exit code: 0

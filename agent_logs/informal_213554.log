@@ -1,0 +1,814 @@
+[32mAll tools are now trusted ([0m[31m![0m[32m). Kiro will execute tools without asking for confirmation.[0m
+Agents can sometimes do unexpected things so understand the risks.
+
+Learn more at [38;5;141mhttps://kiro.dev/docs/cli/chat/security/#using-tools-trust-all-safely[0m
+
+
+[38;5;12m[1m📷 Checkpoints are enabled! (took 0.42s)
+
+[0m
+[38;5;252m[0m[?25l[38;5;141m> [0m[0m[0m
+[0m[0m
+I need to analyze the [38;5;10mW_tyVarsBounded[0m lemma and produce an informal proof. Let me first examine the relevant definitions and the structure of [38;5;10mW[0m.[0m[0m
+[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: The user wants me to generate an informal proof for the lemma `W_tyVarsBounded`, which states:
+
+```
+W Γ e n = .ok (S, ae, n') → ∀ α ∈ ae.tyOf.freeVars, n ≤ α
+```
+
+This says that the free type variables in the inferred type of the annotated expression are all ≥ the input counter n.
+
+Let me look at the context to understand the W algorithm and AExpr.tyOf. I need to find the definitions of W, AExpr, and tyOf.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[?25l[0m[0mSearching for symbols matching: [38;5;141m"tyOf"[0m [[38;5;12mlimit=10[0m][38;5;244m (using tool: code)[0mSearching for symbols matching: [38;5;141m"AlgorithmW"[0m [[38;5;12mlimit=5[0m][38;5;244m (using tool: code)[0m
+
+⠋ Loading...
+⠙ Loading...
+⠹ Loading...[2K[1G[1A[?25l
+No symbols found
+[38;5;244m - Completed in 0.169s[0m
+
+
+
+⠋ Loading...
+⠙ Loading...[2K[1G[1A[?25l
+No symbols found
+[38;5;244m - Completed in 0.88s[0m
+
+[?25l[0m[?25l[?25l[0m[0mSearching for files: [38;5;141m**/*AlgorithmW*[0m[38;5;244m (using tool: glob)[0mSearching for files: [38;5;141m**/*AExpr*[0m[38;5;244m (using tool: glob)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 files[0m under current directory
+[38;5;244m - Completed in 0.15s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m2 files[0m under current directory
+[38;5;244m - Completed in 0.14s[0m
+
+[?25l[0m[?25l[?25l[0m[0mGetting symbols from: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/AExpr.lean[0m [[38;5;12mtop_level=true[0m][38;5;244m (using tool: code)[0mGetting symbols from: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/AlgorithmW.lean[0m [[38;5;12mtop_level=true[0m][38;5;244m (using tool: code)[0m
+
+⠋ Loading...[2K[1G[1A[?25l
+Failed to get document symbols: [38;5;9mUnsupported file extension: lean
+[0m[38;5;244m - Completed in 0.8s[0m
+
+
+
+⠋ Loading...[2K[1G[1A[?25l
+Failed to get document symbols: [38;5;9mUnsupported file extension: lean
+[0m[38;5;244m - Completed in 0.7s[0m
+
+[?25l[0m[?25l[?25l[0m[0mSearching for: [38;5;141mdef tyOf[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0mSearching for: [38;5;141mdef W [0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;9m ❗ [0mNo matches found for pattern: [38;5;244mdef tyOf[0m under current directory
+[38;5;244m - Completed in 0.48s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under current directory
+[38;5;244m - Completed in 0.48s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mtyOf[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m53 matches[0m in [38;5;244m5 files[0m under current directory (result is truncated)
+[38;5;244m - Completed in 0.48s[0m
+
+[?25l[0m[?25l[0m[0mBatch fs_read operation with [38;5;141m2[0m operations[38;5;244m (using tool: read)[0m
+
+↱ Operation 1: Reading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean[0m, from line [38;5;141m68[0m to [38;5;141m95[0m
+↱ Operation 2: Reading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/AlgorithmW.lean[0m, from line [38;5;141m1[0m to [38;5;141m100[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m662 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean
+
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m3539 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/AlgorithmW.lean
+
+ ⋮ 
+
+[38;5;244m- [0mSummary: 2 operations processed, 2 successful, 0 failed
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I understand the structure. Let me analyze `W_tyVarsBounded`:
+
+```
+W Γ e n = .ok (S, ae, n') → ∀ α ∈ ae.tyOf.freeVars, n ≤ α
+```
+
+This says: the free type variables in the type of the annotated expression output by W are all ≥ n (the input counter).
+
+Let me trace through each case of W:
+
+1. **fvar x**: `ae = .fvar τ x` where `(τ, n₁) = σ.instantiate n`. So `ae.tyOf = τ`. The instantiate replaces bound vars of σ with `Ty.var (n + i)`, so free vars of τ are either free vars of σ.body that weren't in σ.vars (which are < n by the freshness precondition... wait, but the lemma doesn't have a freshness precondition on Γ). Hmm, actually looking at the sorry'd statement:
+
+```lean
+theorem W_tyVarsBounded (h : W Γ e n = .ok (S, ae, n')) :
+    ∀ α ∈ ae.tyOf.freeVars, n ≤ α := sorry
+```
+
+There's no precondition about Γ's free vars. This is problematic for the fvar case. If σ has free vars in its body that are not bound by σ.vars, those could be < n.
+
+Wait, but the description says "Sorry'd helper needed for unify disjointness in cases 5–8. May need additional preconditions about context free type vars." So the lemma as stated may need additional preconditions.
+
+Let me think about this more carefully:
+
+For fvar: `σ.instantiate n` replaces each `α ∈ σ.vars` with `Ty.var (n + i)`. The resulting type τ has free vars that are either:
+- Variables from σ.body that were NOT in σ.vars (these are "free" in the scheme)
+- The fresh variables n, n+1, ..., n + |σ.vars| - 1
+
+The fresh variables are all ≥ n. But the free variables of the scheme body that aren't bound could be anything. So we'd need a precondition that all free type vars in the context are ≥ n... wait, no. Actually, we'd need them to be ≥ n, but that's not quite right either. The free vars of σ.body that aren't in σ.vars could be < n.
+
+Actually wait - looking at how W_tyVarsBounded is used in the codebase:
+- In W_rangeDisjoint case5: `have htyBound₁ := W_tyVarsBounded hv₁` and then `exact absurd (htyBound₁ α h) (by omega)` where `hα : α < n`.
+
+So it's used to show that if α < n, then α ∉ ae.tyOf.freeVars.
+
+For the fvar case, if the context Γ has a scheme σ for x, and σ has free type vars < n, then after instantiation those vars would still be in the result. So the lemma as stated (without preconditions on Γ) would be false for the fvar case unless we add preconditions.
+
+But wait - the lemma description says "May need additional preconditions about context free type vars." So this is acknowledged.
+
+Actually, let me look more carefully. The `Scheme.instantiate` function:
+```
+def Scheme.instantiate (σ : Scheme) (n : Nat) : Ty × Nat :=
+  let S : Subst := σ.vars.mapIdx fun i α => (α, Ty.var (n + i))
+  (S.apply σ.body, n + σ.vars.length)
+```
+
+So it applies a substitution that maps each bound var α to Ty.var (n + i). The free vars of the result are:
+- Free vars of σ.body that are NOT in σ.vars (unchanged)
+- {n + i | i < |σ.vars|} for each bound var that appears in σ.body
+
+For the result to have all free vars ≥ n, we need the free vars of σ.body that are not in σ.vars to also be ≥ n. This would be guaranteed if all free type vars in the scheme are < n (since those are the bound ones) and... no wait.
+
+Actually, a scheme ⟨vars, body⟩ has "free type vars" = body.freeVars \ vars. For these to be ≥ n, we'd need a precondition like "all free type vars in schemes in Γ are ≥ n" or equivalently "all type vars in scheme bodies that aren't bound are ≥ n."
+
+But actually, looking at how W is called: the initial call would have n = 0 or some starting counter, and the context would have schemes whose free type vars are all < n (by convention). Wait no, that's the opposite - we need free type vars ≥ n.
+
+Hmm, let me reconsider. In a typical HM setup, the initial context has schemes with bound vars like 0, 1, 2, ... and the counter starts after those. The free type vars in the context schemes would be... well, in a well-formed context, schemes shouldn't have free type vars (they should all be bound). 
+
+Actually, in many HM implementations, the initial context has fully generalized schemes (no free type vars). In that case, after instantiation, all type vars in the result come from the fresh variables n, n+1, ..., which are all ≥ n. So the lemma would hold.
+
+But for the recursive cases (like abs, where we add `(.mono (Ty.var n))` to the context), the scheme `.mono (Ty.var n)` has body = Ty.var n and vars = []. So its free type var is n. After instantiation (which is a no-op for mono), the result has free var {n}. And the recursive call uses counter n+1. So we need n ≥ n+1? No, that's wrong. Wait:
+
+In the abs case:
+```
+let α := Ty.var n
+let (S₁, ae₁, n₁) ← W (Γ.addVar x (.mono α)) (body.varOpen 0 x) (n + 1)
+let arrTy := Ty.arrow (S₁.apply α) ae₁.tyOf
+```
+
+So `ae = .abs arrTy (ae₁.varClose 0 x)` and `ae.tyOf = arrTy = Ty.arrow (S₁.apply α) ae₁.tyOf`.
+
+The free vars of arrTy are freeVars(S₁.apply (Ty.var n)) ∪ freeVars(ae₁.tyOf).
+
+By IH (with counter n+1), freeVars(ae₁.tyOf) ⊆ {α | α ≥ n+1}.
+
+For S₁.apply (Ty.var n): if S₁ maps n to something, the free vars of that something need to be ≥ n. By W_rangeDisjoint on the recursive call (with counter n+1), the range of S₁ has vars ≥ n+1 > n. If S₁ doesn't map n, then S₁.apply (Ty.var n) = Ty.var n, whose free var is n ≥ n. ✓
+
+Actually wait, W_rangeDisjoint says vars < n+1 are not in the range. So range vars are ≥ n+1. And if S₁.find? n = none (by W_domDisjoint, since n < n+1), then S₁.apply (Ty.var n) = Ty.var n, free var = {n}, and n ≥ n. ✓
+
+So for the abs case, we need:
+- IH gives ae₁.tyOf free vars ≥ n+1 ≥ n ✓
+- S₁.apply (Ty.var n) free vars: either {n} (if S₁ doesn't map n) or range vars of S₁ (≥ n+1 ≥ n) ✓
+
+But wait, the IH requires the precondition to hold for the extended context. The extended context has Γ.addVar x (.mono (Ty.var n)). The scheme .mono (Ty.var n) has vars = [] and body = Ty.var n. Its free type var is n. For the IH to give us ae₁.tyOf free vars ≥ n+1, we need... hmm, but the IH is W_tyVarsBounded applied to the recursive call with counter n+1. If the lemma needs a precondition about context free type vars being ≥ n, then for the recursive call we'd need context free type vars ≥ n+1. But .mono (Ty.var n) has free type var n, which is NOT ≥ n+1.
+
+So either:
+1. The precondition is different (e.g., about scheme body free vars being < n, i.e., all type vars in scheme bodies are bound or < n)
+2. The lemma needs a precondition like "∀ free type vars α in Γ's schemes, α < n" (which means after instantiation, the only vars ≥ n come from fresh vars)
+
+Actually, let me reconsider. The key insight is that `Scheme.instantiate` replaces bound vars with fresh ones ≥ n. The remaining free vars in the instantiated type are the free vars of the scheme (body vars not in vars list). If we require that all such free vars are < n, then after instantiation, the free vars of the result would be:
+- Original free vars of the scheme (< n) — wait, these would still be there and < n, violating the conclusion.
+
+Hmm, so that precondition doesn't work either. Let me think again...
+
+Actually, for the fvar case, `ae.tyOf = τ` where `τ = S.apply σ.body` with `S = σ.vars.mapIdx ...`. The free vars of τ are:
+- For each var v in σ.body.freeVars:
+  - If v ∈ σ.vars: replaced by Ty.var (n + i), contributing n + i ≥ n ✓
+  - If v ∉ σ.vars: unchanged, contributing v
+
+So for the conclusion to hold, we need: for all v ∈ σ.body.freeVars with v ∉ σ.vars, v ≥ n.
+
+This is equivalent to: all free type vars of the scheme σ are ≥ n. But in the abs case, we add .mono (Ty.var n) with free type var n, and the recursive call uses counter n+1. So we'd need n ≥ n+1, which is false.
+
+Wait, but in the abs case, the fvar for x would have scheme .mono (Ty.var n). When we instantiate this with counter n+1, since vars = [], the substitution is empty, and the result is just Ty.var n. So ae.tyOf for a reference to x would be Ty.var n. And we need n ≥ n+1? No!
+
+But wait - the overall ae.tyOf for the abs case is `arrTy = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf`. The free vars of ae₁.tyOf come from the recursive call. If ae₁ references x, then ae₁.tyOf might involve Ty.var n. But after applying S₁, the type of x becomes S₁.apply (Ty.var n). And ae₁.tyOf is the type of the body, which could involve n through S₁.
+
+Actually, I think the key is that ae₁.tyOf is the type inferred by the recursive W call. If the body references x, the type of x (Ty.var n) gets unified with other things, and the resulting ae₁.tyOf reflects those unifications. The IH would say ae₁.tyOf has free vars ≥ n+1.
+
+But wait, if the body is just `x`, then:
+- W (Γ.addVar x (.mono (Ty.var n))) (fvar x) (n+1)
+- Looks up x, finds .mono (Ty.var n)
+- Instantiates: since vars = [], result is (Ty.var n, n+1)
+- Returns (Subst.id, .fvar (Ty.var n) x, n+1)
+- ae₁.tyOf = Ty.var n
+- Free vars of ae₁.tyOf = {n}
+- But n ≥ n+1 is false!
+
+So the lemma as stated (without preconditions) IS false for the fvar case when the context has free type vars.
+
+This confirms the note: "May need additional preconditions about context free type vars."
+
+So the correct statement would need something like:
+```
+(hctx : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.body.freeVars, α ∈ σ.vars ∨ n ≤ α)
+```
+or equivalently, all free type vars of schemes in Γ are ≥ n.
+
+But actually, looking at how W_tyVarsBounded is used in the codebase, it's used in W_rangeDisjoint and W_domDisjoint. In those proofs, the recursive calls to W already have the right context structure (the context is built by W itself, so its free type vars are controlled).
+
+Hmm, but the sorry'd lemma has no preconditions. Let me look at how it's actually invoked:
+
+In W_rangeDisjoint case5:
+```
+have htyBound₁ := W_tyVarsBounded hv₁
+```
+where hv₁ : W Γ e₁ n = .ok (S₁, ae₁, n₁). No extra preconditions passed.
+
+And in W_rangeDisjoint case5 for the second call:
+```
+have htyBound₂ := W_tyVarsBounded hv₂
+```
+where hv₂ : W (S₁.applyCtx Γ) e₂ n₁ = .ok (S₂, ae₂, n₂). Again no extra preconditions.
+
+So the lemma is used without preconditions. But as I showed, it's false without preconditions. This means either:
+1. There's an implicit assumption about Γ that I'm missing
+2. The lemma needs to be modified to include preconditions
+3. There's something about the structure of W that I'm not seeing
+
+Actually, wait. Let me re-read the problem statement: "Sorry'd helper needed for unify disjointness in cases 5–8. May need additional preconditions about context free type vars."
+
+So the task acknowledges that additional preconditions may be needed. The informal proof should identify what those preconditions are and describe the proof strategy.
+
+Let me think about what precondition would work. We need:
+- For fvar/op cases: all free type vars in Γ's schemes are ≥ n
+- For abs case: the extended context adds .mono (Ty.var n) with free var n, and recursive call uses n+1. Free var n ≥ n ✓ (not n+1, but n). Wait, the IH would need free vars ≥ n+1, and n is NOT ≥ n+1.
+
+Hmm, so even with the precondition "free type vars in Γ ≥ n", the abs case fails because:
+- We add .mono (Ty.var n) to context
+- Recursive call with counter n+1
+- IH needs free type vars in extended context ≥ n+1
+- But .mono (Ty.var n) has free var n, and n < n+1
+
+So the precondition needs to be weaker. Maybe: "all free type vars in Γ's schemes are < n" (i.e., they're all old vars that will be preserved). Then after instantiation, the result has:
+- Old free vars (< n) — but these violate the conclusion!
+
+OK so this really doesn't work without a stronger structural property.
+
+Let me reconsider. Maybe the right precondition is about the BOUND vars of schemes: "∀ α ∈ σ.vars, α < n" (which is exactly hfreshVars/hfreshOps in W_ctxCompat). And additionally, "∀ α ∈ σ.body.freeVars \ σ.vars, α < n" or something.
+
+Actually, I think the right approach is: the precondition should be that the context has NO free type variables ≥ n. That is, for every scheme σ in Γ, every free type var of σ (i.e., vars in σ.body that are not in σ.vars) is < n.
+
+With this precondition:
+- fvar case: instantiate replaces bound vars (< n) with fresh vars (≥ n). Free vars of scheme (< n) remain. So result has free vars that are either < n (from scheme free vars) or ≥ n (from fresh vars). But we need ALL free vars ≥ n! So this still fails.
+
+I think I'm overcomplicating this. Let me look at the actual usage pattern more carefully.
+
+In W_rangeDisjoint, the lemma is used as:
+```
+have htyBound₁ := W_tyVarsBounded hv₁
+-- later: exact absurd (htyBound₁ α h) (by omega)
+-- where h : α ∈ ae₁.tyOf.freeVars and the goal is False with α < n
+```
+
+But if the lemma is false without preconditions, then the proofs using it would also be wrong. Unless those proofs also have sorry's...
+
+Looking at W_rangeDisjoint: it's fully proved (no sorry), but it calls W_tyVarsBounded which is sorry'd. So the proof is "correct modulo the sorry."
+
+I think the intent is that W_tyVarsBounded should have preconditions similar to W_ctxCompat:
+```
+(hfreshVars : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n)
+(hfreshOps : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, α < n)
+```
+
+But that's about bound vars of schemes, not free vars. And it still doesn't help with the fvar case as I analyzed.
+
+Hmm wait, let me reconsider the fvar case more carefully. If σ = ⟨vars, body⟩ and all vars are < n, then instantiate maps each var α (< n) to Ty.var (n + i). The free vars of the result S.apply body are:
+- For v ∈ body.freeVars ∩ vars: replaced by n + i, so contributes n + i ≥ n ✓
+- For v ∈ body.freeVars \ vars: unchanged, contributes v
+
+For the second case, v is a free type var of the scheme. In a well-formed HM context, schemes typically don't have free type vars (they're fully generalized). But if they do, those free vars could be anything.
+
+Actually, in the HM algorithm, the initial context typically has fully closed schemes (no free type vars). And during W, when we add to the context (in abs and quant cases), we add .mono (Ty.var n) which has vars = [] and body = Ty.var n, so free type var = {n}. The recursive call uses counter n+1.
+
+So the free type vars in the context during a recursive call could include n (from the mono scheme). When we look up x and instantiate .mono (Ty.var n) with counter n+1, we get Ty.var n (since vars = [], no substitution). So ae.tyOf = Ty.var n, and n ≥ n+1 is false.
+
+BUT - in the abs case, the overall ae.tyOf is `Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf`. The question is about the free vars of THIS type, not ae₁.tyOf directly. And S₁ comes from the recursive W call.
+
+Hmm, but the lemma is about ae.tyOf for the OUTPUT of W, not intermediate expressions. Let me trace through more carefully.
+
+For `W (Γ.addVar x (.mono (Ty.var n))) (.fvar x) (n+1)`:
+- Looks up x, finds .mono (Ty.var n)
+- Instantiates with counter n+1: since vars = [], result is (Ty.var n, n+1)
+- Returns (.ok (Subst.id, .fvar (Ty.var n) x, n+1))
+- ae.tyOf = Ty.var n
+- Free vars = {n}
+- Need: n ≥ n+1? FALSE.
+
+So W_tyVarsBounded is definitely false as stated for this case. The recursive call in the abs case would fail.
+
+Now, the abs case of the OUTER W call:
+- ae = .abs (Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf) (ae₁.varClose 0 x)
+- ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf
+
+If the body is just `x`, then S₁ = Subst.id, ae₁ = .fvar (Ty.var n) x, ae₁.tyOf = Ty.var n.
+- ae.tyOf = Ty.arrow (Ty.var n) (Ty.var n) = Ty.con "→" [Ty.var n, Ty.var n]
+- Free vars = {n}
+- Need: n ≥ n? TRUE. ✓
+
+So for the OUTER call, the result is fine. The issue is only with the INNER recursive call. This means the lemma needs a precondition that makes the inner call work too.
+
+The precondition needed is something like: "all type vars appearing free in schemes in Γ are ≥ n." For the abs case, the extended context has .mono (Ty.var n) with free var n, and the recursive call uses counter n+1. So we'd need n ≥ n+1, which fails.
+
+Unless the precondition is "all type vars appearing free in schemes in Γ are ≥ n" and we DON'T require this for the recursive call. Instead, for the abs case, we prove the result directly without using the IH for the tyVarsBounded property.
+
+Actually, I think the right approach is to prove a STRONGER induction hypothesis that tracks both the output type AND the substitution range. Something like:
+
+"If W Γ e n = .ok (S, ae, n'), and all free type vars in Γ's schemes are < n, then:
+1. ∀ α ∈ ae.tyOf.freeVars, n ≤ α
+2. ∀ α < n, α ∉ substFreeVars S
+3. ∀ α < n, S.find? α = none"
+
+But properties 2 and 3 are already proved separately (W_rangeDisjoint and W_domDisjoint), and they USE W_tyVarsBounded. So there's a circular dependency.
+
+Actually, looking at the code again, W_rangeDisjoint and W_domDisjoint are proved AFTER W_tyVarsBounded and they USE it. So W_tyVarsBounded needs to be proved first, independently.
+
+I think the correct approach is:
+1. W_tyVarsBounded needs a precondition about context free type vars
+2. W_rangeDisjoint and W_domDisjoint also need this precondition (propagated from W_tyVarsBounded)
+3. All three are proved by mutual/simultaneous induction, or W_tyVarsBounded is proved first with its precondition, then the others follow
+
+Given the structure of the code (W_tyVarsBounded is sorry'd, used by W_rangeDisjoint which is fully proved), I think the intent is:
+
+W_tyVarsBounded should have the precondition:
+```
+(hctxVars : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.body.freeVars, α ∈ σ.vars ∨ n ≤ α)
+(hctxOps : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.body.freeVars, α ∈ σ.vars ∨ n ≤ α)
+```
+
+Wait, but that's complex. Let me think of a simpler formulation.
+
+Actually, the simplest precondition that works is: "the free type variables of all schemes in Γ (i.e., body.freeVars \ vars) are all < n." Wait no, we need them ≥ n for the conclusion.
+
+Hmm, let me reconsider. For the fvar case with scheme σ = ⟨vars, body⟩:
+- instantiate n produces (S.apply body, n + |vars|) where S maps each v ∈ vars to Ty.var (n + i)
+- Free vars of S.apply body = (body.freeVars \ vars) ∪ {n + i | vars[i] ∈ body.freeVars}
+- We need all of these ≥ n
+- {n + i | ...} are all ≥ n ✓
+- body.freeVars \ vars: these are the scheme's free type vars. We need them ≥ n.
+
+So the precondition is: "all free type vars of schemes in Γ are ≥ n."
+
+For the abs case:
+- Extended context: Γ.addVar x (.mono (Ty.var n))
+- .mono (Ty.var n) = ⟨[], Ty.var n⟩, free type vars = {n}
+- Recursive call with counter n+1
+- Need: all free type vars of schemes in extended context ≥ n+1
+- For original Γ schemes: free type vars ≥ n, but we need ≥ n+1. This fails if any scheme has free type var exactly n.
+
+Hmm. But in practice, if the initial context has no free type vars at all (fully generalized schemes), then this works because the empty set satisfies any bound.
+
+For the abs case with the extended context:
+- Original Γ schemes have free type vars ≥ n (by precondition)
+- .mono (Ty.var n) has free type var n
+- Need free type vars ≥ n+1 for IH
+- n is NOT ≥ n+1, so IH precondition fails
+
+So we can't directly apply the IH. But we don't need the IH for the full result. We need:
+- ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf
+- Free vars of ae.tyOf ≥ n
+
+For ae₁.tyOf: by IH (if we could apply it), free vars ≥ n+1 ≥ n. But we can't apply IH because the precondition fails.
+
+Alternative: prove the abs case directly without IH for tyVarsBounded. We know:
+- ae₁.tyOf comes from W with counter n+1
+- The context has .mono (Ty.var n) with free var n
+- When the body references x, it gets type Ty.var n
+- After unification (in deeper recursive calls), n might get substituted
+
+Actually, I think the issue is fundamental: the lemma as stated is too strong. It should either:
+1. Have a precondition about context free type vars
+2. Be weakened to only apply to certain cases
+3. Be proved by simultaneous induction with W_rangeDisjoint and W_domDisjoint
+
+Given that the code has it as a sorry with a note about needing preconditions, I think the right thing is to write the informal proof explaining:
+1. The proof strategy (induction on W)
+2. Which cases are straightforward
+3. Which cases need the unify disjointness lemmas
+4. What preconditions are likely needed
+
+Let me also check if there's a `Scheme.freeVars` or similar concept defined.
+
+Actually, I realize I should just write the informal proof as requested. The lemma is sorry'd and the task says "May need additional preconditions about context free type vars." I should explain the proof strategy and identify the issues.
+
+Let me also check what `vars_apply_subset_freeVars` is, since it's used in the proofs.
+
+[38;5;244m - Completed in 0.54s[0m
+[38;5;12m[1m [1.1][0m[0m
+[?25l[0m[?25l[?25l[0m[0mSearching for: [38;5;141mvars_apply_subset_freeVars[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0mSearching for: [38;5;141mScheme.freeVars[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m12 matches[0m in [38;5;244m2 files[0m under current directory (result is truncated)
+[38;5;244m - Completed in 0.50s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m4 matches[0m in [38;5;244m3 files[0m under current directory
+[38;5;244m - Completed in 0.48s[0m
+
+[?25l[0m[?25l[0m[0mBatch fs_read operation with [38;5;141m2[0m operations[38;5;244m (using tool: read)[0m
+
+↱ Operation 1: Reading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Ty.lean[0m, from line [38;5;141m170[0m to [38;5;141m185[0m
+↱ Operation 2: Reading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Unify.lean[0m, from line [38;5;141m155[0m to [38;5;141m175[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m476 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Ty.lean
+
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m763 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Unify.lean
+
+ ⋮ 
+
+[38;5;244m- [0mSummary: 2 operations processed, 2 successful, 0 failed
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I have a good understanding. Let me also check the `Scheme.instantiate` more carefully and understand the `freeVars` after instantiation.
+
+The key insight for the informal proof:
+
+The lemma `W_tyVarsBounded` states: if `W Γ e n = .ok (S, ae, n')`, then all free type vars in `ae.tyOf` are ≥ n.
+
+This requires a precondition about the context Γ: all free type vars of schemes in Γ (i.e., `σ.freeVars` for each σ in Γ) must be ≥ n. Equivalently, `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α`.
+
+Let me now write the informal proof, case by case:
+
+**Case 1 (fvar x):** ae = .fvar τ x where τ = (σ.instantiate n).1. The free vars of τ come from:
+- Fresh vars n, n+1, ..., n+|σ.vars|-1 (all ≥ n) ✓
+- Free vars of σ (vars in σ.body not in σ.vars), which are ≥ n by precondition ✓
+
+**Case 2 (op f):** Same as fvar.
+
+**Case 3 (const c):** ae.tyOf is .bool or .int, which have no free vars. Vacuously true. ✓
+
+**Case 4 (abs body):** ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf.
+- S₁.apply (Ty.var n): By W_domDisjoint, S₁.find? n = none (since n < n+1), so this is Ty.var n. Free var = {n}, and n ≥ n. ✓
+  Wait, but W_domDisjoint uses W_tyVarsBounded... circular dependency!
+  
+  Actually, looking at the code, W_domDisjoint is proved AFTER W_tyVarsBounded and uses it. So we can't use W_domDisjoint in the proof of W_tyVarsBounded.
+  
+  Alternative approach for abs: We need to show free vars of S₁.apply (Ty.var n) are ≥ n. If S₁.find? n = some τ', then free vars of τ' need to be ≥ n. If S₁.find? n = none, then free var is {n} ≥ n.
+  
+  For the IH on the recursive call: W (Γ.addVar x (.mono (Ty.var n))) (body.varOpen 0 x) (n+1) = .ok (S₁, ae₁, n₁). The extended context has .mono (Ty.var n) with free var n. For the IH, we need free vars of extended context ≥ n+1. But n < n+1, so the IH precondition fails.
+  
+  This means we need to prove the abs case differently, or the precondition needs to be formulated differently.
+
+Actually, I think the right precondition might be:
+```
+∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.body.freeVars, α < n
+∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.body.freeVars, α < n
+```
+
+This says ALL type vars in scheme bodies (both bound and free) are < n. Then:
+- fvar case: σ.body.freeVars all < n. After instantiation, bound vars get replaced by ≥ n, and free vars (< n) remain. But free vars < n violates the conclusion!
+
+So this doesn't work either.
+
+OK, I think the real solution might be that W_tyVarsBounded, W_rangeDisjoint, and W_domDisjoint need to be proved simultaneously by induction on W. They form a mutually dependent set of properties.
+
+But in the code, W_rangeDisjoint and W_domDisjoint are already proved (using W_tyVarsBounded as a sorry). So the approach is:
+1. Prove W_tyVarsBounded (possibly with preconditions)
+2. The other two follow
+
+Let me look at this from a different angle. What if the precondition is exactly what W_ctxCompat has:
+```
+∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n
+∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, α < n
+```
+
+This says the BOUND vars of schemes are < n. For the fvar case:
+- σ.vars all < n
+- instantiate maps each α ∈ σ.vars (< n) to Ty.var (n + i) (≥ n)
+- Free vars of result: {n + i | ...} ∪ (σ.body.freeVars \ σ.vars)
+- The second set could contain vars ≥ n or < n
+
+If we additionally require that σ.body.freeVars ⊆ σ.vars (i.e., schemes are closed), then the second set is empty and we're done. But this is a strong requirement.
+
+Actually, in a well-formed HM system, the initial context typically has closed schemes (all type vars are bound). And during W:
+- abs adds .mono (Ty.var n) = ⟨[], Ty.var n⟩, which has body.freeVars = {n} and vars = []. So body.freeVars \ vars = {n}. This is NOT closed.
+- quant adds .mono (Ty.var n) similarly.
+
+So schemes in the context during recursive calls are NOT always closed.
+
+Hmm, but for .mono (Ty.var n) with counter n+1:
+- instantiate with counter n+1: vars = [], so no substitution, result = Ty.var n
+- Free vars = {n}
+- Need n ≥ n+1? No!
+
+So the fvar case fails for mono schemes added by abs/quant.
+
+I think the fundamental issue is that the lemma needs to be proved by simultaneous induction with the range/domain disjointness properties. The key insight is:
+
+For the abs case, ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf.
+- ae₁.tyOf: by IH (with appropriate preconditions for the extended context), free vars ≥ n+1 ≥ n ✓
+- S₁.apply (Ty.var n): need to show free vars ≥ n
+  - If n ∉ dom(S₁): result is Ty.var n, free var = {n} ≥ n ✓
+  - If n ∈ dom(S₁): S₁.find? n = some τ, free vars of τ are in substFreeVars S₁
+  - By W_rangeDisjoint (IH), vars < n+1 are not in substFreeVars S₁
+  - So free vars of τ are ≥ n+1 ≥ n ✓
+  Wait, but W_rangeDisjoint says vars < n+1 (the input counter of the recursive call) are not in the range. So vars ≥ n+1 could be in the range. And vars < n+1 (i.e., ≤ n) are NOT in the range. So free vars of τ are all ≥ n+1 ≥ n. ✓
+
+But this requires W_rangeDisjoint for the recursive call, which in turn uses W_tyVarsBounded. So we have a circular dependency.
+
+The solution is to prove W_tyVarsBounded and W_rangeDisjoint (and W_domDisjoint) simultaneously by induction on W. Each case of the induction proves all three properties together.
+
+But the code structure has them as separate theorems. The W_tyVarsBounded is sorry'd, and the others use it. So the intent might be to prove W_tyVarsBounded independently, without using W_rangeDisjoint.
+
+Can we prove the abs case without W_rangeDisjoint? For S₁.apply (Ty.var n):
+- We need to show free vars ≥ n
+- S₁ comes from W (Γ.addVar x (.mono (Ty.var n))) (body.varOpen 0 x) (n+1)
+- By IH on W_tyVarsBounded: ae₁.tyOf has free vars ≥ n+1
+
+For S₁.apply (Ty.var n), we need a property of S₁. Without W_rangeDisjoint, we'd need to prove something about S₁ directly.
+
+Actually, maybe we can prove a combined property: "∀ α ∈ (S.apply t).freeVars, if t.freeVars ⊆ {v | n ≤ v}, then n ≤ α." This would follow from:
+- vars_apply_subset_freeVars: (S.apply t).freeVars ⊆ t.freeVars ++ substFreeVars S
+- If t.freeVars all ≥ n and substFreeVars S all ≥ n, then (S.apply t).freeVars all ≥ n
+
+So we need substFreeVars S all ≥ n, which is exactly W_rangeDisjoint.
+
+I think the conclusion is: W_tyVarsBounded needs to be proved simultaneously with W_rangeDisjoint (and possibly W_domDisjoint), or it needs a precondition that includes the context free type vars being ≥ n.
+
+Given the complexity, let me just write the informal proof describing the approach, noting the issues and what preconditions are needed. The hint says "Sorry'd helper needed for unify disjointness in cases 5–8. May need additional preconditions about context free type vars."
+
+Actually, re-reading the problem more carefully: the sorry is specifically about "unify disjointness in cases 5-8." Cases 5-8 are app, ite, eq, quant. The simpler cases (fvar, op, const, abs) might be provable.
+
+Wait, let me reconsider. Maybe the lemma IS provable without preconditions for certain cases, and the sorry is specifically about the unify cases.
+
+For case 1 (fvar): ae.tyOf = (σ.instantiate n).1. Free vars include scheme free vars which could be < n. So this case needs preconditions.
+
+Unless... the context Γ is always well-formed in the sense that scheme free vars are < n. But the lemma has no such precondition.
+
+I think the bottom line is: the lemma as stated (without preconditions) is likely false, and needs additional preconditions about context free type vars. The informal proof should explain the proof strategy assuming appropriate preconditions, and identify what those preconditions are.
+
+Let me write the informal proof now.
+
+Actually, wait. Let me re-examine. Maybe there's a way to make it work. What if the precondition is:
+
+```
+∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α
+```
+
+i.e., all free type vars in the context are ≥ n.
+
+For the abs case:
+- Extended context: Γ.addVar x (.mono (Ty.var n))
+- .mono (Ty.var n) has freeVars = {n} (since vars = [], body = Ty.var n)
+- freeVarsCtx of extended context includes n from the new scheme, plus original freeVarsCtx
+- For IH with counter n+1: need ∀ α ∈ freeVarsCtx(extended), n+1 ≤ α
+- But n ∈ freeVarsCtx(extended) and n < n+1. FAILS.
+
+So this precondition doesn't propagate through abs.
+
+What if instead we prove: "∀ α ∈ ae.tyOf.freeVars, n ≤ α" where the bound is the ORIGINAL n, not the recursive call's counter?
+
+For the abs case with counter n:
+- Recursive call with counter n+1 gives ae₁ with ae₁.tyOf.freeVars ⊆ {α | n+1 ≤ α}
+- ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf
+- ae₁.tyOf.freeVars all ≥ n+1 ≥ n ✓
+- S₁.apply (Ty.var n).freeVars: need ≥ n
+
+For S₁.apply (Ty.var n):
+- If S₁ doesn't map n: result is Ty.var n, free var = {n} ≥ n ✓
+- If S₁ maps n to τ: free vars of τ are in substFreeVars S₁
+
+We need: substFreeVars S₁ all ≥ n. But S₁ comes from W with counter n+1. By W_rangeDisjoint (IH), vars < n+1 are not in substFreeVars S₁. So substFreeVars S₁ ⊆ {α | n+1 ≤ α} ⊆ {α | n ≤ α}. ✓
+
+But this uses W_rangeDisjoint as an IH, creating a circular dependency.
+
+OK here's my final take: the proof requires simultaneous induction proving W_tyVarsBounded and W_rangeDisjoint together. The precondition needed is about context free type vars. Let me just write the informal proof explaining this.
+
+Actually, let me look one more time at whether W_tyVarsBounded can be proved independently with the right precondition.
+
+What if the precondition is: "∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α" AND we DON'T use the IH for the abs case's tyVarsBounded, but instead prove it directly?
+
+For the abs case:
+- ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf
+- ae₁.tyOf.freeVars: by IH... but IH precondition fails (n ∈ freeVarsCtx of extended context, n < n+1)
+
+So we can't use IH. We'd need to prove ae₁.tyOf.freeVars ≥ n directly.
+
+Hmm, what if we use a WEAKER IH? Instead of "free vars ≥ counter", we prove "free vars ≥ n" (the original counter) for all recursive calls?
+
+That doesn't fit the standard induction pattern. The IH gives us the property for the recursive call's counter, not the original.
+
+I think the cleanest solution is:
+
+**Precondition:** `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α`
+
+**Proof by strong induction on W, proving simultaneously:**
+1. W_tyVarsBounded (with precondition)
+2. W_rangeDisjoint (with precondition)
+
+For the abs case:
+- Extended context has freeVarsCtx including n
+- For the recursive call with counter n+1, the precondition "∀ α ∈ freeVarsCtx(extended), n+1 ≤ α" FAILS
+- But we can prove a weaker version: "∀ α ∈ freeVarsCtx(extended), n ≤ α" ✓ (since n ≥ n and original vars ≥ n)
+
+So the IH gives us ae₁.tyOf.freeVars ≥ n+1 (from the recursive call's counter), but we only need ≥ n. Wait, the IH with the recursive call's counter n+1 and precondition "freeVarsCtx ≥ n+1" would give ae₁.tyOf.freeVars ≥ n+1. But the precondition fails because n < n+1.
+
+I keep going in circles. Let me just accept that this is a tricky lemma and write the informal proof explaining the approach and the issues.
+
+Actually, one more idea. What if the precondition is about BOUND vars only (like in W_ctxCompat):
+```
+∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n
+```
+
+And additionally, we require that schemes in Γ are CLOSED (no free type vars):
+```
+∀ x σ, Γ.vars.find? x = some σ → σ.freeVars = []
+```
+
+Then:
+- fvar case: σ is closed, so after instantiation, all free vars come from fresh vars ≥ n ✓
+- abs case: .mono (Ty.var n) has freeVars = [n], NOT closed. So the closedness precondition fails for the recursive call.
+
+Hmm. But in the abs case, the variable x with type Ty.var n will be unified during the recursive call, and the result ae₁.tyOf won't directly contain Ty.var n (it'll be substituted by S₁).
+
+Actually, ae₁.tyOf CAN contain Ty.var n. If the body is `x`, ae₁ = .fvar (Ty.var n) x, ae₁.tyOf = Ty.var n. And n ≥ n+1 is false.
+
+But the OUTER ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf = Ty.arrow (Ty.var n) (Ty.var n). Free vars = {n}. And n ≥ n (the outer counter). ✓
+
+So the property holds for the OUTER call but not the INNER call. This means the lemma can't be proved by simple structural induction where the IH gives the same property for the recursive call.
+
+The solution: prove a STRONGER property by induction that implies W_tyVarsBounded. Something like:
+
+"If W Γ e n = .ok (S, ae, n'), and [preconditions on Γ], then:
+- ∀ α ∈ ae.tyOf.freeVars, α ∈ Γ.freeTypeVars ∨ n ≤ α
+- ∀ α < n, α ∉ Γ.freeTypeVars → α ∉ substFreeVars S"
+
+This way, for the abs case:
+- Extended context has free type var n
+- IH gives: ∀ α ∈ ae₁.tyOf.freeVars, α ∈ extCtx.freeTypeVars ∨ n+1 ≤ α
+- extCtx.freeTypeVars = Γ.freeTypeVars ∪ {n}
+- So: ∀ α ∈ ae₁.tyOf.freeVars, α ∈ Γ.freeTypeVars ∨ α = n ∨ n+1 ≤ α
+- Which means: ∀ α ∈ ae₁.tyOf.freeVars, α ∈ Γ.freeTypeVars ∨ n ≤ α ✓
+
+And for S₁.apply (Ty.var n):
+- n ∈ extCtx.freeTypeVars, so the IH's second part doesn't help directly
+- But we can use vars_apply_subset_freeVars: (S₁.apply (Ty.var n)).freeVars ⊆ {n} ++ substFreeVars S₁
+- By IH's second part: ∀ α < n+1, α ∉ extCtx.freeTypeVars → α ∉ substFreeVars S₁
+- For α < n: α ∉ Γ.freeTypeVars (by outer precondition) and α ≠ n, so α ∉ extCtx.freeTypeVars, so α ∉ substFreeVars S₁
+- So substFreeVars S₁ ∩ {α | α < n} = ∅ (given outer precondition)
+- Combined: (S₁.apply (Ty.var n)).freeVars ⊆ {n} ∪ {α | α ≥ n} = {α | α ≥ n} ✓
+
+This approach works! The key is to prove a stronger inductive property that tracks context free type vars.
+
+OK, I think I have enough understanding now. Let me write the informal proof.
+
+Actually, I realize the simplest correct formulation might be:
+
+**Precondition:** `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α`
+
+**Strengthened IH:** Prove simultaneously:
+(a) `∀ α ∈ ae.tyOf.freeVars, n ≤ α` (the desired property, but with the OUTER n, not the recursive call's counter)
+(b) `∀ α, α < n → α ∉ substFreeVars S` (range disjointness for the outer n)
+
+Wait, but the IH gives us the property for the recursive call's parameters. If we're doing structural induction on W, the IH for the abs case gives us properties about the recursive call W (Γ') e' (n+1), not about the outer call.
+
+Let me think about this differently. The standard approach is:
+
+Prove by induction on W: "If W Γ e m = .ok (S, ae, m') and ∀ α ∈ freeVarsCtx Γ, m ≤ α, then ∀ α ∈ ae.tyOf.freeVars, m ≤ α."
+
+For the abs case:
+- Recursive call: W (Γ.addVar x (.mono (Ty.var m))) (body.varOpen 0 x) (m+1)
+- freeVarsCtx of extended context: freeVarsCtx Γ ∪ {m}
+- Need: ∀ α ∈ freeVarsCtx(extended), m+1 ≤ α
+- But m ∈ freeVarsCtx(extended) and m < m+1. FAILS.
+
+So the IH can't be applied. This is the fundamental issue.
+
+The fix: prove a stronger property. Instead of "∀ α ∈ ae.tyOf.freeVars, m ≤ α", prove:
+
+"∀ α ∈ ae.tyOf.freeVars, m ≤ α ∨ α ∈ freeVarsCtx Γ"
+
+AND
+
+"∀ α, α < m → α ∉ freeVarsCtx Γ → α ∉ substFreeVars S"
+
+For the abs case with the strengthened IH:
+- IH gives: ∀ α ∈ ae₁.tyOf.freeVars, m+1 ≤ α ∨ α ∈ freeVarsCtx(Γ.addVar x (.mono (Ty.var m)))
+- freeVarsCtx(extended) = freeVarsCtx Γ ∪ {m}
+- So: ∀ α ∈ ae₁.tyOf.freeVars, m+1 ≤ α ∨ α ∈ freeVarsCtx Γ ∨ α = m
+- Which gives: ∀ α ∈ ae₁.tyOf.freeVars, m ≤ α ∨ α ∈ freeVarsCtx Γ ✓
+
+For S₁.apply (Ty.var m):
+- By vars_apply_subset_freeVars: freeVars ⊆ {m} ∪ substFreeVars S₁
+- By IH (range disjointness): ∀ α < m+1, α ∉ freeVarsCtx(extended) → α ∉ substFreeVars S₁
+- For α < m: α ∉ freeVarsCtx Γ (by outer precondition, since m ≤ α would contradict α < m) wait, the outer precondition says ∀ α ∈ freeVarsCtx Γ, m ≤ α. So if α < m, then α ∉ freeVarsCtx Γ. Also α ≠ m (since α < m). So α ∉ freeVarsCtx(extended). By IH, α ∉ substFreeVars S₁.
+- So substFreeVars S₁ has no vars < m.
+- Combined: freeVars of S₁.apply (Ty.var m) ⊆ {m} ∪ {α | α ≥ m} = {α | α ≥ m}
+- So: ∀ α ∈ (S₁.apply (Ty.var m)).freeVars, m ≤ α ✓ (and trivially ∨ α ∈ freeVarsCtx Γ)
+
+For the outer ae.tyOf = Ty.arrow (S₁.apply (Ty.var m)) ae₁.tyOf:
+- freeVars = freeVars(S₁.apply (Ty.var m)) ∪ freeVars(ae₁.tyOf)
+- Both satisfy m ≤ α ∨ α ∈ freeVarsCtx Γ ✓
+
+Then, when the outer precondition is "freeVarsCtx Γ has all vars ≥ m" (or equivalently, freeVarsCtx Γ = ∅ for the initial call), the "∨ α ∈ freeVarsCtx Γ" part gives us vars ≥ m anyway.
+
+This approach works! But it requires proving the strengthened property simultaneously with range disjointness.
+
+OK, I think I've analyzed this enough. Let me write the informal proof now, explaining the strategy and the needed preconditions.
+
+[38;5;244m - Completed in 0.55s[0m
+[38;5;12m[1m [1.2][0m[0m
+[?25l[0m[38;5;141m> [0mNow let me check the exact file where the hint should be written:[0m[0m
+[?25l[0m[0mReading directory: [38;5;141m/local/home/rnagasam/Strata-HM/hints[0m[38;5;244m (using tool: read, max depth: 0, max entries: 20, excluding: defaults)[0m
+[38;5;10m ✓ [0mSuccessfully read directory [38;5;141m/local/home/rnagasam/Strata-HM/hints[0m [38;5;244m(20 entries)[0m
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[?25l[0m[0mSearching for: [38;5;141mdef Scheme.instantiate[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0mSearching for: [38;5;141mTy.freeVars[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under current directory
+[38;5;244m - Completed in 0.49s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m101 matches[0m in [38;5;244m11 files[0m under current directory (result is truncated)
+[38;5;244m - Completed in 0.49s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Ty.lean[0m, from line [38;5;141m105[0m to [38;5;141m120[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m619 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Ty.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mNow I have all the context I need. Let me write the informal proof to the hint file.[0m[0m
+[?25l[0m[0mI'll create the following file: [38;5;141m/local/home/rnagasam/Strata-HM/hints/__W_tyVarsBounded______W_Γ_e_n____ok__S__ae__n_______α___ae_tyOf_freeVars__n___α___Sorry_d_helper_needed_for_unify_disjointness_in_cases_5_8__May_need_additional_preconditions_about_context_free_type_vars_.md[0m[38;5;244m (using tool: write)[0m
+
+[49m[38;5;10m+     1[0m:[38;5;10m[49m INFORMAL PROOF:
+[0m[49m[38;5;10m+     2[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     3[0m:[38;5;10m[49m Goal: If `W Γ e n = .ok (S, ae, n')`, then every free type variable α in `ae.tyOf` satisfies `n ≤ α`.
+[0m[49m[38;5;10m+     4[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     5[0m:[38;5;10m[49m Approach: Structural induction on `W Γ e n` (via `fun_induction`). However, the lemma as currently stated (with no preconditions on Γ) is **false**. It requires an additional precondition about context free type variables, and likely needs to be proved simultaneously with `W_rangeDisjoint`.
+[0m[49m[38;5;10m+     6[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     7[0m:[38;5;10m[49m ## Why preconditions are needed
+[0m[49m[38;5;10m+     8[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     9[0m:[38;5;10m[49m In the **fvar** case, `ae.tyOf` is `(σ.instantiate n).1` where `σ` is looked up from Γ. Instantiation replaces bound vars (`σ.vars`) with fresh vars `≥ n`, but leaves the scheme's free type vars (those in `σ.body.freeVars` but not in `σ.vars`) unchanged. These free vars could be `< n` without a precondition.
+[0m[49m[38;5;10m+    10[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    11[0m:[38;5;10m[49m Concretely, in the **abs** case, W adds `.mono (Ty.var n)` to the context and recurses with counter `n+1`. The scheme `.mono (Ty.var n)` has free type var `{n}`. If the body is just `x`, the recursive call returns `ae₁.tyOf = Ty.var n`, and `n ≥ n+1` is false. So the IH cannot be applied to the recursive call with the same statement.
+[0m[49m[38;5;10m+    12[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    13[0m:[38;5;10m[49m ## Required precondition
+[0m[49m[38;5;10m+    14[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    15[0m:[38;5;10m[49m Add: `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α`
+[0m[49m[38;5;10m+    16[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    17[0m:[38;5;10m[49m (i.e., all free type variables of schemes in Γ are ≥ n).
+[0m[49m[38;5;10m+    18[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    19[0m:[38;5;10m[49m Even with this, the abs/quant cases break the IH because `.mono (Ty.var n)` introduces free var `n` but the recursive counter is `n+1`. The fix is to prove a **strengthened inductive property** simultaneously with range disjointness:
+[0m[49m[38;5;10m+    20[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    21[0m:[38;5;10m[49m **(A)** `∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ`
+[0m[49m[38;5;10m+    22[0m:[38;5;10m[49m **(B)** `∀ α < n, α ∉ Scheme.freeVarsCtx Γ → α ∉ substFreeVars S`
+[0m[49m[38;5;10m+    23[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    24[0m:[38;5;10m[49m When the outer precondition `∀ α ∈ freeVarsCtx Γ, n ≤ α` holds, (A) collapses to the desired `∀ α ∈ ae.tyOf.freeVars, n ≤ α`.
+[0m[49m[38;5;10m+    25[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    26[0m:[38;5;10m[49m ## Steps (assuming strengthened IH with precondition)
+[0m[49m[38;5;10m+    27[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    28[0m:[38;5;10m[49m 1. **Case fvar x:** `ae.tyOf = (σ.instantiate n).1`. Free vars of the instantiated type are either fresh vars `n + i` (≥ n) or scheme free vars (∈ `σ.freeVars ⊆ freeVarsCtx Γ`). Both satisfy (A). S = Subst.id, so (B) is trivial.
+[0m[49m[38;5;10m+    29[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    30[0m:[38;5;10m[49m 2. **Case op f:** Identical to fvar, using `Γ.ops` instead of `Γ.vars`.
+[0m[49m[38;5;10m+    31[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    32[0m:[38;5;10m[49m 3. **Case const c:** `ae.tyOf` is `.bool` or `.int`, which have empty `freeVars`. Vacuously true.
+[0m[49m[38;5;10m+    33[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    34[0m:[38;5;10m[49m 4. **Case abs body:** `ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf`.
+[0m[49m[38;5;10m+    35[0m:[38;5;10m[49m    - Extended context: `Γ' = Γ.addVar x (.mono (Ty.var n))`, counter `n+1`.
+[0m[49m[38;5;10m+    36[0m:[38;5;10m[49m    - `freeVarsCtx Γ' = freeVarsCtx Γ ∪ {n}`.
+[0m[49m[38;5;10m+    37[0m:[38;5;10m[49m    - IH(A) gives: `∀ α ∈ ae₁.tyOf.freeVars, n+1 ≤ α ∨ α ∈ freeVarsCtx Γ'`, i.e., `n+1 ≤ α ∨ α ∈ freeVarsCtx Γ ∨ α = n`, which implies `n ≤ α ∨ α ∈ freeVarsCtx Γ`. ✓
+[0m[49m[38;5;10m+    38[0m:[38;5;10m[49m    - For `S₁.apply (Ty.var n)`: by `vars_apply_subset_freeVars`, free vars ⊆ `{n} ∪ substFreeVars S₁`. By IH(B), for `α < n` with `α ∉ freeVarsCtx Γ'` (which holds when `α < n` and `α ∉ freeVarsCtx Γ`), `α ∉ substFreeVars S₁`. So all free vars are either `n` (≥ n ✓) or in `substFreeVars S₁` with value ≥ n or ∈ freeVarsCtx Γ. ✓
+[0m[49m[38;5;10m+    39[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    40[0m:[38;5;10m[49m 5. **Case app e₁ e₂:** `ae.tyOf` is the return type extracted from the unified arrow type. Free vars come from `S₃.apply (S₂.apply ae₁.tyOf)` (the arrow) and `S₃.apply ae₂.tyOf` (the argument). By IH on both recursive calls and `vars_apply_subset_freeVars`, free vars are bounded by the union of `ae₁.tyOf.freeVars`, `ae₂.tyOf.freeVars`, `substFreeVars S₂`, `substFreeVars S₃`, and `freeVarsCtx` of the respective contexts. The **unify disjointness** lemmas (`unify_rangeDisjoint`, `unify_domDisjoint`) are needed to show that `S₃`'s range doesn't introduce vars `< n`. Specifically: the inputs to unify have free vars ≥ n (by IH(A) + IH(B) on S₂), so `unify_rangeDisjoint` gives that `S₃`'s range has no vars `< n` outside `freeVarsCtx`. **This is where the sorry is needed** — it depends on the sorry'd `unify_rangeDisjoint`/`unify_domDisjoint` for the unifier.
+[0m[49m[38;5;10m+    41[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    42[0m:[38;5;10m[49m 6. **Case ite c t f:** Similar to app but with more composition. The condition is unified with `.bool` (no free vars), then the two branches are unified. Each unify step requires the disjointness lemmas to show the resulting substitutions don't introduce small vars. Same sorry dependency as case 5.
+[0m[49m[38;5;10m+    43[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    44[0m:[38;5;10m[49m 7. **Case eq e₁ e₂:** Same structure as app. Two recursive W calls, then unify. Needs unify disjointness.
+[0m[49m[38;5;10m+    45[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    46[0m:[38;5;10m[49m 8. **Case quant k body:** Similar to abs. Adds `.mono (Ty.var n)`, recurses with `n+1`, then unifies `ae₁.tyOf` with `.bool`. The unify step needs disjointness. `ae.tyOf = .bool`, which has no free vars, so the conclusion is vacuously true — but (B) still needs the unify disjointness for the composed substitution.
+[0m[49m[38;5;10m+    47[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    48[0m:[38;5;10m[49m Key tactics likely needed: `fun_induction`, `simp`, `omega`, `vars_apply_subset_freeVars`, `unify_rangeDisjoint`, `unify_domDisjoint`, `List.mem_append`, `List.mem_flatMap`
+[0m[49m[38;5;10m+    49[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    50[0m:[38;5;10m[49m ## Summary of blockers
+[0m[49m[38;5;10m+    51[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    52[0m:[38;5;10m[49m 1. The lemma needs a precondition: `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α`.
+[0m[49m[38;5;10m+    53[0m:[38;5;10m[49m 2. It should be proved via a strengthened IH (property (A) + (B) above) to handle the abs/quant cases where `.mono (Ty.var n)` is added to the context.
+[0m[49m[38;5;10m+    54[0m:[38;5;10m[49m 3. Cases 5–8 (app, ite, eq, quant) depend on `unify_domDisjoint` and `unify_rangeDisjoint` which are themselves sorry'd.
+[0m[49m[38;5;10m+    55[0m:[38;5;10m[49m 4. Alternatively, all three properties (`W_tyVarsBounded`, `W_rangeDisjoint`, `W_domDisjoint`) could be proved by a single mutual induction, eliminating the circular dependency.
+[0m[K
+Creating: [38;5;141m/local/home/rnagasam/Strata-HM/hints/__W_tyVarsBounded______W_Γ_e_n____ok__S__ae__n_______α___ae_tyOf_freeVars__n___α___Sorry_d_helper_needed_for_unify_disjointness_in_cases_5_8__May_need_additional_preconditions_about_context_free_type_vars_.md[0m
+[38;5;244m - Completed in 0.57s[0m
+[38;5;12m[1m [1.3][0m[0m
+[?25l[0m[38;5;141m> [0mDONE: W_tyVarsBounded[0m[0m
+[0m[0m
+The key findings:[0m[0m
+[0m[0m
+1. The lemma as stated (no preconditions on Γ) is [1mfalse[22m. Counterexample: [38;5;10mW (Γ.addVar x (.mono (Ty.var 0))) (.fvar x) 1[0m returns [38;5;10mae.tyOf = Ty.var 0[0m, but [38;5;10m0 ≥ 1[0m is false.[0m[0m
+[0m[0m
+2. It needs a precondition like [38;5;10m∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α[0m.[0m[0m
+[0m[0m
+3. Even with that precondition, the abs/quant cases break the IH because [38;5;10m.mono (Ty.var n)[0m introduces free var [38;5;10mn[0m while the recursive counter is [38;5;10mn+1[0m. The fix is a [1mstrengthened inductive property[22m: prove [38;5;10m∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ freeVarsCtx Γ[0m simultaneously with a range-disjointness property for S.[0m[0m
+[0m[0m
+4. Cases 5–8 (app, ite, eq, quant) additionally depend on the sorry'd [38;5;10munify_domDisjoint[0m and [38;5;10munify_rangeDisjoint[0m to show that unification substitutions don't introduce type variables below the counter.[0m[0m
+[0m[0m
+5. The cleanest path forward is likely a single mutual induction proving [38;5;10mW_tyVarsBounded[0m, [38;5;10mW_rangeDisjoint[0m, and [38;5;10mW_domDisjoint[0m together, eliminating the circular dependency between them.[0m[0m[38;5;12m[1m✓ Created checkpoint 1
+
+[0m[0m
+[38;5;8m
+ ▸ Credits: 15.34 • Time: 11m 0s
+
+[0m[1G[0m[0m[?25h
+Exit code: 0

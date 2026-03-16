@@ -1,0 +1,1262 @@
+[32mAll tools are now trusted ([0m[31m![0m[32m). Kiro will execute tools without asking for confirmation.[0m
+Agents can sometimes do unexpected things so understand the risks.
+
+Learn more at [38;5;141mhttps://kiro.dev/docs/cli/chat/security/#using-tools-trust-all-safely[0m
+
+
+[38;5;12m[1m📷 Checkpoints are enabled! (took 0.44s)
+
+[0m
+[38;5;252m[0m[?25l[38;5;141m> [0m[0m[0m
+[0m[0m
+I need to analyze the [38;5;10mW_tyVarsBounded_weak[0m lemma and produce an informal proof. Let me start by examining the relevant definitions and the hint file.[0m[0m
+[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Let me understand the lemma:
+
+```lean
+theorem W_tyVarsBounded_weak
+    (hfreshVars : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n)
+    (hfreshOps : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, α < n)
+    (h : W Γ e n = .ok (S, ae, n')) :
+    ∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ
+```
+
+This says: for every free type variable α in the inferred type `ae.tyOf`, either α ≥ n (it's a "fresh" variable allocated by W) or α was already free in the context Γ.
+
+The hint says "Needs fun_induction on W". Let me look at the existing proofs for W (like W_mono, W_domRangeDisjoint) to understand the case structure.
+
+Looking at the cases in W:
+1. case1: fvar - lookup variable, instantiate scheme
+2. case2: op - lookup op, instantiate scheme  
+3. case3: const - return constant type
+4. case4: abs - lambda abstraction
+5. case5: app - application (two recursive calls + unify)
+6. case6: ite - if-then-else (three recursive calls + two unifies)
+7. case7: eq - equality (two recursive calls + unify)
+8. case8: quant - quantifier (recursive call + unify)
+9. case9: error case
+
+Let me look at the hint file and the relevant definitions.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mFailed to validate tool parameters: Path is not a file: 
+[0m
+[38;5;9mTool 'glob' execution skipped due to validation failures in other tools
+[0m[?25l[?25l[0m[0mSearching for files: [38;5;141mhints/W_tyVarsBounded*[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m[38;5;244m (using tool: glob)[0mSearching for files: [38;5;141mhints/__W_tyVarsBounded*[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m[38;5;244m (using tool: glob)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 files[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.10s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 files[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mBatch fs_read operation with [38;5;141m2[0m operations[38;5;244m (using tool: read)[0m
+
+↱ Operation 1: Reading file: [38;5;141m/local/home/rnagasam/Strata-HM/hints/W_tyVarsBounded.md[0m, all lines
+↱ Operation 2: Reading file: [38;5;141m/local/home/rnagasam/Strata-HM/hints/__W_tyVarsBounded______W_Γ_e_n____ok__S__ae__n_______α___ae_tyOf_freeVars__n___α___Sorry_d_helper_needed_for_unify_disjointness_in_cases_5_8__May_need_additional_preconditions_about_context_free_type_vars_.md[0m, all lines
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m3299 bytes[0m from /local/home/rnagasam/Strata-HM/hints/W_tyVarsBounded.md
+
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m7766 bytes[0m from /local/home/rnagasam/Strata-HM/hints/__W_tyVarsBounded______W_Γ_e_n____ok__S__ae__n_______α___ae_tyOf_freeVars__n___α___Sorry_d_helper_needed_for_unify_disjointness_in_cases_5_8__May_need_additional_preconditions_about_context_free_type_vars_.md
+
+ ⋮ 
+
+[38;5;244m- [0mSummary: 2 operations processed, 2 successful, 0 failed
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I understand the lemma. Looking at the current code, `W_tyVarsBounded_weak` already has the correct disjunctive statement:
+
+```lean
+theorem W_tyVarsBounded_weak
+    (hfreshVars : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n)
+    (hfreshOps : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, α < n)
+    (h : W Γ e n = .ok (S, ae, n')) :
+    ∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ := sorry
+```
+
+This is the "weak" version that doesn't need `hctxFreeVars`. The disjunctive conclusion handles the abs/quant cases.
+
+Now I need to look at what `ae.tyOf` returns for each case of W, and understand the structure of the proof. Let me look at the relevant definitions.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[?25l[?25l[0m[0mSearching for symbols matching: [38;5;141m"tyOf"[0m in [38;5;244m/local/home/rnagasam/Strata-HM[0m[38;5;244m (using tool: code)[0mSearching for symbols matching: [38;5;141m"Scheme.freeVarsCtx"[0m in [38;5;244m/local/home/rnagasam/Strata-HM[0m[38;5;244m (using tool: code)[0mSearching for symbols matching: [38;5;141m"Scheme.instantiate"[0m in [38;5;244m/local/home/rnagasam/Strata-HM[0m[38;5;244m (using tool: code)[0m
+
+⠋ Loading...
+⠙ Loading...
+⠹ Loading...[2K[1G[1A[?25l
+No symbols found (scoped to: /local/home/rnagasam/Strata-HM)
+[38;5;244m - Completed in 0.169s[0m
+
+
+
+⠋ Loading...
+⠙ Loading...[2K[1G[1A[?25l
+No symbols found (scoped to: /local/home/rnagasam/Strata-HM)
+[38;5;244m - Completed in 0.89s[0m
+
+
+
+⠋ Loading...
+⠙ Loading...[2K[1G[1A[?25l
+No symbols found (scoped to: /local/home/rnagasam/Strata-HM)
+[38;5;244m - Completed in 0.89s[0m
+
+[?25l[0m[?25l[?25l[?25l[0m[0mSearching for: [38;5;141mdef tyOf[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0mSearching for: [38;5;141mdef freeVarsCtx[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0mSearching for: [38;5;141mdef instantiate[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;9m ❗ [0mNo matches found for pattern: [38;5;244mdef tyOf[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.50s[0m
+
+
+[38;5;9m ❗ [0mNo matches found for pattern: [38;5;244mdef freeVarsCtx[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.49s[0m
+
+
+[38;5;9m ❗ [0mNo matches found for pattern: [38;5;244mdef instantiate[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.49s[0m
+
+[?25l[0m[?25l[?25l[?25l[0m[0mSearching for: [38;5;141minstantiate[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0mSearching for: [38;5;141mtyOf[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0mSearching for: [38;5;141mfreeVarsCtx[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m115 matches[0m in [38;5;244m28 files[0m under /local/home/rnagasam/Strata-HM (result is truncated)
+[38;5;244m - Completed in 0.50s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m59 matches[0m in [38;5;244m5 files[0m under /local/home/rnagasam/Strata-HM (result is truncated)
+[38;5;244m - Completed in 0.49s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m28 matches[0m in [38;5;244m3 files[0m under /local/home/rnagasam/Strata-HM (result is truncated)
+[38;5;244m - Completed in 0.49s[0m
+
+[?25l[0m[?25l[0m[0mBatch fs_read operation with [38;5;141m2[0m operations[38;5;244m (using tool: read)[0m
+
+↱ Operation 1: Reading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean[0m, from line [38;5;141m20[0m to [38;5;141m90[0m
+↱ Operation 2: Reading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/AlgorithmW.lean[0m, from line [38;5;141m1[0m to [38;5;141m100[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m2425 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean
+
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m3539 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/AlgorithmW.lean
+
+ ⋮ 
+
+[38;5;244m- [0mSummary: 2 operations processed, 2 successful, 0 failed
+[38;5;244m - Completed in 0.54s[0m
+[38;5;12m[1m [1.1][0m[0m
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I have a clear picture. Let me analyze each case of W and what `ae.tyOf` is:
+
+1. **fvar x**: `ae = .fvar τ x` where `τ = (σ.instantiate n).1`. So `ae.tyOf = τ`.
+   - Free vars of τ: from `Subst.apply S σ.body` where S maps bound vars to fresh vars ≥ n.
+   - Free vars are either fresh (≥ n) or free vars of σ.body that aren't in σ.vars (i.e., Scheme.freeVars σ ⊆ freeVarsCtx Γ).
+
+2. **op f**: Same as fvar.
+
+3. **const c**: `ae = .const c`. `ae.tyOf` is `.bool` or `.int`, which have empty freeVars. Vacuous.
+
+4. **abs body**: `ae = .abs arrTy (ae₁.varClose 0 x)` where `arrTy = Ty.arrow (S₁.apply α) ae₁.tyOf`.
+   - `ae.tyOf = arrTy = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf`
+   - Free vars of `S₁.apply (Ty.var n)`: either {n} (if S₁ doesn't map n) or freeVars of S₁(n).
+   - Free vars of `ae₁.tyOf`: by IH on recursive call with Γ' = Γ.addVar x (mono (Ty.var n)), counter n+1.
+   - IH gives: ∀ α ∈ ae₁.tyOf.freeVars, n+1 ≤ α ∨ α ∈ freeVarsCtx Γ'
+   - freeVarsCtx Γ' = freeVarsCtx Γ ∪ {n} (since mono (Ty.var n) has free var n)
+   - So: n+1 ≤ α ∨ α ∈ freeVarsCtx Γ ∨ α = n → n ≤ α ∨ α ∈ freeVarsCtx Γ ✓
+
+5. **app e₁ e₂**: `ae = .app fnTy argTy ...` where `fnTy = S₃.apply (S₂.apply ae₁.tyOf)`.
+   - `ae.tyOf`: Since fnTy should be an arrow type after unification, ae.tyOf extracts the return type.
+   - Actually looking at AExpr.tyOf for app: `| .app t₁ _ _ _ => match t₁ with | .con "→" [_, r] => r | t => t`
+   - So ae.tyOf is the second component of fnTy (the return type of the arrow).
+   - fnTy = S₃.apply (S₂.apply ae₁.tyOf), and unification ensures S₃.apply (S₂.apply ae₁.tyOf) = S₃.apply (.arrow ae₂.tyOf (Ty.var n₂))
+   - So fnTy = Ty.arrow (S₃.apply ae₂.tyOf) (S₃.apply (Ty.var n₂))
+   - ae.tyOf = S₃.apply (Ty.var n₂)
+   - Free vars: from S₃.apply (Ty.var n₂). Either n₂ (≥ n since W_mono) or from substFreeVars S₃.
+   - Need to show substFreeVars S₃ vars are ≥ n or in freeVarsCtx Γ.
+   - S₃ comes from unify, whose inputs have free vars that are ≥ n or in freeVarsCtx Γ (by IH).
+   - By unify_rangeDisjoint-like reasoning, S₃'s range vars come from the inputs.
+
+Actually wait, I need to think more carefully. The key insight is that `unify_rangeDisjoint` is already proved in the codebase (it's not sorry'd). Let me check...
+
+Looking at the code, `unify_rangeDisjoint` is proved:
+```lean
+theorem unify_rangeDisjoint (h : unify s t = .ok S) (α : Nat)
+    (hs : α ∉ s.freeVars) (ht : α ∉ t.freeVars) :
+    α ∉ substFreeVars S
+```
+
+And `unify_domDisjoint` is also proved. And `W_domRangeDisjoint` is proved (not sorry'd). And `W_domDisjoint` and `W_rangeDisjoint` are proved.
+
+So the only sorry is `W_tyVarsBounded_weak` and `W_ctxCompat`.
+
+For `W_tyVarsBounded_weak`, I need to prove:
+```
+∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ
+```
+
+Let me think about each case more carefully.
+
+For the **app** case:
+- ae.tyOf = S₃.apply (Ty.var n₂) (the return type of the arrow)
+- Actually, let me re-examine. The app case constructs:
+  ```
+  .app fnTy argTy (S₃.applyAExpr (S₂.applyAExpr ae₁)) (S₃.applyAExpr ae₂)
+  ```
+  where `fnTy = S₃.apply (S₂.apply ae₁.tyOf)` and `argTy = S₃.apply ae₂.tyOf`.
+  
+  `AExpr.tyOf (.app t₁ _ _ _)` matches on t₁:
+  - If t₁ = .con "→" [_, r], returns r
+  - Otherwise returns t₁
+  
+  After unification, fnTy should be an arrow. But we can't assume that structurally. We need to reason about what unification produces.
+
+Hmm, this is getting complex. Let me look at how `W_well_typed` handles this, and also look at `Ty.vars_apply_subset` which seems to be a key helper.
+
+Actually, let me look at the existing `W_domRangeDisjoint` proof more carefully. It already handles all the cases and uses `W_tyVarsBounded_weak` in its proof! So there's a mutual dependency:
+- `W_domRangeDisjoint` uses `W_tyVarsBounded_weak`
+- `W_tyVarsBounded_weak` needs... what exactly?
+
+Looking at the code, `W_domRangeDisjoint` references `W_tyVarsBounded_weak` in lines like:
+```lean
+have hα_ae₁ : α ∉ ae₁.tyOf.freeVars := fun hmem =>
+  (W_tyVarsBounded_weak hfreshVars hfreshOps hv₁ α hmem).elim (fun h => by omega) hα_ctx
+```
+
+So `W_domRangeDisjoint` depends on `W_tyVarsBounded_weak`. And `W_tyVarsBounded_weak` will need `W_domRangeDisjoint` (or at least `W_rangeDisjoint`) to handle the substitution application cases.
+
+Wait, but `W_domRangeDisjoint` is already proved (not sorry'd) in the code! It uses `W_tyVarsBounded_weak` which is sorry'd. So the code compiles with the sorry, and once we fill in `W_tyVarsBounded_weak`, everything should work.
+
+But `W_tyVarsBounded_weak` itself - does it need `W_domRangeDisjoint`? Let me think...
+
+For the abs case:
+- ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf
+- Free vars of S₁.apply (Ty.var n): by `Ty.vars_apply_subset`, either n ∈ freeVars(Ty.var n) = {n}, so n ≤ n ✓, or from substFreeVars S₁.
+- For substFreeVars S₁: we need to know that vars in S₁'s range are either ≥ n+1 or in freeVarsCtx Γ'.
+- This is exactly what W_rangeDisjoint gives us... but W_rangeDisjoint requires `hctxFreeVars` which we don't have.
+
+Hmm wait. Let me re-read the existing `W_domRangeDisjoint`:
+
+```lean
+private theorem W_domRangeDisjoint
+    (hfreshVars : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n)
+    (hfreshOps : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, α < n)
+    (h : W Γ e n = .ok (S, ae, n'))
+    {α : Nat} (hα : α < n) (hα_ctx : α ∉ Scheme.freeVarsCtx Γ) :
+    S.find? α = none ∧ α ∉ substFreeVars S
+```
+
+This is pointwise: for a specific α < n that's not in freeVarsCtx Γ, S doesn't map α and α is not in S's range.
+
+So for `W_tyVarsBounded_weak`, in the abs case, I need to show that free vars of `S₁.apply (Ty.var n)` satisfy the disjunction. By `Ty.vars_apply_subset`:
+- Either α = n (since freeVars(Ty.var n) = {n}), and n ≤ n ✓
+- Or α ∈ substFreeVars S₁, and we need n ≤ α ∨ α ∈ freeVarsCtx Γ.
+
+For α ∈ substFreeVars S₁: S₁ comes from `W (Γ.addVar x (.mono (Ty.var n))) (body.varOpen 0 x) (n + 1)`.
+
+We need a lemma about the range of S₁. Specifically, we need something like:
+"For α ∈ substFreeVars S₁, either n+1 ≤ α or α ∈ freeVarsCtx Γ'"
+
+But that's not exactly what `W_domRangeDisjoint` gives. `W_domRangeDisjoint` says: if α < n+1 and α ∉ freeVarsCtx Γ', then α ∉ substFreeVars S₁. Contrapositively: if α ∈ substFreeVars S₁, then α ≥ n+1 or α ∈ freeVarsCtx Γ'.
+
+Yes! That's exactly the contrapositive. So:
+- If α ∈ substFreeVars S₁, then by contrapositive of W_domRangeDisjoint, n+1 ≤ α ∨ α ∈ freeVarsCtx Γ'.
+- If n+1 ≤ α, then n ≤ α ✓
+- If α ∈ freeVarsCtx Γ' = freeVarsCtx (Γ.addVar x (mono (Ty.var n))):
+  - Either α ∈ freeVarsCtx Γ ✓
+  - Or α = n (from mono (Ty.var n)), and n ≤ n ✓
+
+But wait - `W_domRangeDisjoint` uses `W_tyVarsBounded_weak` in its proof! So we have a circular dependency.
+
+Let me look more carefully at where `W_domRangeDisjoint` uses `W_tyVarsBounded_weak`:
+
+In case5 (app):
+```lean
+have hα_ae₁ : α ∉ ae₁.tyOf.freeVars := fun hmem =>
+  (W_tyVarsBounded_weak hfreshVars hfreshOps hv₁ α hmem).elim (fun h => by omega) hα_ctx
+```
+
+So it uses `W_tyVarsBounded_weak` to show that α ∉ ae₁.tyOf.freeVars (given α < n and α ∉ freeVarsCtx Γ). This is needed to apply `unify_domDisjoint`/`unify_rangeDisjoint`.
+
+And `W_tyVarsBounded_weak` would use `W_domRangeDisjoint` to handle the substitution range. So they're mutually dependent.
+
+But in Lean 4, we can't do mutual recursion between theorems easily. However, looking at the code structure, `W_domRangeDisjoint` is proved AFTER `W_tyVarsBounded_weak` (which is sorry'd). So the intended approach is:
+1. Prove `W_tyVarsBounded_weak` first (possibly without needing `W_domRangeDisjoint`)
+2. Then `W_domRangeDisjoint` uses it
+
+So `W_tyVarsBounded_weak` must be provable WITHOUT `W_domRangeDisjoint`. Let me think about how...
+
+For the abs case, I need to handle free vars of `S₁.apply (Ty.var n)`. The key question is: what are the free vars of substFreeVars S₁?
+
+Actually, I think the approach is different. Let me look at what `Ty.vars_apply_subset` gives us.
+
+Let me search for this lemma.
+
+[38;5;244m - Completed in 0.56s[0m
+[38;5;12m[1m [1.2][0m[0m
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mvars_apply_subset[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m11 matches[0m in [38;5;244m2 files[0m under /local/home/rnagasam/Strata-HM (result is truncated)
+[38;5;244m - Completed in 0.51s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Unify.lean[0m, from line [38;5;141m70[0m to [38;5;141m200[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m5297 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Unify.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I have a good understanding. Let me also look at what helpers exist for the instantiate case, since that's the fvar/op case.
+
+For the fvar case:
+- ae.tyOf = (σ.instantiate n).1 = S_inst.apply σ.body where S_inst = σ.vars.mapIdx (fun i α => (α, Ty.var (n + i)))
+- Free vars of S_inst.apply σ.body: by Ty.vars_apply_subset, either:
+  - v ∈ σ.body.freeVars (original free vars of the body)
+  - v ∈ τ.freeVars for some (k, τ) ∈ S_inst, and k ∈ σ.body.freeVars
+    - τ = Ty.var (n + i) for some i, so v = n + i ≥ n
+
+For the first case (v ∈ σ.body.freeVars):
+- If v ∈ σ.vars, then... wait, we need v ∉ σ.vars for it to be a free var of the scheme.
+- Actually, `Ty.vars_apply_subset` gives v ∈ σ.body.freeVars, not v ∈ Scheme.freeVars σ.
+- But if v ∈ σ.vars, then S_inst maps v to some Ty.var (n + i), so S_inst.apply would replace v.
+- Hmm, but vars_apply_subset says v ∈ (S.apply t).freeVars → v ∈ t.freeVars ∨ ∃ n τ, ...
+- If v ∈ σ.body.freeVars AND v ∈ σ.vars, then S_inst.find? v = some (Ty.var (n + j)) for some j, and the substitution replaces v. So v wouldn't appear in the output unless it also appears in some other position.
+
+Actually, `vars_apply_subset` is not tight enough. It says the free vars of S.apply t are a subset of t.freeVars ∪ range(S). But if v ∈ t.freeVars and S maps v, then v might not appear in S.apply t (it gets replaced). The lemma is an over-approximation.
+
+So for the fvar case, I need a more refined argument. Let me think...
+
+Actually, for the fvar case, I can use `vars_apply_subset_freeVars`:
+```
+(S.apply t).freeVars ⊆ t.freeVars ++ substFreeVars S
+```
+
+So free vars of (S_inst.apply σ.body) ⊆ σ.body.freeVars ++ substFreeVars S_inst.
+
+- For v ∈ σ.body.freeVars: 
+  - If v ∈ σ.vars: then v < n (by hfreshVars). But wait, v is a bound var of the scheme, not necessarily < n. Actually, hfreshVars says ∀ α ∈ σ.vars, α < n. So v < n.
+  - But v could still be in the output if it's not mapped by S_inst... Actually S_inst maps exactly the vars in σ.vars. So if v ∈ σ.vars, S_inst.find? v = some (Ty.var (n + j)), and v gets replaced. So v ∉ (S_inst.apply (Ty.var v)).freeVars.
+  - Hmm but vars_apply_subset_freeVars is an over-approximation. It includes v even if S maps v.
+  
+  Actually, I think the right approach is:
+  - v ∈ σ.body.freeVars and v ∉ σ.vars: then v ∈ Scheme.freeVars σ, and since σ is in Γ, v ∈ freeVarsCtx Γ. So the right disjunct holds.
+  - v ∈ σ.body.freeVars and v ∈ σ.vars: this case is handled by the substitution. v gets replaced by Ty.var (n + j), so v itself doesn't appear in the output. But vars_apply_subset_freeVars doesn't distinguish this.
+
+Hmm, I think I need to use `Ty.vars_apply_subset` (the more precise version) instead of `vars_apply_subset_freeVars`. Let me re-read it:
+
+```
+Ty.vars_apply_subset S t v :
+  v ∈ (S.apply t).freeVars →
+  v ∈ t.freeVars ∨ ∃ n τ, S.find? n = some τ ∧ v ∈ τ.freeVars ∧ n ∈ t.freeVars
+```
+
+So for v ∈ (S_inst.apply σ.body).freeVars:
+- Case 1: v ∈ σ.body.freeVars. Then either v ∈ σ.vars (so v < n by hfreshVars) or v ∉ σ.vars (so v ∈ Scheme.freeVars σ ⊆ freeVarsCtx Γ).
+  - But if v ∈ σ.vars, we can't directly conclude n ≤ v (since v < n!). We need to show this case is impossible.
+  - If v ∈ σ.vars, then S_inst.find? v = some (Ty.var (n + j)). So S_inst.apply (Ty.var v) = Ty.var (n + j) ≠ Ty.var v. But v could still appear in the output through other occurrences...
+  
+  Actually wait. `Ty.vars_apply_subset` says v ∈ (S.apply t).freeVars → v ∈ t.freeVars ∨ ∃ n τ, .... The first disjunct says v appears in the original. But that doesn't mean v appears in the output! It's an over-approximation.
+
+  Hmm, but actually looking at the proof of `Ty.vars_apply_subset` for the var case:
+  ```
+  | hvar n =>
+    intro v hv
+    simp [Subst.apply] at hv
+    split at hv
+    · rename_i τ hfind
+      right; exact ⟨n, τ, hfind, hv, by simp [Ty.freeVars]⟩
+    · left; exact hv
+  ```
+  
+  For a variable n:
+  - If S.find? n = some τ: then v ∈ τ.freeVars, and the right disjunct holds.
+  - If S.find? n = none: then v = n (since (Ty.var n).freeVars = [n]), and the left disjunct holds.
+  
+  So for the var case, if v appears in the left disjunct, it means S didn't map v. So v ∉ dom(S).
+
+  For the con case, it's more complex because v could come from different sub-terms. But the key insight is: if v ∈ t.freeVars (left disjunct), it doesn't mean S didn't map v. It means v appears in some sub-term where S didn't map it, OR v appears through the range of S applied to some other sub-term.
+
+  Actually no, re-reading the con case:
+  ```
+  | hcon name args ih =>
+    ...
+    have := ih t₀ ht₀_mem v hv_t
+    cases this with
+    | inl h =>
+      left; simp [Ty.freeVars]; exact ⟨t₀, ht₀_mem, h⟩
+    | inr h =>
+      ...
+  ```
+  
+  The left case propagates: v ∈ (S.apply t₀).freeVars and by IH, v ∈ t₀.freeVars. This could happen even if S maps v in some other sub-term. The point is that in THIS sub-term t₀, v survived the substitution.
+
+  So the left disjunct of `Ty.vars_apply_subset` means: v appears in some sub-term of t where S didn't replace it. This happens when either:
+  - v is a variable and S.find? v = none
+  - v appears in a sub-term where some other variable was replaced, and v survived
+
+  In any case, if v ∈ t.freeVars (left disjunct), then v genuinely appears in the output.
+
+OK so for the fvar case, using `Ty.vars_apply_subset`:
+- v ∈ (S_inst.apply σ.body).freeVars
+- Case 1 (left): v ∈ σ.body.freeVars
+  - Sub-case: v ∈ σ.vars → v < n by hfreshVars. But we need n ≤ v or v ∈ freeVarsCtx Γ. Since v < n, we need v ∈ freeVarsCtx Γ. But v ∈ σ.vars means v is a BOUND variable of σ, not a free variable. So v ∉ Scheme.freeVars σ necessarily. Hmm.
+  
+  Wait, but can this sub-case actually happen? If v ∈ σ.vars, then S_inst maps v. So in the output S_inst.apply σ.body, every occurrence of v in σ.body gets replaced. So v can only appear in the output if it also appears in the range of S_inst. But the range of S_inst consists of Ty.var (n + i) for various i, and v < n, so v ≠ n + i for any i. Therefore v ∉ range of S_inst. So v cannot appear in the output.
+
+  But `Ty.vars_apply_subset` doesn't know this! It's an over-approximation. So we can't use it directly for this sub-case.
+
+  Hmm, I think we need a more refined lemma for instantiate. Let me check if `Scheme.instantiate_isInstanceOf` or related lemmas help.
+
+Actually, let me look at what lemmas exist about instantiate's free vars.
+
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141minstantiate.*freeVars|freeVars.*instantiate[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;9m ❗ [0mNo matches found for pattern: [38;5;244minstantiate.*freeVars|freeVars.*instantiate[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.98s[0m
+[38;5;12m[1m [1.3][0m[0m
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mScheme.freeVars[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m34 matches[0m in [38;5;244m4 files[0m under /local/home/rnagasam/Strata-HM (result is truncated)
+[38;5;244m - Completed in 0.51s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Ty.lean[0m, from line [38;5;141m170[0m to [38;5;141m185[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m476 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Ty.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: OK so `Scheme.freeVars σ = σ.body.freeVars.filter (· ∉ σ.vars)`.
+
+For the fvar case, I need to show that free vars of `(σ.instantiate n).1` are either ≥ n or in freeVarsCtx Γ.
+
+`(σ.instantiate n).1 = S_inst.apply σ.body` where `S_inst = σ.vars.mapIdx (fun i α => (α, Ty.var (n + i)))`.
+
+Using `Ty.vars_apply_subset`:
+- v ∈ (S_inst.apply σ.body).freeVars
+- Case 1: v ∈ σ.body.freeVars (and implicitly, S_inst didn't map v at this position)
+  - If v ∈ σ.vars: S_inst maps v, so this case means v appeared in a sub-expression where it wasn't the top-level variable being substituted. But actually for the var case of vars_apply_subset, if S.find? v = some τ, we go to the right disjunct. So if v ∈ σ.body.freeVars appears in the LEFT disjunct, it means at some leaf, S_inst.find? v = none. 
+  
+  Wait, let me think again. For a compound type like `Ty.con "→" [Ty.var 0, Ty.var 0]` with S_inst mapping 0 to Ty.var 5:
+  - S_inst.apply gives `Ty.con "→" [Ty.var 5, Ty.var 5]`
+  - freeVars = [5, 5]
+  - vars_apply_subset for v=5: we go into the con case, find t₀ = Ty.var 0, and for Ty.var 0, S_inst.find? 0 = some (Ty.var 5), so we get the RIGHT disjunct: ∃ n τ, S_inst.find? 0 = some (Ty.var 5) ∧ 5 ∈ (Ty.var 5).freeVars ∧ 0 ∈ (Ty.con "→" [Ty.var 0, Ty.var 0]).freeVars.
+  
+  So v=0 would NOT appear in the left disjunct because S_inst maps it. Good.
+
+  But what about a type like `Ty.con "→" [Ty.var 0, Ty.var 1]` where S_inst only maps 0?
+  - S_inst.apply gives `Ty.con "→" [Ty.var 5, Ty.var 1]`
+  - freeVars = [5, 1]
+  - For v=1: we go into con, find t₀ = Ty.var 1, S_inst.find? 1 = none, so LEFT disjunct: 1 ∈ (Ty.var 1).freeVars, which gives 1 ∈ σ.body.freeVars.
+  - Since 1 ∉ σ.vars (S_inst doesn't map it), 1 ∈ Scheme.freeVars σ.
+
+So the pattern is:
+- Left disjunct (v ∈ σ.body.freeVars): Since v actually appears in the output (not replaced by S_inst), S_inst.find? v = none, meaning v ∉ σ.vars. So v ∈ σ.body.freeVars.filter (· ∉ σ.vars) = Scheme.freeVars σ. Since σ is in Γ, v ∈ freeVarsCtx Γ.
+
+Wait, but `vars_apply_subset` doesn't guarantee that S_inst.find? v = none in the left disjunct for compound types! Let me re-examine.
+
+For `Ty.con name args`:
+```
+| hcon name args ih =>
+    intro v hv
+    ...
+    have := ih t₀ ht₀_mem v hv_t
+    cases this with
+    | inl h =>
+      left; simp [Ty.freeVars]; exact ⟨t₀, ht₀_mem, h⟩
+    | inr h =>
+      ...
+```
+
+The left case says: for some sub-term t₀, v ∈ (S.apply t₀).freeVars and by IH, v ∈ t₀.freeVars. This recursion eventually bottoms out at a variable. At the variable level:
+- If S.find? v = some τ: right disjunct (v ∈ τ.freeVars)
+- If S.find? v = none: left disjunct (v ∈ [v] = Ty.var v .freeVars)
+
+So the left disjunct at the top level means: there exists a path through the type tree to a leaf `Ty.var v` where `S.find? v = none`. This means v ∉ dom(S_inst), i.e., v ∉ σ.vars.
+
+So: if v appears in the left disjunct of vars_apply_subset, then v ∉ σ.vars, so v ∈ Scheme.freeVars σ, so v ∈ freeVarsCtx Γ. ✓
+
+- Right disjunct: ∃ k τ, S_inst.find? k = some τ ∧ v ∈ τ.freeVars ∧ k ∈ σ.body.freeVars
+  - τ = Ty.var (n + j) for some j (since S_inst maps to fresh vars)
+  - v ∈ (Ty.var (n + j)).freeVars means v = n + j ≥ n. ✓
+
+So the proof for fvar is:
+1. Apply Ty.vars_apply_subset
+2. Left case: v ∈ σ.body.freeVars. Need to show v ∉ σ.vars (so v ∈ Scheme.freeVars σ ⊆ freeVarsCtx Γ).
+   - Actually, we can't directly show v ∉ σ.vars from the left disjunct of vars_apply_subset at the top level. The lemma just says v ∈ t.freeVars.
+   
+   Hmm, but we CAN use a different approach. Instead of vars_apply_subset, we can use vars_apply_subset_freeVars:
+   ```
+   (S.apply t).freeVars ⊆ t.freeVars ++ substFreeVars S
+   ```
+   
+   So v ∈ σ.body.freeVars ++ substFreeVars S_inst.
+   - If v ∈ σ.body.freeVars: we need n ≤ v ∨ v ∈ freeVarsCtx Γ.
+     - If v ∉ σ.vars: v ∈ Scheme.freeVars σ ⊆ freeVarsCtx Γ ✓
+     - If v ∈ σ.vars: v < n by hfreshVars. We need v ∈ freeVarsCtx Γ. But v ∈ σ.vars means v is bound, so v ∉ Scheme.freeVars σ. So v might not be in freeVarsCtx Γ. This is the problematic case.
+   
+   But as I argued above, if v ∈ σ.vars, then S_inst maps v, so v gets replaced in the output. So v shouldn't appear in (S_inst.apply σ.body).freeVars... unless v also appears in the range of S_inst. But the range consists of Ty.var (n + i) with n + i ≥ n > v. So v doesn't appear in the range either.
+
+   The issue is that `vars_apply_subset_freeVars` is too coarse. It includes σ.body.freeVars even for variables that get substituted away.
+
+   I think the cleanest approach is to prove a helper lemma about instantiate's free vars. Something like:
+
+   ```
+   theorem Scheme.instantiate_freeVars (σ : Scheme) (n : Nat) :
+       ∀ v ∈ (σ.instantiate n).1.freeVars, 
+         v ∈ Scheme.freeVars σ ∨ (n ≤ v ∧ v < n + σ.vars.length)
+   ```
+
+   Or more simply, use the precise `Ty.vars_apply_subset` and handle the two cases:
+   - Left (v ∈ σ.body.freeVars): Need to show S_inst.find? v = none, hence v ∉ σ.vars, hence v ∈ Scheme.freeVars σ.
+   
+   Actually, I realize the issue. `Ty.vars_apply_subset` at the top level for compound types doesn't guarantee S.find? v = none in the left case. It just says v ∈ t.freeVars. But for the var case specifically, the left case does imply S.find? v = none.
+
+   For compound types, the left case means: there exists a sub-term where v survived. At the leaf level, this means S.find? v = none. So transitively, v ∉ dom(S_inst).
+
+   But this transitive reasoning isn't captured by the lemma statement. The lemma just says v ∈ t.freeVars.
+
+   Hmm, actually I think we can prove a stronger lemma or use a different approach. Let me think about what's available.
+
+   Actually, I think the simplest approach is:
+   
+   For the left disjunct of `Ty.vars_apply_subset`: v ∈ σ.body.freeVars.
+   We want to show: n ≤ v ∨ v ∈ freeVarsCtx Γ.
+   
+   Case split on v ∈ σ.vars:
+   - v ∉ σ.vars: v ∈ Scheme.freeVars σ ⊆ freeVarsCtx Γ ✓
+   - v ∈ σ.vars: v < n by hfreshVars. We need to show this case leads to a contradiction.
+     - v ∈ σ.vars means S_inst.find? v = some (Ty.var (n + j)) for some j.
+     - But we're in the left disjunct, which means v ∈ (S_inst.apply σ.body).freeVars AND v ∈ σ.body.freeVars.
+     - Can v actually be in (S_inst.apply σ.body).freeVars if S_inst maps v?
+     - Yes! Consider σ.body = Ty.con "pair" [Ty.var 0, Ty.var 0] with σ.vars = [0] and S_inst = [(0, Ty.var 5)].
+       - S_inst.apply σ.body = Ty.con "pair" [Ty.var 5, Ty.var 5]
+       - freeVars = [5, 5]. 0 is NOT in freeVars. ✓
+     - What about σ.body = Ty.con "pair" [Ty.var 0, Ty.var 1] with σ.vars = [0]?
+       - S_inst = [(0, Ty.var 5)]
+       - S_inst.apply σ.body = Ty.con "pair" [Ty.var 5, Ty.var 1]
+       - freeVars = [5, 1]. 0 is NOT in freeVars. 1 IS in freeVars.
+       - For v=1: vars_apply_subset gives left disjunct (1 ∈ σ.body.freeVars). 1 ∉ σ.vars. ✓
+     - Can we have v ∈ σ.vars AND v ∈ (S_inst.apply σ.body).freeVars?
+       - Only if v appears in the range of S_inst. But range = {Ty.var (n+i)} and v < n, so v ∉ range.
+       - So v ∈ σ.vars → v ∉ (S_inst.apply σ.body).freeVars. Contradiction with our assumption.
+     
+   So the case v ∈ σ.vars is actually impossible! We just need to prove it.
+
+   The key fact is: if v ∈ σ.vars, then S_inst maps v to Ty.var (n + j) where n + j > v (since v < n). And v doesn't appear in any Ty.var (n + j). So v gets eliminated from the output.
+
+   This is essentially `Ty.substVar_removes_var` generalized to a full substitution. We need something like:
+   
+   "If S maps v to τ and v ∉ τ.freeVars, and v ∉ freeVars of any other value in S's range, then v ∉ (S.apply t).freeVars."
+
+   Hmm, this is getting complex. Let me think of a simpler approach.
+
+   Actually, I think the simplest approach for the fvar case is to NOT use vars_apply_subset at all, but instead prove a direct lemma about Scheme.instantiate:
+
+   ```
+   ∀ v ∈ (σ.instantiate n).1.freeVars, 
+     (v ∈ Scheme.freeVars σ) ∨ (n ≤ v)
+   ```
+
+   Or even simpler, just use the fact that:
+   - (σ.instantiate n).1.freeVars ⊆ Scheme.freeVars σ ++ List.range' n σ.vars.length
+   
+   But I'm not sure these lemmas exist. Let me check what's available.
+
+Actually, let me step back. The task is to write an INFORMAL PROOF and write it to the hint file. I don't need to write the formal Lean proof. Let me focus on the informal proof strategy.
+
+Let me also check: does the existing codebase have a lemma about instantiate's free vars?
+
+[38;5;244m - Completed in 0.56s[0m
+[38;5;12m[1m [1.4][0m[0m
+[?25l[0m[?25l[?25l[0m[0mSearching for: [38;5;141minstantiate_freeVars|freeVars_instantiate[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0mSearching for: [38;5;141mSoundnessLemmas[0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;9m ❗ [0mNo matches found for pattern: [38;5;244minstantiate_freeVars|freeVars_instantiate[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.51s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m2 matches[0m in [38;5;244m2 files[0m under /local/home/rnagasam/Strata-HM/Strata/Experiment/HM
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mGetting symbols from: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/SoundnessLemmas.lean[0m [[38;5;12mtop_level=true[0m][38;5;244m (using tool: code)[0m
+
+⠋ Loading...[2K[1G[1A[?25l
+Failed to get document symbols: [38;5;9mUnsupported file extension: lean
+[0m[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mtheorem|lemma|def[0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/SoundnessLemmas.lean[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m23 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/SoundnessLemmas.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/SoundnessLemmas.lean[0m, from line [38;5;141m243[0m to [38;5;141m260[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m565 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/SoundnessLemmas.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/SoundnessLemmas.lean[0m, from line [38;5;141m222[0m to [38;5;141m245[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m892 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/SoundnessLemmas.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Let me now look at the WellTyped.lean file to see how the fvar case is handled in W_well_typed, since it also deals with instantiate.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mSubst.applyCtx_vars_find[0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m9 matches[0m in [38;5;244m2 files[0m under /local/home/rnagasam/Strata-HM/Strata/Experiment/HM
+[38;5;244m - Completed in 0.11s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me look at the [38;5;10mW_well_typed[0m proof to understand the app case structure, particularly how [38;5;10mae.tyOf[0m is handled:[0m[0m
+[?25l[0m[0mSearching for: [38;5;141mtyOf_app_arrow|fnTy|arrTy[0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/WellTyped.lean[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/WellTyped.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/WellTyped.lean[0m, from line [38;5;141m530[0m to [38;5;141m600[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m3038 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/WellTyped.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I have a clear picture. Let me summarize the informal proof for W_tyVarsBounded_weak.
+
+The key insight from the W_well_typed proof for the app case is that `ae.tyOf = S₃.apply (Ty.var n₂)` (after rewriting using unify_sound). This is crucial because it means the free vars of ae.tyOf come from S₃'s application to a fresh variable n₂.
+
+Let me now write the informal proof for each case:
+
+**Case 1 (fvar x):**
+- ae = .fvar τ x where τ = (σ.instantiate n).1
+- ae.tyOf = τ = S_inst.apply σ.body where S_inst maps σ.vars to fresh vars ≥ n
+- By Ty.vars_apply_subset: v ∈ τ.freeVars implies either:
+  - v ∈ σ.body.freeVars: Since v actually appears in the output, S_inst doesn't map v, so v ∉ σ.vars, so v ∈ Scheme.freeVars σ ⊆ freeVarsCtx Γ. Right disjunct. ✓
+  - v comes from S_inst's range: v = n + j for some j, so n ≤ v. Left disjunct. ✓
+
+Wait, but I said "Since v actually appears in the output, S_inst doesn't map v" - this isn't directly from vars_apply_subset. Let me think more carefully.
+
+Actually, for the left disjunct of vars_apply_subset at the var level: if the type is Ty.var m and S.find? m = none, then v = m and v ∈ t.freeVars. If S.find? m = some τ, then v ∈ τ.freeVars and we get the right disjunct.
+
+For compound types, the left disjunct propagates from sub-terms. So at the leaf level, v is a variable where S.find? v = none. This means v ∉ dom(S_inst), i.e., v ∉ σ.vars.
+
+But the lemma statement doesn't explicitly say this. It just says v ∈ t.freeVars. However, we can combine this with additional reasoning:
+
+If v ∈ σ.body.freeVars (left disjunct) AND v ∈ σ.vars, then we need to show v ∉ (S_inst.apply σ.body).freeVars to get a contradiction. This requires a separate lemma.
+
+Alternatively, we can use `vars_apply_subset_freeVars` which gives:
+v ∈ σ.body.freeVars ++ substFreeVars S_inst
+
+And then:
+- If v ∈ σ.body.freeVars: case split on v ∈ σ.vars
+  - v ∉ σ.vars: v ∈ Scheme.freeVars σ ⊆ freeVarsCtx Γ ✓
+  - v ∈ σ.vars: v < n by hfreshVars. Need to show contradiction or that v ∈ freeVarsCtx Γ.
+    - This case is problematic because v might not be in freeVarsCtx Γ.
+    - But we need to show v ∉ (S_inst.apply σ.body).freeVars, which contradicts our assumption.
+    - We need a helper: if all vars in σ.vars are mapped by S_inst to types not containing any var in σ.vars, then no var in σ.vars appears in S_inst.apply σ.body.
+    
+- If v ∈ substFreeVars S_inst: S_inst's values are Ty.var (n + i), so v = n + i ≥ n ✓
+
+Hmm, this is getting complicated for the fvar case. Let me think of a cleaner approach.
+
+Actually, I think the cleanest approach is to prove a helper lemma:
+
+```
+theorem Scheme.instantiate_freeVars_subset (σ : Scheme) (n : Nat)
+    (hfresh : ∀ α ∈ σ.vars, α < n) :
+    ∀ v ∈ (σ.instantiate n).1.freeVars,
+      v ∈ Scheme.freeVars σ ∨ n ≤ v
+```
+
+This can be proved by showing that:
+1. S_inst maps exactly the vars in σ.vars
+2. S_inst's range consists of Ty.var (n + i) with n + i ≥ n
+3. The vars in σ.vars don't appear in S_inst's range (since they're < n and range vars are ≥ n)
+4. Therefore, after applying S_inst, the remaining free vars are either:
+   - Original free vars not in σ.vars (= Scheme.freeVars σ)
+   - Vars from S_inst's range (≥ n)
+
+For the formal proof, we'd use Ty.vars_apply_subset and handle the two cases.
+
+OK, I think I have enough understanding now. Let me write the informal proof.
+
+For the **app** case, the key is:
+- ae = .app fnTy argTy (S₃.applyAExpr (S₂.applyAExpr ae₁)) (S₃.applyAExpr ae₂)
+- fnTy = S₃.apply (S₂.apply ae₁.tyOf)
+- By unify_sound: S₃.apply (S₂.apply ae₁.tyOf) = Ty.arrow (S₃.apply ae₂.tyOf) (S₃.apply (Ty.var n₂))
+- So ae.tyOf = S₃.apply (Ty.var n₂)
+- Free vars of S₃.apply (Ty.var n₂): by vars_apply_subset_freeVars, ⊆ {n₂} ∪ substFreeVars S₃
+- n₂ ≥ n (by W_mono on both recursive calls)
+- For v ∈ substFreeVars S₃: by unify_rangeDisjoint-like reasoning... but we don't have that directly.
+
+Actually, we have `r.bounded` from the ValidSubst structure. The unify function returns a ValidSubst whose range vars are bounded by the constraint vars + old subst vars. Since the old subst is Subst.id (empty), the range vars are bounded by the constraint vars, which are the free vars of the two input types.
+
+Let me check the unify function more carefully.
+
+[38;5;244m - Completed in 0.56s[0m
+[38;5;12m[1m [1.5][0m[0m
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mdef unify[0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Unify.lean[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m5 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Unify.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Unify.lean[0m, from line [38;5;141m407[0m to [38;5;141m420[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m547 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Unify.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: OK, now I have a comprehensive understanding. Let me write the informal proof.
+
+The key structure is:
+1. By `fun_induction` on W
+2. Each case analyzes what `ae.tyOf` is and shows its free vars satisfy the disjunction
+
+Let me also check what `unify_sound` gives us, since it's used in the app case.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141munify_sound[0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Unify.lean[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Unify.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me also check what helpers exist for the [38;5;10mTy.arrow[0m free vars and the [38;5;10mValidSubst.bounded[0m property:[0m[0m
+[?25l[0m[0mSearching for: [38;5;141mMap.insert_values|find\?_mem_values[0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m2 matches[0m in [38;5;244m2 files[0m under /local/home/rnagasam/Strata-HM/Strata/Experiment/HM
+[38;5;244m - Completed in 0.11s[0m
+
+[?25l[0m[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: OK, I now have enough information to write the informal proof. Let me structure it carefully.
+
+The lemma is:
+```
+theorem W_tyVarsBounded_weak
+    (hfreshVars : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n)
+    (hfreshOps : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, α < n)
+    (h : W Γ e n = .ok (S, ae, n')) :
+    ∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ
+```
+
+By fun_induction on W. Let me go through each case:
+
+**Case 1 (fvar x):** S = Subst.id, ae = .fvar τ x, n' = n + σ.vars.length
+where σ is looked up from Γ.vars and τ = (σ.instantiate n).1.
+ae.tyOf = τ = S_inst.apply σ.body where S_inst = σ.vars.mapIdx (fun i α => (α, Ty.var (n + i))).
+
+For v ∈ τ.freeVars, by Ty.vars_apply_subset:
+- Left: v ∈ σ.body.freeVars. Since v appears in S_inst.apply σ.body, and S_inst maps all vars in σ.vars to types ≥ n, if v ∈ σ.vars then v would be replaced. Since v < n (by hfreshVars) and range vars are ≥ n, v can't come from the range. So v ∉ σ.vars, meaning v ∈ Scheme.freeVars σ ⊆ freeVarsCtx Γ.
+
+Actually wait, the left disjunct of vars_apply_subset doesn't mean v wasn't mapped. Let me use a different approach.
+
+Better approach for fvar: Use vars_apply_subset_freeVars:
+τ.freeVars ⊆ σ.body.freeVars ++ substFreeVars S_inst
+
+For v ∈ substFreeVars S_inst: S_inst's values are Ty.var (n + i), so v = n + i ≥ n. Left disjunct ✓.
+
+For v ∈ σ.body.freeVars: We need a helper showing that if v ∈ σ.body.freeVars AND v ∈ σ.vars, then v ∉ τ.freeVars (contradiction). This follows because:
+- S_inst maps v to Ty.var (n + j) for some j
+- v < n (by hfreshVars), so v ≠ n + k for any k ≥ 0
+- By Ty.substVar_removes_var generalized to full substitution: applying S_inst removes all mapped vars from the output (since the replacement types don't contain the mapped vars)
+
+So v ∉ σ.vars, hence v ∈ Scheme.freeVars σ. Since σ is in Γ.vars, v ∈ freeVarsCtx Γ. Right disjunct ✓.
+
+Hmm, but we need a lemma like "if S maps v and v doesn't appear in any value of S, then v ∉ (S.apply t).freeVars". This is essentially what I need. Let me check if such a lemma exists or if we need to prove it.
+
+Actually, I think the approach used in the existing code is simpler. Let me look at how `Scheme.instantiate_isInstanceOf` works - it uses `openAll_mapIdx_eq` which shows that instantiate produces a mono scheme. The free vars of a mono scheme are exactly the body's free vars.
+
+Actually, I think the cleanest approach for the informal proof is to note that we need a helper lemma about instantiate's free vars, and describe what it should say. The informal proof doesn't need to be 100% formal.
+
+Let me also think about the harder cases (app, ite, eq).
+
+**Case 5 (app e₁ e₂):**
+- W Γ e₁ n = .ok (S₁, ae₁, n₁)
+- W (S₁.applyCtx Γ) e₂ n₁ = .ok (S₂, ae₂, n₂)
+- unify (S₂.apply ae₁.tyOf) (.arrow ae₂.tyOf (Ty.var n₂)) = .ok S₃
+- ae = .app fnTy argTy (S₃.applyAExpr (S₂.applyAExpr ae₁)) (S₃.applyAExpr ae₂)
+  where fnTy = S₃.apply (S₂.apply ae₁.tyOf), argTy = S₃.apply ae₂.tyOf
+- By unify_sound: fnTy = S₃.apply (.arrow ae₂.tyOf (Ty.var n₂)) = Ty.arrow (S₃.apply ae₂.tyOf) (S₃.apply (Ty.var n₂))
+- ae.tyOf = S₃.apply (Ty.var n₂) (by AExpr.tyOf_app_arrow after rewriting)
+
+For v ∈ ae.tyOf.freeVars = (S₃.apply (Ty.var n₂)).freeVars:
+By vars_apply_subset_freeVars: v ∈ {n₂} ∪ substFreeVars S₃
+
+- If v = n₂: n₂ ≥ n₁ ≥ n (by W_mono). Left disjunct ✓.
+- If v ∈ substFreeVars S₃: By unify_rangeDisjoint (already proved), if v ∉ (S₂.apply ae₁.tyOf).freeVars and v ∉ (.arrow ae₂.tyOf (Ty.var n₂)).freeVars, then v ∉ substFreeVars S₃. Contrapositively, v ∈ substFreeVars S₃ implies v ∈ (S₂.apply ae₁.tyOf).freeVars ∨ v ∈ (.arrow ae₂.tyOf (Ty.var n₂)).freeVars.
+
+  For v ∈ (S₂.apply ae₁.tyOf).freeVars:
+  By vars_apply_subset_freeVars: v ∈ ae₁.tyOf.freeVars ∪ substFreeVars S₂
+  - v ∈ ae₁.tyOf.freeVars: By IH₁, n ≤ v ∨ v ∈ freeVarsCtx Γ ✓
+  - v ∈ substFreeVars S₂: Need to show n ≤ v ∨ v ∈ freeVarsCtx Γ.
+    By contrapositive of W_domRangeDisjoint on the second recursive call: if v < n₁ and v ∉ freeVarsCtx (S₁.applyCtx Γ), then v ∉ substFreeVars S₂.
+    Contrapositively: v ∈ substFreeVars S₂ → v ≥ n₁ ∨ v ∈ freeVarsCtx (S₁.applyCtx Γ).
+    - v ≥ n₁ ≥ n: Left disjunct ✓
+    - v ∈ freeVarsCtx (S₁.applyCtx Γ): By freeVarsCtx_applyCtx analysis, v ∈ freeVarsCtx Γ ∨ v ∈ substFreeVars S₁.
+      - v ∈ freeVarsCtx Γ: Right disjunct ✓
+      - v ∈ substFreeVars S₁: By contrapositive of W_domRangeDisjoint on first call: v ≥ n ∨ v ∈ freeVarsCtx Γ ✓
+
+  For v ∈ (.arrow ae₂.tyOf (Ty.var n₂)).freeVars = ae₂.tyOf.freeVars ∪ {n₂}:
+  - v = n₂: n₂ ≥ n ✓
+  - v ∈ ae₂.tyOf.freeVars: By IH₂ (with context S₁.applyCtx Γ and counter n₁):
+    n₁ ≤ v ∨ v ∈ freeVarsCtx (S₁.applyCtx Γ)
+    - n₁ ≤ v: n ≤ n₁ ≤ v ✓
+    - v ∈ freeVarsCtx (S₁.applyCtx Γ): same analysis as above ✓
+
+Wait, but the IH₂ gives the disjunction with freeVarsCtx (S₁.applyCtx Γ), not freeVarsCtx Γ. So we need to convert.
+
+For v ∈ freeVarsCtx (S₁.applyCtx Γ): This means v is a free type var of some scheme in S₁.applyCtx Γ. By the definition of applyCtx and applyScheme, the free vars of S₁.applyScheme σ are a subset of Scheme.freeVars σ ∪ substFreeVars S₁ (roughly). More precisely:
+- Scheme.freeVars (S₁.applyScheme σ) ⊆ Scheme.freeVars σ ∪ substFreeVars S₁ (by applyScheme_freeVars_subset-like reasoning)
+
+So v ∈ freeVarsCtx (S₁.applyCtx Γ) implies v ∈ freeVarsCtx Γ ∨ v ∈ substFreeVars S₁.
+- v ∈ freeVarsCtx Γ: Right disjunct ✓
+- v ∈ substFreeVars S₁: By contrapositive of W_domRangeDisjoint on first call, v ≥ n ∨ v ∈ freeVarsCtx Γ ✓
+
+This is getting very involved. The informal proof should capture the high-level strategy without getting into every detail.
+
+Actually, I realize there might be a cleaner way to think about this. The key property is:
+
+"Every free type variable that appears in W's output (in ae.tyOf or in substFreeVars S) is either ≥ n (freshly allocated) or was already free in the context Γ."
+
+This is essentially a "closed world" property: W doesn't introduce variables from nowhere.
+
+For the informal proof, I should:
+1. State the high-level strategy (fun_induction on W)
+2. Handle each case at a high level
+3. Point out the key helpers needed
+4. Note the tricky parts (fvar/op need instantiate_freeVars helper, app/ite/eq need unify_rangeDisjoint + IH + freeVarsCtx_applyCtx analysis)
+
+Let me write this up now.
+
+[38;5;244m - Completed in 0.57s[0m
+[38;5;12m[1m [1.6][0m[0m
+[?25l[0m[38;5;141m> [0mNow let me also check what the [38;5;10mTy.vars_con[0m and related lemmas look like, and verify the target module:[0m[0m
+[?25l[0m[0mSearching for files: [38;5;141mTARGET.md[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m[38;5;244m (using tool: glob)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 files[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.16s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/TARGET.md[0m, all lines[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m201 bytes[0m from /local/home/rnagasam/Strata-HM/TARGET.md
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/README.md[0m, all lines[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m3481 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/README.md
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: OK so the TARGET.md says the theorem to prove is `W_tyVarsBounded`, but the actual task given to me is to write an informal proof for `W_tyVarsBounded_weak`. Let me re-read the task:
+
+"Lemma to prove: **W_tyVarsBounded_weak** — `∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ`. The core disjunctive lemma. Needs fun_induction on W. See hints/W_tyVarsBounded.md."
+
+And the hint file path is: `hints/__W_tyVarsBounded_weak________α___ae_tyOf_freeVars__n___α___α___Scheme_freeVarsCtx_Γ___The_core_disjunctive_lemma__Needs_fun_induction_on_W__See_hints_W_tyVarsBounded_md_.md`
+
+So I need to write the informal proof to that hint file.
+
+Now let me think about the proof more carefully. The key challenge is that `W_tyVarsBounded_weak` is used by `W_domRangeDisjoint`, and `W_tyVarsBounded_weak` itself needs information about the substitution's range (for cases like abs and app where we apply substitutions to types).
+
+But looking at the code, `W_domRangeDisjoint` is already proved (using `W_tyVarsBounded_weak` via sorry). So the question is: can `W_tyVarsBounded_weak` be proved WITHOUT `W_domRangeDisjoint`?
+
+Let me think about what `W_tyVarsBounded_weak` actually needs for each case:
+
+**Case 4 (abs):** ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf
+- For v ∈ ae₁.tyOf.freeVars: By IH (with Γ' = Γ.addVar x (mono (Ty.var n)), counter n+1):
+  n+1 ≤ v ∨ v ∈ freeVarsCtx Γ'
+  - n+1 ≤ v → n ≤ v ✓
+  - v ∈ freeVarsCtx Γ': v ∈ freeVarsCtx Γ ∨ v = n (from mono (Ty.var n))
+    - v ∈ freeVarsCtx Γ ✓
+    - v = n → n ≤ n ✓
+
+- For v ∈ (S₁.apply (Ty.var n)).freeVars: By vars_apply_subset_freeVars:
+  v ∈ {n} ∪ substFreeVars S₁
+  - v = n: n ≤ n ✓
+  - v ∈ substFreeVars S₁: We need n ≤ v ∨ v ∈ freeVarsCtx Γ.
+  
+  For v ∈ substFreeVars S₁: S₁ comes from W (Γ.addVar x (mono (Ty.var n))) (body.varOpen 0 x) (n+1).
+  
+  We need to know about the range of S₁. Can we get this from the IH?
+  
+  The IH for W_tyVarsBounded_weak only tells us about ae₁.tyOf.freeVars, not about substFreeVars S₁!
+  
+  So we need additional information. This is where the mutual dependency comes in.
+
+  Options:
+  1. Strengthen the IH to also include a statement about substFreeVars S
+  2. Use W_domRangeDisjoint (but it depends on W_tyVarsBounded_weak)
+  3. Find another way
+
+  Actually, looking at the code again, `W_domRangeDisjoint` is proved AFTER `W_tyVarsBounded_weak` and USES it. So the intended proof order is:
+  1. Prove W_tyVarsBounded_weak
+  2. Use it to prove W_domRangeDisjoint
+  
+  But W_tyVarsBounded_weak needs info about substFreeVars S₁ in the abs case. How?
+
+  Wait, maybe I need to strengthen the inductive hypothesis. Instead of just proving the statement about ae.tyOf.freeVars, I should prove a stronger statement that also covers substFreeVars S.
+
+  Let me look at this differently. What if the proof of W_tyVarsBounded_weak also proves a statement about substFreeVars S simultaneously? Like:
+
+  ```
+  ∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ
+  ∧ ∀ α ∈ substFreeVars S, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ
+  ```
+
+  This would give us the IH we need for the abs case.
+
+  But the lemma as stated only proves the first part. Can we prove it without the second part?
+
+  Hmm, let me think about the abs case more carefully.
+
+  For v ∈ substFreeVars S₁ where S₁ comes from W Γ' (body.varOpen 0 x) (n+1):
+  
+  By the `bounded` property of ValidSubst (from unification), the range of a unifier is bounded by the constraint vars. But S₁ is the output of W, not directly a unifier.
+
+  Actually, W's output substitution is a composition of unifiers. Each unifier's range is bounded by the input types' free vars. And the input types' free vars come from previous W calls and fresh variables.
+
+  This is getting circular. Let me think about whether we can prove a "range boundedness" property for W simultaneously.
+
+  Actually, I think the key insight is that we CAN prove a stronger inductive statement. Let me look at what `ValidSubst.bounded` gives us for the unify calls within W.
+
+  For the abs case, there's no unify call! W just recurses:
+  ```
+  let (S₁, ae₁, n₁) ← W (Γ.addVar x (.mono α)) (body.varOpen 0 x) (n + 1)
+  ```
+  
+  So S₁ is directly the output of the recursive W call. We need to know about substFreeVars S₁.
+
+  For the app case:
+  ```
+  let (S₁, ae₁, n₁) ← W Γ e₁ n
+  let (S₂, ae₂, n₂) ← W (S₁.applyCtx Γ) e₂ n₁
+  let S₃ ← unify (S₂.apply ae₁.tyOf) (.arrow ae₂.tyOf α)
+  return (S₃.compose (S₂.compose S₁), ...)
+  ```
+  
+  The output substitution is S₃ ∘ S₂ ∘ S₁. Its range includes ranges of S₁, S₂, S₃, and also S₃ applied to S₂ applied to S₁'s range, etc.
+
+  I think the cleanest approach is to prove the following strengthened statement by fun_induction:
+
+  ```
+  ∀ v ∈ ae.tyOf.freeVars ∪ substFreeVars S, n ≤ v ∨ v ∈ freeVarsCtx Γ
+  ```
+
+  Or equivalently, prove both:
+  (A) ∀ v ∈ ae.tyOf.freeVars, n ≤ v ∨ v ∈ freeVarsCtx Γ
+  (B) ∀ v ∈ substFreeVars S, n ≤ v ∨ v ∈ freeVarsCtx Γ
+
+  This is what the hint file suggests: "The disjunctive form propagates through abs/quant."
+
+  But the lemma as stated only proves (A). So either:
+  1. (A) can be proved without (B) - I need to find a way
+  2. We need to prove (A) and (B) together, and the lemma statement needs to be strengthened
+
+  Wait, but the code has `W_domRangeDisjoint` which is essentially the contrapositive of (B) (restricted to α < n and α ∉ freeVarsCtx Γ). And it's proved USING W_tyVarsBounded_weak. So the intended proof structure is:
+  1. Prove W_tyVarsBounded_weak (A) somehow
+  2. Use (A) to prove W_domRangeDisjoint (contrapositive of B)
+
+  So (A) must be provable without (B). How?
+
+  Let me re-examine the abs case:
+  ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf
+  
+  Free vars = (S₁.apply (Ty.var n)).freeVars ∪ ae₁.tyOf.freeVars
+
+  For ae₁.tyOf.freeVars: handled by IH(A) as shown above ✓
+
+  For (S₁.apply (Ty.var n)).freeVars:
+  - If S₁.find? n = none: freeVars = {n}, and n ≤ n ✓
+  - If S₁.find? n = some τ: freeVars = τ.freeVars
+    - τ is the type that S₁ maps n to. S₁ comes from W Γ' (body.varOpen 0 x) (n+1).
+    - n is a fresh variable introduced at this level. The recursive call uses counter n+1.
+    - What can τ look like? It's whatever the recursive W call's substitution maps n to.
+    
+    Hmm, but we don't have a direct characterization of τ.freeVars without (B).
+
+    Wait, actually we DO have something. The `bounded` property from ValidSubst tells us that the range of the substitution is bounded by the constraint vars + old subst vars. But W's substitution is built up from multiple unify calls, and the `bounded` property is about individual unify calls, not the composed result.
+
+    Let me think differently. Can we use `unify_rangeDisjoint` (which IS proved) to reason about the range of S₁?
+
+    S₁ is the output of W Γ' (body.varOpen 0 x) (n+1). It's a composition of substitutions from recursive W calls and unify calls. We don't have a direct characterization.
+
+    Hmm, I think the key insight might be that we DON'T need to reason about substFreeVars S₁ directly. Instead, we can use the fact that S₁.apply (Ty.var n) is related to ae₁.tyOf through the type inference.
+
+    Actually, let me look at the abs case of W more carefully:
+    ```
+    let α := Ty.var n
+    let (S₁, ae₁, n₁) ← W (Γ.addVar x (.mono α)) (body.varOpen 0 x) (n + 1)
+    let arrTy := Ty.arrow (S₁.apply α) ae₁.tyOf
+    .ok (S₁, .abs arrTy (ae₁.varClose 0 x), n₁)
+    ```
+
+    So ae = .abs arrTy (ae₁.varClose 0 x) where arrTy = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf.
+    ae.tyOf = arrTy (since AExpr.tyOf (.abs t _) = t).
+
+    The free vars of arrTy are:
+    - (S₁.apply (Ty.var n)).freeVars ∪ ae₁.tyOf.freeVars
+
+    For ae₁.tyOf.freeVars: IH gives n+1 ≤ v ∨ v ∈ freeVarsCtx Γ' ✓ (as analyzed above)
+
+    For (S₁.apply (Ty.var n)).freeVars: 
+    By Ty.vars_apply_subset:
+    - v ∈ {n}: v = n, n ≤ n ✓
+    - ∃ k τ, S₁.find? k = some τ ∧ v ∈ τ.freeVars ∧ k ∈ {n}: k = n, so S₁.find? n = some τ and v ∈ τ.freeVars.
+    
+    So we need: v ∈ τ.freeVars where S₁.find? n = some τ → n ≤ v ∨ v ∈ freeVarsCtx Γ.
+
+    τ is in the range of S₁, so v ∈ substFreeVars S₁. We're back to needing (B).
+
+    Unless... we can prove that S₁.find? n = some τ implies τ.freeVars satisfies the bound. But that's essentially (B) restricted to the value at key n.
+
+    I think the conclusion is that we CANNOT prove (A) without (B) for the abs case. The proof needs to be strengthened.
+
+    But the code structure has W_tyVarsBounded_weak proved first, then W_domRangeDisjoint using it. So either:
+    1. There's a clever way to prove (A) without (B) that I'm missing
+    2. The code structure is wrong and they need to be proved together
+    3. There's some other property that can be used
+
+    Let me look at the code more carefully. W_domRangeDisjoint proves:
+    ```
+    S.find? α = none ∧ α ∉ substFreeVars S
+    ```
+    for α < n and α ∉ freeVarsCtx Γ.
+
+    This is the CONTRAPOSITIVE of (B): if v ∈ substFreeVars S, then v ≥ n ∨ v ∈ freeVarsCtx Γ.
+
+    And W_domRangeDisjoint uses W_tyVarsBounded_weak in the app/ite/eq cases to show that certain vars are not in ae.tyOf.freeVars (needed for unify_domDisjoint/unify_rangeDisjoint).
+
+    So the dependency is:
+    - W_tyVarsBounded_weak(A) is used by W_domRangeDisjoint to handle unify inputs
+    - W_domRangeDisjoint(B) is needed by W_tyVarsBounded_weak to handle substitution ranges
+
+    This IS circular. The only way to break it is to prove them together (mutual induction) or find a way to avoid the dependency.
+
+    Hmm, let me look at the abs case again. Maybe there's a way to avoid needing (B).
+
+    For the abs case, the only place we need (B) is for (S₁.apply (Ty.var n)).freeVars. But n is a specific variable that was introduced at this level. Can we use the IH more cleverly?
+
+    The IH for the recursive call gives us:
+    - (A'): ∀ v ∈ ae₁.tyOf.freeVars, n+1 ≤ v ∨ v ∈ freeVarsCtx Γ'
+
+    What about the relationship between S₁.apply (Ty.var n) and ae₁? In the recursive call, x is bound to mono (Ty.var n). When the body uses x, it gets type Ty.var n, which then gets unified with other types. The substitution S₁ captures these unifications.
+
+    Actually, I think there might be a way to prove this using the structure of W more carefully. Let me think about what ae₁ looks like.
+
+    In the recursive call W Γ' (body.varOpen 0 x) (n+1), the variable x has type scheme mono (Ty.var n). When x is used (fvar case), ae₁ will contain .fvar (Ty.var n) x (or after substitution, .fvar (S.apply (Ty.var n)) x). The type Ty.var n flows through the inference and gets unified with other types.
+
+    Hmm, this is getting too detailed for an informal proof. Let me take a step back.
+
+    I think the correct approach is to prove (A) and (B) simultaneously by fun_induction. The lemma W_tyVarsBounded_weak as stated only claims (A), but the proof needs to establish (A) and (B) together as the inductive hypothesis.
+
+    In Lean 4, this can be done by proving a stronger lemma:
+    ```
+    theorem W_tyVarsBounded_weak_strong
+        (hfreshVars : ...) (hfreshOps : ...)
+        (h : W Γ e n = .ok (S, ae, n')) :
+        (∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ) ∧
+        (∀ α ∈ substFreeVars S, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ)
+    ```
+
+    And then W_tyVarsBounded_weak follows as the first projection.
+
+    But wait, looking at the code, W_domRangeDisjoint is proved separately and uses W_tyVarsBounded_weak. If we need (B) to prove (A), then the code structure doesn't work as-is.
+
+    Unless... the proof of W_tyVarsBounded_weak proves the stronger statement internally (as a local lemma or by strengthening the induction) and then extracts (A).
+
+    OK, I think this is the right approach for the informal proof. Let me write it up.
+
+    Actually, wait. Let me reconsider. Maybe I'm wrong about needing (B) for the abs case. Let me look at the abs case one more time.
+
+    ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf
+
+    For v ∈ (S₁.apply (Ty.var n)).freeVars:
+    - S₁.apply (Ty.var n) is the type that the lambda parameter ends up with after inference.
+    - In the recursive call, x has type mono (Ty.var n). The body is inferred, producing ae₁ with type ae₁.tyOf. The substitution S₁ captures all unifications.
+    - S₁.apply (Ty.var n) is the "resolved" type of the parameter.
+
+    Now, ae₁ is the annotated body. It was produced by W with context Γ' = Γ.addVar x (mono (Ty.var n)). The annotated expression ae₁ contains type annotations. In particular, any use of x in the body produces .fvar (τ_x) x where τ_x is the instantiated type of x's scheme. Since x's scheme is mono (Ty.var n), τ_x = Ty.var n (instantiate is identity for mono schemes with counter n+1 since n < n+1 means n ∉ vars = []).
+
+    Wait, mono (Ty.var n) has vars = [], so instantiate just returns (Ty.var n, n+1). So τ_x = Ty.var n.
+
+    After the recursive W call produces S₁, the annotated expression ae₁ has type annotations that are NOT yet substituted by S₁. The final annotated expression for the abs case is:
+    .abs (Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf) (ae₁.varClose 0 x)
+
+    Note that ae₁.tyOf is NOT S₁.apply ae₁.tyOf. It's the raw type from the recursive call.
+
+    Hmm, but ae₁.tyOf already incorporates the substitutions from within the recursive call. Let me look at the app case of W to understand:
+
+    ```
+    | .app e₁ e₂ => do
+        let (S₁, ae₁, n₁) ← W Γ e₁ n
+        let (S₂, ae₂, n₂) ← W (S₁.applyCtx Γ) e₂ n₁
+        let α := Ty.var n₂
+        let S₃ ← unify (S₂.apply ae₁.tyOf) (.arrow ae₂.tyOf α)
+        let fnTy := S₃.apply (S₂.apply ae₁.tyOf)
+        let argTy := S₃.apply ae₂.tyOf
+        .ok (S₃.compose (S₂.compose S₁),
+             .app fnTy argTy (S₃.applyAExpr (S₂.applyAExpr ae₁)) (S₃.applyAExpr ae₂),
+             n₂ + 1)
+    ```
+
+    Here, ae₁.tyOf is the type from the first recursive call. It's then substituted by S₂ and S₃. The final annotated expression applies S₃ and S₂ to ae₁.
+
+    For the abs case:
+    ```
+    | .abs body => do
+        let α := Ty.var n
+        let x := body.freshFor
+        let (S₁, ae₁, n₁) ← W (Γ.addVar x (.mono α)) (body.varOpen 0 x) (n + 1)
+        let arrTy := Ty.arrow (S₁.apply α) ae₁.tyOf
+        .ok (S₁, .abs arrTy (ae₁.varClose 0 x), n₁)
+    ```
+
+    ae₁.tyOf is the type from the recursive call. It's NOT further substituted. And S₁.apply α = S₁.apply (Ty.var n) is the resolved parameter type.
+
+    So ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf.
+
+    The free vars of S₁.apply (Ty.var n) are in substFreeVars S₁ ∪ {n} (by vars_apply_subset_freeVars).
+
+    For v ∈ substFreeVars S₁: This is where we need (B) for the recursive call.
+
+    So yes, we need (B) for the abs case. The proof must establish (A) and (B) together.
+
+    Let me now think about how (B) works for each case:
+
+    **Case 1 (fvar):** S = Subst.id. substFreeVars Subst.id = []. Vacuous ✓.
+    **Case 2 (op):** Same as fvar ✓.
+    **Case 3 (const):** Same ✓.
+    **Case 4 (abs):** S = S₁. By IH(B) on recursive call: ∀ v ∈ substFreeVars S₁, n+1 ≤ v ∨ v ∈ freeVarsCtx Γ'.
+      - n+1 ≤ v → n ≤ v ✓
+      - v ∈ freeVarsCtx Γ' → v ∈ freeVarsCtx Γ ∨ v = n → n ≤ v ∨ v ∈ freeVarsCtx Γ ✓
+    **Case 5 (app):** S = S₃ ∘ (S₂ ∘ S₁). substFreeVars of composition...
+      By substFreeVars_compose (or similar): substFreeVars (S₃ ∘ (S₂ ∘ S₁)) ⊆ substFreeVars (S₂ ∘ S₁) ∪ substFreeVars S₃ ∪ ... (it's more complex due to applying S₃ to S₂∘S₁'s range).
+      
+      Actually, for composition S₂.compose S₁ = (S₁.fmap (S₂.apply ·)) ++ S₂:
+      substFreeVars (S₂.compose S₁) = substFreeVars (S₁.fmap (S₂.apply ·)) ++ substFreeVars S₂
+      
+      substFreeVars (S₁.fmap (S₂.apply ·)): for each (k, v) in S₁, the value becomes S₂.apply v. Free vars of S₂.apply v ⊆ v.freeVars ∪ substFreeVars S₂.
+      
+      So substFreeVars (S₂.compose S₁) ⊆ (substFreeVars S₁ applied through S₂) ∪ substFreeVars S₂.
+      
+      This is getting complex. For the informal proof, I'll just note that we need (B) and sketch the approach.
+
+    **Case 8 (quant):** S = S₂ ∘ S₁. ae.tyOf = .bool. freeVars = []. (A) is vacuous.
+      For (B): similar to app case.
+
+    OK, I think I have enough understanding. Let me write the informal proof now. The key points are:
+
+    1. The proof is by fun_induction on W, proving BOTH (A) and (B) simultaneously.
+    2. The fvar/op cases use a helper about instantiate's free vars.
+    3. The abs/quant cases use the IH for both (A) and (B), plus freeVarsCtx_addVar analysis.
+    4. The app/ite/eq cases use IH(A), IH(B), unify_rangeDisjoint, vars_apply_subset_freeVars, and freeVarsCtx_applyCtx analysis.
+    5. The const case and quant case (for A) are trivial since ae.tyOf has no/empty free vars.
+
+    Actually wait, for quant: ae.tyOf = .bool which has empty freeVars. So (A) is vacuous. But we still need (B) for the quant case.
+
+    For the eq case: ae.tyOf = .bool. Same as quant for (A).
+
+    Wait no, let me re-check:
+    - eq: ae = .eq τ ... where τ = S₃.apply ae₂.tyOf. ae.tyOf = .bool (from AExpr.tyOf definition). So (A) is vacuous.
+    - ite: ae = .ite τ ... where τ = S₅.apply aef.tyOf. ae.tyOf = τ. So (A) is NOT vacuous for ite.
+
+    Let me re-check AExpr.tyOf:
+    ```
+    | .ite t _ _ _      => t
+    | .eq _ _ _         => .bool
+    | .quant _ _ _      => .bool
+    ```
+
+    So for ite, ae.tyOf = τ = S₅.apply aef.tyOf. This needs analysis.
+    For eq, ae.tyOf = .bool. (A) is vacuous.
+    For quant, ae.tyOf = .bool. (A) is vacuous.
+
+    OK, now let me write the informal proof.
+
+[38;5;244m - Completed in 0.58s[0m
+[38;5;12m[1m [1.7][0m[0m
+[?25l[0m[38;5;141m> [0mNow I have a thorough understanding. Let me write the informal proof to the hint file.[0m[0m
+[?25l[0m[0mI'll create the following file: [38;5;141m/local/home/rnagasam/Strata-HM/hints/__W_tyVarsBounded_weak________α___ae_tyOf_freeVars__n___α___α___Scheme_freeVarsCtx_Γ___The_core_disjunctive_lemma__Needs_fun_induction_on_W__See_hints_W_tyVarsBounded_md_.md[0m[38;5;244m (using tool: write)[0m
+
+[49m[38;5;10m+     1[0m:[38;5;10m[49m INFORMAL PROOF:
+[0m[49m[38;5;10m+     2[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     3[0m:[38;5;10m[49m Goal: If `W Γ e n = .ok (S, ae, n')` with all scheme-bound vars in Γ below n, then every free type variable α in `ae.tyOf` satisfies `n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ`.
+[0m[49m[38;5;10m+     4[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     5[0m:[38;5;10m[49m Approach: By `fun_induction` on `W Γ e n`. The induction must prove a **strengthened** statement — both:
+[0m[49m[38;5;10m+     6[0m:[38;5;10m[49m   (A) `∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ`
+[0m[49m[38;5;10m+     7[0m:[38;5;10m[49m   (B) `∀ α ∈ substFreeVars S, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ`
+[0m[49m[38;5;10m+     8[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     9[0m:[38;5;10m[49m Part (B) is needed because the abs case computes `ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf`, and the free vars of `S₁.apply (Ty.var n)` include `substFreeVars S₁` (by `vars_apply_subset_freeVars`). Without (B) for the recursive call, we cannot bound these vars.
+[0m[49m[38;5;10m+    10[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    11[0m:[38;5;10m[49m The lemma `W_tyVarsBounded_weak` is then the (A) projection of this stronger result.
+[0m[49m[38;5;10m+    12[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    13[0m:[38;5;10m[49m Steps:
+[0m[49m[38;5;10m+    14[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    15[0m:[38;5;10m[49m 1. **Case fvar x** (S = Subst.id, ae = .fvar τ x, τ = (σ.instantiate n).1):
+[0m[49m[38;5;10m+    16[0m:[38;5;10m[49m    - (A): `ae.tyOf = τ = S_inst.apply σ.body` where `S_inst = σ.vars.mapIdx (fun i α => (α, Ty.var (n + i)))`.
+[0m[49m[38;5;10m+    17[0m:[38;5;10m[49m      By `Ty.vars_apply_subset`: if `v ∈ τ.freeVars`, either:
+[0m[49m[38;5;10m+    18[0m:[38;5;10m[49m      - `v ∈ σ.body.freeVars` (left disjunct): At the leaf level, `S_inst.find? v = none`, so `v ∉ σ.vars`. Hence `v ∈ Scheme.freeVars σ`. Since σ is looked up from `Γ.vars`, `v ∈ Scheme.freeVarsCtx Γ`. ✓
+[0m[49m[38;5;10m+    19[0m:[38;5;10m[49m      - `v ∈ τ'.freeVars` for some `(k, τ') ∈ S_inst` (right disjunct): `τ' = Ty.var (n + j)`, so `v = n + j ≥ n`. ✓
+[0m[49m[38;5;10m+    20[0m:[38;5;10m[49m    - (B): `substFreeVars Subst.id = []`. Vacuous. ✓
+[0m[49m[38;5;10m+    21[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    22[0m:[38;5;10m[49m    **Helper needed**: A lemma showing that for `v ∈ (σ.instantiate n).1.freeVars`, either `v ∈ Scheme.freeVars σ` or `n ≤ v`. This follows from `Ty.vars_apply_subset` plus the fact that `S_inst` maps exactly `σ.vars` to vars `≥ n`, and any `v ∈ σ.body.freeVars` surviving in the output must have `S_inst.find? v = none` (i.e., `v ∉ σ.vars`).
+[0m[49m[38;5;10m+    23[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    24[0m:[38;5;10m[49m 2. **Case op f**: Identical to fvar, using `Γ.ops` instead of `Γ.vars`.
+[0m[49m[38;5;10m+    25[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    26[0m:[38;5;10m[49m 3. **Case const c** (S = Subst.id, ae = .const c):
+[0m[49m[38;5;10m+    27[0m:[38;5;10m[49m    - (A): `ae.tyOf` is `.bool` or `.int`, both with empty `freeVars`. Vacuous. ✓
+[0m[49m[38;5;10m+    28[0m:[38;5;10m[49m    - (B): Vacuous (Subst.id). ✓
+[0m[49m[38;5;10m+    29[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    30[0m:[38;5;10m[49m 4. **Case abs body** (Γ' = Γ.addVar x (mono (Ty.var n)), counter n+1):
+[0m[49m[38;5;10m+    31[0m:[38;5;10m[49m    - `ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf`
+[0m[49m[38;5;10m+    32[0m:[38;5;10m[49m    - `freeVarsCtx Γ' = freeVarsCtx Γ ∪ {n}` (since `Scheme.freeVars (mono (Ty.var n)) = {n}`).
+[0m[49m[38;5;10m+    33[0m:[38;5;10m[49m    - Freshness for Γ': bound vars of `mono (Ty.var n)` are `[]`, so `hfreshVars'` holds with bound `n+1` (existing schemes have bound vars `< n < n+1`).
+[0m[49m[38;5;10m+    34[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    35[0m:[38;5;10m[49m    **(A) — ae₁.tyOf.freeVars part**: By IH(A), `n+1 ≤ v ∨ v ∈ freeVarsCtx Γ'`.
+[0m[49m[38;5;10m+    36[0m:[38;5;10m[49m      - If `n+1 ≤ v`: then `n ≤ v`. ✓
+[0m[49m[38;5;10m+    37[0m:[38;5;10m[49m      - If `v ∈ freeVarsCtx Γ'`: either `v ∈ freeVarsCtx Γ` ✓ or `v = n` (from `mono (Ty.var n)`), and `n ≤ n`. ✓
+[0m[49m[38;5;10m+    38[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    39[0m:[38;5;10m[49m    **(A) — (S₁.apply (Ty.var n)).freeVars part**: By `vars_apply_subset_freeVars`, `v ∈ {n} ∪ substFreeVars S₁`.
+[0m[49m[38;5;10m+    40[0m:[38;5;10m[49m      - If `v = n`: `n ≤ n`. ✓
+[0m[49m[38;5;10m+    41[0m:[38;5;10m[49m      - If `v ∈ substFreeVars S₁`: By IH(B), `n+1 ≤ v ∨ v ∈ freeVarsCtx Γ'`. Same case analysis as above. ✓
+[0m[49m[38;5;10m+    42[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    43[0m:[38;5;10m[49m    **(B)**: S = S₁. By IH(B), `∀ v ∈ substFreeVars S₁, n+1 ≤ v ∨ v ∈ freeVarsCtx Γ'`. Same conversion: `n ≤ v ∨ v ∈ freeVarsCtx Γ`. ✓
+[0m[49m[38;5;10m+    44[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    45[0m:[38;5;10m[49m 5. **Case app e₁ e₂** (S = S₃ ∘ (S₂ ∘ S₁)):
+[0m[49m[38;5;10m+    46[0m:[38;5;10m[49m    - By `unify_sound`: `fnTy = Ty.arrow (S₃.apply ae₂.tyOf) (S₃.apply (Ty.var n₂))`.
+[0m[49m[38;5;10m+    47[0m:[38;5;10m[49m    - `ae.tyOf = S₃.apply (Ty.var n₂)` (by `AExpr.tyOf_app_arrow` after rewriting with `unify_sound`).
+[0m[49m[38;5;10m+    48[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    49[0m:[38;5;10m[49m    **(A)**: By `vars_apply_subset_freeVars`, `v ∈ {n₂} ∪ substFreeVars S₃`.
+[0m[49m[38;5;10m+    50[0m:[38;5;10m[49m      - `v = n₂`: `n₂ ≥ n₁ ≥ n` by `W_mono`. ✓
+[0m[49m[38;5;10m+    51[0m:[38;5;10m[49m      - `v ∈ substFreeVars S₃`: By `unify_rangeDisjoint`, `substFreeVars S₃ ⊆ (S₂.apply ae₁.tyOf).freeVars ∪ (Ty.arrow ae₂.tyOf (Ty.var n₂)).freeVars` (contrapositively). Then:
+[0m[49m[38;5;10m+    52[0m:[38;5;10m[49m        - Vars from `(S₂.apply ae₁.tyOf).freeVars`: by `vars_apply_subset_freeVars`, ⊆ `ae₁.tyOf.freeVars ∪ substFreeVars S₂`. By IH(A) on first call and IH(B) on second call (converting through `freeVarsCtx (S₁.applyCtx Γ)` → `freeVarsCtx Γ ∪ substFreeVars S₁` via `freeVarsCtx_applyCtx` analysis, then IH(B) on first call). ✓
+[0m[49m[38;5;10m+    53[0m:[38;5;10m[49m        - Vars from `ae₂.tyOf.freeVars`: by IH(A) on second call, `n₁ ≤ v ∨ v ∈ freeVarsCtx (S₁.applyCtx Γ)`. Convert: `n ≤ v ∨ v ∈ freeVarsCtx Γ`. ✓
+[0m[49m[38;5;10m+    54[0m:[38;5;10m[49m        - `v = n₂`: `n ≤ n₂`. ✓
+[0m[49m[38;5;10m+    55[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    56[0m:[38;5;10m[49m    **(B)**: `substFreeVars (S₃ ∘ (S₂ ∘ S₁))`. By `vars_apply_subset_freeVars` on the composition structure, vars come from `substFreeVars S₁` (through S₂ then S₃), `substFreeVars S₂` (through S₃), and `substFreeVars S₃`. Each is bounded by IH(B) on the respective calls plus `unify_rangeDisjoint` for S₃, with the same `freeVarsCtx` conversion. ✓
+[0m[49m[38;5;10m+    57[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    58[0m:[38;5;10m[49m    **Key conversion lemma**: `v ∈ freeVarsCtx (S.applyCtx Γ) → v ∈ freeVarsCtx Γ ∨ v ∈ substFreeVars S`. This follows from the definition of `applyScheme`: free vars of `S.applyScheme σ` are a subset of `Scheme.freeVars σ ∪ substFreeVars S` (the filter in `applyScheme` only restricts which vars of S are applied, but the range vars still come from S). The existing `applyScheme_freeVars_subset` and `freeVarsCtx_applyCtx_notin` helpers support this.
+[0m[49m[38;5;10m+    59[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    60[0m:[38;5;10m[49m 6. **Case ite c t f** (S = S₅ ∘ S₄ ∘ S₃ ∘ S₂ ∘ S₁):
+[0m[49m[38;5;10m+    61[0m:[38;5;10m[49m    - `ae.tyOf = S₅.apply aef.tyOf` (from `AExpr.tyOf (.ite t _ _ _) = t`).
+[0m[49m[38;5;10m+    62[0m:[38;5;10m[49m    - Similar to app but with more composition layers. By `vars_apply_subset_freeVars`, vars come from `aef.tyOf.freeVars` (bounded by IH(A) on third recursive call) and `substFreeVars S₅` (bounded by `unify_rangeDisjoint` on the final unify, whose inputs have vars bounded by IH on previous calls). Each layer of context `(S_k ∘ ... ∘ S₁).applyCtx Γ` is converted back to `freeVarsCtx Γ` using the conversion lemma and IH(B) on earlier calls. ✓
+[0m[49m[38;5;10m+    63[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    64[0m:[38;5;10m[49m 7. **Case eq e₁ e₂**:
+[0m[49m[38;5;10m+    65[0m:[38;5;10m[49m    - `ae.tyOf = .bool` (from `AExpr.tyOf (.eq _ _ _) = .bool`). `freeVars = []`.
+[0m[49m[38;5;10m+    66[0m:[38;5;10m[49m    - (A) is vacuous. ✓
+[0m[49m[38;5;10m+    67[0m:[38;5;10m[49m    - (B): Same structure as app case for the composed substitution. ✓
+[0m[49m[38;5;10m+    68[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    69[0m:[38;5;10m[49m 8. **Case quant k body** (Γ' = Γ.addVar x (mono (Ty.var n)), counter n+1, S = S₂ ∘ S₁):
+[0m[49m[38;5;10m+    70[0m:[38;5;10m[49m    - `ae.tyOf = .bool`. (A) is vacuous. ✓
+[0m[49m[38;5;10m+    71[0m:[38;5;10m[49m    - (B): `substFreeVars (S₂ ∘ S₁)`. By IH(B) on recursive call (same as abs case for S₁) and `unify_rangeDisjoint` for S₂ (unifying `ae₁.tyOf` with `.bool`). Vars from S₁ are bounded by IH(B), vars from S₂ are bounded by `unify_rangeDisjoint` (inputs: `ae₁.tyOf` bounded by IH(A), `.bool` has no free vars). ✓
+[0m[49m[38;5;10m+    72[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    73[0m:[38;5;10m[49m 9. **Case bvar**: Contradiction (W returns error). ✓
+[0m[49m[38;5;10m+    74[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    75[0m:[38;5;10m[49m Key tactics likely needed: `fun_induction`, `simp`, `omega`, `Ty.vars_apply_subset`, `vars_apply_subset_freeVars`, `unify_rangeDisjoint`, `W_mono`, `AExpr.tyOf_app_arrow`, `unify_sound`, `freeVarsCtx_addVar_notin`, `Ty.freeVars_arrow`, `List.mem_append`, `List.mem_flatMap`
+[0m[49m[38;5;10m+    76[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    77[0m:[38;5;10m[49m Key helpers likely needed:
+[0m[49m[38;5;10m+    78[0m:[38;5;10m[49m - `Scheme.instantiate_freeVars`: free vars of `(σ.instantiate n).1` are in `Scheme.freeVars σ ∪ {v | n ≤ v}`.
+[0m[49m[38;5;10m+    79[0m:[38;5;10m[49m - Conversion: `v ∈ freeVarsCtx (S.applyCtx Γ) → v ∈ freeVarsCtx Γ ∨ v ∈ substFreeVars S` (follows from existing `freeVarsCtx_applyCtx_notin` by contrapositive).
+[0m[49m[38;5;10m+    80[0m:[38;5;10m[49m - The strengthened induction proving (A) ∧ (B) simultaneously, with `W_tyVarsBounded_weak` as the (A) projection.
+[0m[49m[38;5;10m+    81[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    82[0m:[38;5;10m[49m Implementation note: In Lean 4, prove a private helper `W_tyVarsBounded_weak_aux` returning the conjunction (A) ∧ (B), then define `W_tyVarsBounded_weak` as `(W_tyVarsBounded_weak_aux ...).1`.
+[0m[K
+Creating: [38;5;141m/local/home/rnagasam/Strata-HM/hints/__W_tyVarsBounded_weak________α___ae_tyOf_freeVars__n___α___α___Scheme_freeVarsCtx_Γ___The_core_disjunctive_lemma__Needs_fun_induction_on_W__See_hints_W_tyVarsBounded_md_.md[0m
+[38;5;244m - Completed in 0.61s[0m
+[38;5;12m[1m [1.8][0m[0m
+[?25l[0m[38;5;11m
+WARNING: [0mRetry #2, retrying within 5s..
+[38;5;141m> [0mDONE: W_tyVarsBounded_weak[0m[0m
+[0m[0m
+The informal proof identifies the critical insight: the lemma cannot be proved in isolation — it requires a [1mstrengthened inductive hypothesis[22m that simultaneously proves both:[0m[0m
+[0m[0m
+- **(A)** Free vars of [38;5;10mae.tyOf[0m are ≥ n or in [38;5;10mfreeVarsCtx Γ[0m (the stated lemma)[0m[0m
+- **(B)** Free vars of [38;5;10msubstFreeVars S[0m are ≥ n or in [38;5;10mfreeVarsCtx Γ[0m (needed for the abs/app/ite/quant cases)[0m[0m
+[0m[0m
+The abs case is the key motivator: [38;5;10mae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf[0m, and bounding the free vars of [38;5;10mS₁.apply (Ty.var n)[0m requires knowing that [38;5;10msubstFreeVars S₁[0m satisfies the same disjunctive bound (part B of the IH).[0m[0m
+[0m[0m
+The disjunctive conclusion [38;5;10mn ≤ α ∨ α ∈ freeVarsCtx Γ[0m is essential because it propagates through the abs/quant cases where [38;5;10mΓ' = Γ.addVar x (mono (Ty.var n))[0m introduces [38;5;10mn[0m as a free context var, and the counter bumps to [38;5;10mn+1[0m. The IH gives [38;5;10mn+1 ≤ α ∨ α ∈ freeVarsCtx Γ'[0m, which collapses to [38;5;10mn ≤ α ∨ α ∈ freeVarsCtx Γ[0m since [38;5;10mfreeVarsCtx Γ' = freeVarsCtx Γ ∪ {n}[0m.[0m[0m[38;5;12m[1m✓ Created checkpoint 1
+
+[0m[0m
+[38;5;8m
+ ▸ Credits: 36.06 • Time: 20m 5s
+
+[0m[1G[0m[0m[?25h
+Exit code: 0

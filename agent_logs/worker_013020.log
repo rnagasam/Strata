@@ -1,0 +1,1732 @@
+[32mAll tools are now trusted ([0m[31m![0m[32m). Kiro will execute tools without asking for confirmation.[0m
+Agents can sometimes do unexpected things so understand the risks.
+
+Learn more at [38;5;141mhttps://kiro.dev/docs/cli/chat/security/#using-tools-trust-all-safely[0m
+
+
+[38;5;12m[1m📷 Checkpoints are enabled! (took 0.42s)
+
+[0m
+[38;5;252m[0m[?25l[38;5;141m> [0m[0m[0m
+[0m[0m
+I'll start by reading the hint file and the target file to understand what needs to be proved.[0m[0m
+[?25l[0m[0m
+[?25l[0m[0mReading file: [38;5;141mhints/W_ctxCompat_case6__ite____lift_calls_sorry_d__need_W_rangeDisjoint_W_domDisjoint.md[0m, all lines[38;5;244m (using tool: read)[0mReading file: [38;5;141mfix_plan.md[0m, all lines[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m10751 bytes[0m from hints/W_ctxCompat_case6__ite____lift_calls_sorry_d__need_W_rangeDisjoint_W_domDisjoint.md
+[38;5;244m - Completed in 0.8s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m7412 bytes[0m from fix_plan.md
+[38;5;244m - Completed in 0.7s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Let me understand the task. I need to fill the three sorry's (c₈, t₅, f₃) in case6 (ite) of W_ctxCompat in Soundness.lean. Let me first find the sorry locations in the file.
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mLet me find the case6 sorry locations and understand the surrounding proof structure.[0m[0m
+[?25l[0m[0mSearching for: [38;5;141mcase6|sorry[0m in [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m18 matches[0m in [38;5;244m1 files[0m under ./Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: The sorry's for case6 of W_ctxCompat are at lines 1486, 1489, and 1492. Let me read the full case6 block to understand the proof structure.
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m1449[0m to [38;5;141m1510[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m3786 bytes[0m from ./Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me look at the case5 (app) proof to understand the pattern used there:[0m[0m
+[?25l[0m[0mSearching for: [38;5;141mcase5.*app[0m in [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m5 matches[0m in [38;5;244m1 files[0m under ./Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m1327[0m to [38;5;141m1449[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m7322 bytes[0m from ./Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I have a clear picture of the case5 pattern. Let me understand the case6 structure:
+
+In case6 (ite), we have:
+- W on condition c gives (S₁, aec, n₁)
+- unify aec.tyOf with Ty.bool gives S₂
+- W on then-branch t gives (S₃, aet, n₂) with context (S₂∘S₁).applyCtx Γ
+- W on else-branch f gives (S₄, aef, n₃) with context (S₃∘S₂∘S₁).applyCtx Γ  
+- unify (S₄.apply aet.tyOf) aef.tyOf gives S₅
+
+The final substitution is S₅∘S₄∘S₃∘S₂∘S₁.
+
+I need to prove:
+1. c₈: (S₅(S₄(S₃(S₂ aec)))).ctxCompat ((S₅∘S₄∘S₃∘S₂∘S₁).applyCtx Γ)
+2. t₅: (S₅(S₄ aet)).ctxCompat ((S₅∘S₄∘S₃∘S₂∘S₁).applyCtx Γ)
+3. f₃: (S₅ aef).ctxCompat ((S₅∘S₄∘S₃∘S₂∘S₁).applyCtx Γ)
+
+Following the case5 pattern, I need:
+- W_domDisjoint and W_rangeDisjoint for S₁, S₃, S₄
+- unify_domDisjoint and unify_rangeDisjoint for S₂, S₅
+- W_tyVarsBounded for aec, aet, aef
+- Freshness at bound n for nested contexts
+
+Let me look at the IH results more carefully. The IH calls are:
+- ih_rc := ihc hfreshVars hfreshOps hvc  -- aec.ctxCompat (S₁.applyCtx Γ)
+- ih_rt := iht S₁ n₁ S₂ hfV_21 hfO_21 hvt  -- aet.ctxCompat (S₃.applyCtx ((S₂∘S₁).applyCtx Γ))
+- ih_rf := ihf S₁ S₂ S₃ n₂ hfV_321 hfO_321 hvf  -- aef.ctxCompat (S₄.applyCtx ((S₃∘S₂∘S₁).applyCtx Γ))
+
+Wait, I need to check the actual IH signatures. Let me look at the W_ctxCompat theorem signature to understand what the IH gives us.
+
+Actually, looking at the case6 code more carefully, the IH calls pass different arguments. Let me check what the IH types are. The W_ctxCompat theorem is proved by induction on the expression, and for case6 (ite c t f), the IHs are for c, t, and f.
+
+Let me look at the W_ctxCompat signature to understand the IH types.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mtheorem W_ctxCompat[0m in [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under ./Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m1279[0m to [38;5;141m1330[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m2597 bytes[0m from ./Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me look at the IH calls in case6 more carefully and understand what [38;5;10miht[0m and [38;5;10mihf[0m expect:[0m[0m
+[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Looking at the case6 code, the IH calls are:
+- ih_rc := ihc hfreshVars hfreshOps hvc  -- aec.ctxCompat (S₁.applyCtx Γ)
+- ih_rt := iht S₁ n₁ S₂ hfV_21 hfO_21 hvt  -- Wait, this doesn't match the signature
+
+Actually, looking at the W_ctxCompat signature, the IH for each sub-expression should take:
+- hfreshVars for the context
+- hfreshOps for the context
+- h : W Γ' e' n' = .ok (S', ae', n'')
+
+But the IH calls in case6 pass different arguments. Let me look at what `fun_induction W Γ e n` generates for the ite case. The W function for ite would be:
+1. W Γ c n → (S₁, aec, n₁)
+2. unify aec.tyOf Ty.bool → S₂
+3. W ((S₂∘S₁).applyCtx Γ) t n₁ → (S₃, aet, n₂)
+4. W ((S₃∘S₂∘S₁).applyCtx Γ) f n₂ → (S₄, aef, n₃)
+5. unify (S₄.apply aet.tyOf) aef.tyOf → S₅
+
+So the IH for t would be for W ((S₂∘S₁).applyCtx Γ) t n₁, and the IH for f would be for W ((S₃∘S₂∘S₁).applyCtx Γ) f n₂.
+
+The IH for t (iht) would need:
+- freshness for (S₂∘S₁).applyCtx Γ at n₁
+- freshness for ops of (S₂∘S₁).applyCtx Γ at n₁
+- hvt : W ((S₂∘S₁).applyCtx Γ) t n₁ = .ok (S₃, aet, n₂)
+
+So `iht hfV_21 hfO_21 hvt` gives: aet.ctxCompat (S₃.applyCtx ((S₂∘S₁).applyCtx Γ))
+
+The IH for f (ihf) would need:
+- freshness for (S₃∘S₂∘S₁).applyCtx Γ at n₂
+- freshness for ops of (S₃∘S₂∘S₁).applyCtx Γ at n₂
+- hvf : W ((S₃∘S₂∘S₁).applyCtx Γ) f n₂ = .ok (S₄, aef, n₃)
+
+So `ihf hfV_321 hfO_321 hvf` gives: aef.ctxCompat (S₄.applyCtx ((S₃∘S₂∘S₁).applyCtx Γ))
+
+Wait, but the code says:
+```
+have ih_rt := iht S₁ n₁ S₂ hfV_21 hfO_21 hvt
+have ih_rf := ihf S₁ S₂ S₃ n₂ hfV_321 hfO_321 hvf
+```
+
+That's passing extra arguments S₁, n₁, S₂ etc. That doesn't match the W_ctxCompat signature which only takes hfreshVars, hfreshOps, h. Unless the fun_induction generates different IH types...
+
+Actually, `fun_induction` generates IH types based on the recursive calls in the function. For the ite case of W, the recursive calls are:
+1. W Γ c n
+2. W ((S₂.compose S₁).applyCtx Γ) t n₁  -- where S₁, n₁ come from call 1, S₂ from unify
+3. W ((S₃.compose (S₂.compose S₁)).applyCtx Γ) f n₂  -- where S₃, n₂ come from call 2
+
+The IH for call 2 would be universally quantified over S₁, n₁, S₂ (the values from the first call and unify), and the IH for call 3 would be universally quantified over S₁, S₂, S₃, n₂.
+
+So:
+- ihc : ∀ ... hfreshVars hfreshOps (hvc : W Γ c n = .ok ...) → ...
+- iht : ∀ S₁ n₁ S₂ ... hfreshVars' hfreshOps' (hvt : W ((S₂.compose S₁).applyCtx Γ) t n₁ = .ok ...) → ...
+- ihf : ∀ S₁ S₂ S₃ n₂ ... hfreshVars' hfreshOps' (hvf : W ((S₃.compose (S₂.compose S₁)).applyCtx Γ) f n₂ = .ok ...) → ...
+
+So:
+- ih_rc : aec.ctxCompat (S₁.applyCtx Γ)
+- ih_rt : aet.ctxCompat (S₃.applyCtx ((S₂.compose S₁).applyCtx Γ))
+- ih_rf : aef.ctxCompat (S₄.applyCtx ((S₃.compose (S₂.compose S₁)).applyCtx Γ))
+
+Now I need to prove:
+1. c₈: (S₅(S₄(S₃(S₂ aec)))).ctxCompat ((S₅∘S₄∘S₃∘S₂∘S₁).applyCtx Γ)
+   - Start from ih_rc: aec.ctxCompat (S₁.applyCtx Γ)
+   - Lift through S₂, S₃, S₄, S₅ and collapse
+
+2. t₅: (S₅(S₄ aet)).ctxCompat ((S₅∘S₄∘S₃∘S₂∘S₁).applyCtx Γ)
+   - Start from ih_rt: aet.ctxCompat (S₃.applyCtx ((S₂∘S₁).applyCtx Γ))
+   - Lift through S₄, S₅ and collapse
+
+3. f₃: (S₅ aef).ctxCompat ((S₅∘S₄∘S₃∘S₂∘S₁).applyCtx Γ)
+   - Start from ih_rf: aef.ctxCompat (S₄.applyCtx ((S₃∘S₂∘S₁).applyCtx Γ))
+   - Lift through S₅ and collapse
+
+Following the case5 pattern, I need to:
+1. Set up disjointness facts for all substitutions
+2. Set up freshness at bound n for nested contexts
+3. Chain AExpr.ctxCompat_applyAExpr and ctxCompat_applyCtx_compose
+
+Let me now look at the signatures of AExpr.ctxCompat_applyAExpr and ctxCompat_applyCtx_compose to know exactly what arguments they take.
+
+[38;5;244m - Completed in 0.53s[0m
+[38;5;12m[1m [1.1][0m[0m
+[?25l[0m[38;5;141m> [0mLet me check the signatures of the key helper lemmas:[0m[0m
+[?25l[0m[0m
+[?25l[0m[0mSearching for symbols matching: [38;5;141m"ctxCompat_applyAExpr"[0m in [38;5;244m./Strata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: code)[0mSearching for symbols matching: [38;5;141m"ctxCompat_applyCtx_compose"[0m in [38;5;244m./Strata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: code)[0m
+
+⠋ Loading...
+⠙ Loading...[2K[1G[1A[?25l
+No symbols found (scoped to: ./Strata/Experiment/HM/Soundness.lean)
+[38;5;244m - Completed in 0.89s[0m
+
+
+
+⠋ Loading...
+⠙ Loading...[2K[1G[1A[?25l
+No symbols found (scoped to: ./Strata/Experiment/HM/Soundness.lean)
+[38;5;244m - Completed in 0.89s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mtheorem.*ctxCompat_applyAExpr|theorem.*ctxCompat_applyCtx_compose[0m in [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m2 matches[0m in [38;5;244m1 files[0m under ./Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mBatch fs_read operation with [38;5;141m2[0m operations[38;5;244m (using tool: read)[0m
+
+↱ Operation 1: Reading file: [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m524[0m to [38;5;141m560[0m
+↱ Operation 2: Reading file: [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m633[0m to [38;5;141m660[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1907 bytes[0m from ./Strata/Experiment/HM/Soundness.lean
+
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1331 bytes[0m from ./Strata/Experiment/HM/Soundness.lean
+
+ ⋮ 
+
+[38;5;244m- [0mSummary: 2 operations processed, 2 successful, 0 failed
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mGood, now I have the signatures. Let me also check what [38;5;10mvars_apply_subset_freeVars[0m and [38;5;10msubstFreeVars_compose[0m look like, and check the unify-related helpers:[0m[0m
+[?25l[0m[0mSearching for: [38;5;141mtheorem vars_apply_subset_freeVars|theorem substFreeVars_compose|def substFreeVars_compose|lemma substFreeVars_compose[0m in [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under ./Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.10s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m946[0m to [38;5;141m970[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1174 bytes[0m from ./Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me look at the [38;5;10mvars_apply_subset_freeVars[0m signature:[0m[0m
+[?25l[0m[0mSearching for: [38;5;141mvars_apply_subset_freeVars[0m in [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m9 matches[0m in [38;5;244m1 files[0m under ./Strata/Experiment/HM/Soundness.lean (result is truncated)
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mtheorem vars_apply_subset_freeVars|lemma vars_apply_subset_freeVars[0m in [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: grep)[0m
+[38;5;9m ❗ [0mNo matches found for pattern: [38;5;244mtheorem vars_apply_subset_freeVars|lemma vars_apply_subset_freeVars[0m under ./Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mvars_apply_subset_freeVars[0m in [38;5;141m./Strata/Experiment/HM[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m12 matches[0m in [38;5;244m2 files[0m under ./Strata/Experiment/HM (result is truncated)
+[38;5;244m - Completed in 0.10s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m./Strata/Experiment/HM/Unify.lean[0m, from line [38;5;141m161[0m to [38;5;141m175[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m579 bytes[0m from ./Strata/Experiment/HM/Unify.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me look at the W_ctxCompat case6 in the W_rangeDisjoint proof to understand the unify inputs for S₂ and S₅:[0m[0m
+[?25l[0m[0mReading file: [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m1027[0m to [38;5;141m1100[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m3177 bytes[0m from ./Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me also look at the W_domDisjoint case6 to understand the pattern:[0m[0m
+[?25l[0m[0mReading file: [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m710[0m to [38;5;141m780[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m3208 bytes[0m from ./Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mNow I have a clear picture. Let me now look at the goal state for the sorry's to confirm what exactly needs to be proved:[0m[0m
+[?25l[0m[0mReading file: [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m1449[0m to [38;5;141m1500[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m3250 bytes[0m from ./Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I understand the full picture. Let me plan the proof carefully.
+
+The case6 has 5 substitutions: S₁ (from W on c), S₂ (from unify aec.tyOf Ty.bool), S₃ (from W on t), S₄ (from W on f), S₅ (from unify (S₄.apply aet.tyOf) aef.tyOf).
+
+IH results:
+- ih_rc : aec.ctxCompat (S₁.applyCtx Γ)
+- ih_rt : aet.ctxCompat (S₃.applyCtx ((S₂.compose S₁).applyCtx Γ))
+- ih_rf : aef.ctxCompat (S₄.applyCtx ((S₃.compose (S₂.compose S₁)).applyCtx Γ))
+
+I need to prove:
+1. c₈: (S₅(S₄(S₃(S₂ aec)))).ctxCompat ((S₅∘S₄∘S₃∘S₂∘S₁).applyCtx Γ)
+2. t₅: (S₅(S₄ aet)).ctxCompat ((S₅∘S₄∘S₃∘S₂∘S₁).applyCtx Γ)
+3. f₃: (S₅ aef).ctxCompat ((S₅∘S₄∘S₃∘S₂∘S₁).applyCtx Γ)
+
+Following the case5 pattern exactly, I need:
+
+**Disjointness facts:**
+- hW₁_dom := W_domDisjoint hvc  -- α < n → S₁.find? α = none
+- hW₁_range := W_rangeDisjoint hvc  -- α < n → α ∉ substFreeVars S₁
+- hW₃_dom := W_domDisjoint hvt  -- α < n₁ → S₃.find? α = none
+- hW₃_range := W_rangeDisjoint hvt  -- α < n₁ → α ∉ substFreeVars S₃
+- hW₄_dom := W_domDisjoint hvf  -- α < n₂ → S₄.find? α = none
+- hW₄_range := W_rangeDisjoint hvf  -- α < n₂ → α ∉ substFreeVars S₄
+
+**Type var bounds:**
+- htyBoundc := W_tyVarsBounded hvc  -- α ∈ aec.tyOf.freeVars → n ≤ α
+- htyBoundt := W_tyVarsBounded hvt  -- α ∈ aet.tyOf.freeVars → n₁ ≤ α
+- htyBoundf := W_tyVarsBounded hvf  -- α ∈ aef.tyOf.freeVars → n₂ ≤ α
+
+**S₂ disjointness (from unify aec.tyOf Ty.bool):**
+- hS₂_dom : α < n → S₂.find? α = none
+  - unify_domDisjoint hS₂ (aec.tyOf vars ≥ n, so α < n → α ∉ aec.tyOf.freeVars) (Ty.bool has no freeVars)
+- hS₂_range : α < n → α ∉ substFreeVars S₂
+  - unify_rangeDisjoint hS₂ (same args)
+
+**S₅ disjointness (from unify (S₄.apply aet.tyOf) aef.tyOf):**
+- hS₅_dom : α < n → S₅.find? α = none
+  - unify_domDisjoint hS₅:
+    - For (S₄.apply aet.tyOf): α ∈ (S₄.apply aet.tyOf).freeVars → α ∈ aet.tyOf.freeVars ++ substFreeVars S₄
+      - If α ∈ aet.tyOf.freeVars: n₁ ≤ α (from htyBoundt), contradicts α < n ≤ n₁
+      - If α ∈ substFreeVars S₄: α < n < n₂, so hW₄_range gives α ∉ substFreeVars S₄, contradiction
+    - For aef.tyOf: α ∈ aef.tyOf.freeVars → n₂ ≤ α (from htyBoundf), contradicts α < n
+- hS₅_range : α < n → α ∉ substFreeVars S₅
+  - unify_rangeDisjoint hS₅ (same args)
+
+**Freshness at bound n for nested contexts:**
+- hfV_n := freshness_applyCtx_vars S₁ Γ n n (Nat.le_refl n) hfreshVars
+- hfO_n := freshness_applyCtx_ops S₁ Γ n n (Nat.le_refl n) hfreshOps
+- hfV₂_n := freshness_applyCtx_vars S₂ _ n n (Nat.le_refl n) hfV_n
+- hfO₂_n := freshness_applyCtx_ops S₂ _ n n (Nat.le_refl n) hfO_n
+- hfV₃_n := freshness_applyCtx_vars S₃ _ n n (Nat.le_refl n) hfV₂_n
+- hfO₃_n := freshness_applyCtx_ops S₃ _ n n (Nat.le_refl n) hfO₂_n
+- hfV₄_n := freshness_applyCtx_vars S₄ _ n n (Nat.le_refl n) hfV₃_n
+- hfO₄_n := freshness_applyCtx_ops S₄ _ n n (Nat.le_refl n) hfO₃_n
+
+Also need freshness at n for composed contexts:
+- hfV_21n := freshness_applyCtx_vars (S₂.compose S₁) Γ n n (Nat.le_refl n) hfreshVars
+- hfO_21n := freshness_applyCtx_ops (S₂.compose S₁) Γ n n (Nat.le_refl n) hfreshOps
+- hfV_321n := freshness_applyCtx_vars (S₃.compose (S₂.compose S₁)) Γ n n (Nat.le_refl n) hfreshVars
+- hfO_321n := freshness_applyCtx_ops (S₃.compose (S₂.compose S₁)) Γ n n (Nat.le_refl n) hfreshOps
+- hfV_4321n := freshness_applyCtx_vars (S₄.compose (S₃.compose (S₂.compose S₁))) Γ n n (Nat.le_refl n) hfreshVars
+- hfO_4321n := freshness_applyCtx_ops (S₄.compose (S₃.compose (S₂.compose S₁))) Γ n n (Nat.le_refl n) hfreshOps
+
+Now let me plan the proof for each sorry:
+
+**c₈: Lift aec through S₂, S₃, S₄, S₅**
+
+Starting from ih_rc : aec.ctxCompat (S₁.applyCtx Γ)
+
+Step 1: Lift through S₂
+  c₁ := AExpr.ctxCompat_applyAExpr S₂ aec (S₁.applyCtx Γ) n hfV_n hfO_n
+    (fun x σ hf α hα => hS₂_range α (hfV_n x σ hf α hα))
+    (fun f σ hf α hα => hS₂_range α (hfO_n f σ hf α hα))
+    (fun x σ hf α hα => hS₂_dom α (hfV_n x σ hf α hα))
+    (fun f σ hf α hα => hS₂_dom α (hfO_n f σ hf α hα))
+    ih_rc
+  → (S₂ aec).ctxCompat (S₂.applyCtx (S₁.applyCtx Γ))
+
+Step 2: Collapse S₂ ∘ S₁ on Γ
+  c₂ := ctxCompat_applyCtx_compose _ S₂ S₁ Γ
+    (fun x σ hf α hα => hW₁_dom α (hfreshVars x σ hf α hα))
+    (fun f σ hf α hα => hW₁_dom α (hfreshOps f σ hf α hα))
+    (fun x σ hf α hα => hW₁_range α (hfreshVars x σ hf α hα))
+    (fun f σ hf α hα => hW₁_range α (hfreshOps f σ hf α hα))
+    c₁
+  → (S₂ aec).ctxCompat ((S₂∘S₁).applyCtx Γ)
+
+Step 3: Lift through S₃
+  c₃ := AExpr.ctxCompat_applyAExpr S₃ (S₂.applyAExpr aec) ((S₂.compose S₁).applyCtx Γ) n hfV_21n hfO_21n
+    (fun x σ hf α hα => hW₃_range α (Nat.lt_of_lt_of_le (hfV_21n x σ hf α hα) hle_c))
+    (fun f σ hf α hα => hW₃_range α (Nat.lt_of_lt_of_le (hfO_21n f σ hf α hα) hle_c))
+    (fun x σ hf α hα => hW₃_dom α (Nat.lt_of_lt_of_le (hfV_21n x σ hf α hα) hle_c))
+    (fun f σ hf α hα => hW₃_dom α (Nat.lt_of_lt_of_le (hfO_21n f σ hf α hα) hle_c))
+    c₂
+  → (S₃(S₂ aec)).ctxCompat (S₃.applyCtx ((S₂∘S₁).applyCtx Γ))
+
+Wait, but hW₃_dom says α < n₁ → S₃.find? α = none. And hfV_21n says α < n. Since n ≤ n₁ (hle_c), we have α < n ≤ n₁, so α < n₁. That works.
+
+Actually wait, the freshness at n for (S₂∘S₁).applyCtx Γ gives α < n. But we need α < n₁ for hW₃_dom. Since α < n and n ≤ n₁, we get α < n₁. So:
+  hW₃_dom α (Nat.lt_of_lt_of_le (hfV_21n x σ hf α hα) hle_c)
+
+Hmm, hfV_21n gives α < n, and we need α < n₁. So Nat.lt_of_lt_of_le (hfV_21n ...) hle_c gives α < n₁. That's correct.
+
+Step 4: Collapse S₃ ∘ (S₂∘S₁) on Γ
+  c₄ := ctxCompat_applyCtx_compose _ S₃ (S₂.compose S₁) Γ
+    (fun x σ hf α hα => ?)  -- need (S₂∘S₁).find? α = none for α ∈ σ.vars where σ ∈ Γ
+    ...
+    c₃
+
+For this, I need: for α < n (from hfreshVars), (S₂∘S₁).find? α = none.
+This requires showing that the composed substitution has no entry for α.
+
+Hmm, I need to think about how to show (S₂∘S₁).find? α = none. The compose is defined as Map.fmap (S₂.apply ·) S₁ ++ S₂. So:
+  (S₂∘S₁).find? α = (Map.fmap (S₂.apply ·) S₁ ++ S₂).find? α
+
+If S₁.find? α = none, then Map.fmap (S₂.apply ·) S₁ doesn't have α either. And if S₂.find? α = none, then the ++ S₂ part doesn't have α either. So (S₂∘S₁).find? α = none.
+
+But I need a lemma for this. Let me check if there's a compose_find?_none lemma.
+
+Actually, looking at the case5 proof, it doesn't need to show composed substitution domain disjointness. In case5, the collapse steps are:
+- l₃: collapse S₃ ∘ S₂ on S₁.applyCtx Γ (needs S₂ disjoint from S₁.applyCtx Γ)
+- l₄: collapse (S₃∘S₂) ∘ S₁ on Γ (needs S₁ disjoint from Γ)
+
+So in case5, the inner substitution in ctxCompat_applyCtx_compose is always a single substitution (S₂ or S₁), not a composed one.
+
+For case6, I can follow the same pattern: collapse in pairs from outside.
+
+Let me re-plan:
+
+**c₈: Lift aec through S₂, S₃, S₄, S₅**
+
+Step 1: Lift through S₂ → (S₂ aec).ctxCompat (S₂.applyCtx (S₁.applyCtx Γ))
+Step 2: Collapse S₂∘S₁ → (S₂ aec).ctxCompat ((S₂∘S₁).applyCtx Γ)
+Step 3: Lift through S₃ → (S₃(S₂ aec)).ctxCompat (S₃.applyCtx ((S₂∘S₁).applyCtx Γ))
+Step 4: Collapse S₃∘(S₂∘S₁) → (S₃(S₂ aec)).ctxCompat ((S₃∘S₂∘S₁).applyCtx Γ)
+Step 5: Lift through S₄ → (S₄(S₃(S₂ aec))).ctxCompat (S₄.applyCtx ((S₃∘S₂∘S₁).applyCtx Γ))
+Step 6: Collapse S₄∘(S₃∘S₂∘S₁) → (S₄(S₃(S₂ aec))).ctxCompat ((S₄∘S₃∘S₂∘S₁).applyCtx Γ)
+Step 7: Lift through S₅ → (S₅(S₄(S₃(S₂ aec)))).ctxCompat (S₅.applyCtx ((S₄∘S₃∘S₂∘S₁).applyCtx Γ))
+Step 8: Collapse S₅∘(S₄∘S₃∘S₂∘S₁) → (S₅(S₄(S₃(S₂ aec)))).ctxCompat ((S₅∘S₄∘S₃∘S₂∘S₁).applyCtx Γ)
+
+For step 4, ctxCompat_applyCtx_compose needs S_inner = (S₂∘S₁) disjoint from Γ. But (S₂∘S₁) is a composed substitution. I need:
+  ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, (S₂∘S₁).find? α = none
+  ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α ∉ substFreeVars (S₂∘S₁)
+
+For domain: I need a lemma that (S₂∘S₁).find? α = none when S₁.find? α = none and S₂.find? α = none.
+For range: I can use substFreeVars_compose.
+
+Let me check if there's a compose_find?_none lemma in the codebase.
+
+[38;5;244m - Completed in 0.54s[0m
+[38;5;12m[1m [1.2][0m[0m
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mcompose.*find\?.*none|find\?.*compose.*none[0m in [38;5;141m./Strata/Experiment/HM[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m2 matches[0m in [38;5;244m1 files[0m under ./Strata/Experiment/HM
+[38;5;244m - Completed in 0.13s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mcompose_find\?|find\?_compose[0m in [38;5;141m./Strata/Experiment/HM[0m[38;5;244m (using tool: grep)[0m
+[38;5;9m ❗ [0mNo matches found for pattern: [38;5;244mcompose_find\?|find\?_compose[0m under ./Strata/Experiment/HM
+[38;5;244m - Completed in 0.10s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mMap.find\?_append[0m in [38;5;141m./Strata/Experiment/HM[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m10 matches[0m in [38;5;244m3 files[0m under ./Strata/Experiment/HM (result is truncated)
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m./Strata/Experiment/HM/SoundnessLemmas.lean[0m, from line [38;5;141m112[0m to [38;5;141m140[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m958 bytes[0m from ./Strata/Experiment/HM/SoundnessLemmas.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: I need a way to show (S₂∘S₁).find? α = none when S₁.find? α = none and S₂.find? α = none.
+
+Subst.compose S₂ S₁ = Map.fmap (S₂.apply ·) S₁ ++ S₂
+
+So (S₂∘S₁).find? α = (Map.fmap (S₂.apply ·) S₁).find? α |>.or (S₂.find? α)
+
+If S₁.find? α = none, then Map.fmap (S₂.apply ·) S₁ also has find? α = none (since fmap only changes values, not keys).
+If S₂.find? α = none, then the or gives none.
+
+So I need Map.find?_fmap' to know that fmap preserves none. Let me check.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mMap.find\?_fmap'[0m in [38;5;141m./Strata/Experiment/HM[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m9 matches[0m in [38;5;244m2 files[0m under ./Strata/Experiment/HM (result is truncated)
+[38;5;244m - Completed in 0.10s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m./Strata/Experiment/HM/SoundnessLemmas.lean[0m, from line [38;5;141m101[0m to [38;5;141m115[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m511 bytes[0m from ./Strata/Experiment/HM/SoundnessLemmas.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: So Map.find?_fmap' gives: (m.fmap f).find? a = (m.find? a).map f
+
+If S₁.find? α = none, then (Map.fmap (S₂.apply ·) S₁).find? α = none.map (S₂.apply ·) = none.
+And Map.find?_append' gives: (m₁ ++ m₂).find? a = (m₁.find? a).or (m₂.find? a)
+So (S₂∘S₁).find? α = none.or (S₂.find? α) = S₂.find? α = none.
+
+So I can prove compose_find?_none inline:
+  simp only [Subst.compose, Map.find?_append', Map.find?_fmap', hS₁_none, hS₂_none, Option.map, Option.or]
+
+Or I could write a small helper lemma. But let me try to do it inline.
+
+Actually, looking at the case5 proof more carefully, it never needs to show composed substitution disjointness because it only has 3 substitutions (S₁, S₂, S₃) and the collapse pattern is:
+- l₃: collapse S₃∘S₂ on S₁.applyCtx Γ (inner = S₂, single sub)
+- l₄: collapse (S₃∘S₂)∘S₁ on Γ (inner = S₁, single sub)
+
+For case6 with 5 substitutions, I need to collapse more. Let me think about the most efficient approach.
+
+For c₈, I need to lift aec through S₂, S₃, S₄, S₅ and collapse to (S₅∘S₄∘S₃∘S₂∘S₁).applyCtx Γ.
+
+Alternative approach: Instead of collapsing after each lift, I can:
+1. Lift through S₂: (S₂ aec).ctxCompat (S₂.applyCtx (S₁.applyCtx Γ))
+2. Lift through S₃: (S₃(S₂ aec)).ctxCompat (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ)))
+3. Lift through S₄: (S₄(S₃(S₂ aec))).ctxCompat (S₄.applyCtx (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ))))
+4. Lift through S₅: (S₅(S₄(S₃(S₂ aec)))).ctxCompat (S₅.applyCtx (S₄.applyCtx (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ)))))
+5. Collapse S₅∘S₄ on S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ)): inner = S₄
+6. Collapse (S₅∘S₄)∘S₃ on S₂.applyCtx (S₁.applyCtx Γ): inner = S₃
+7. Collapse ((S₅∘S₄)∘S₃)∘S₂ on S₁.applyCtx Γ: inner = S₂
+8. Collapse (((S₅∘S₄)∘S₃)∘S₂)∘S₁ on Γ: inner = S₁
+9. Rewrite with compose_assoc to get (S₅∘S₄∘S₃∘S₂∘S₁)
+
+This way, the inner substitution in each collapse step is always a single substitution, not a composed one! This avoids needing compose_find?_none.
+
+But wait, for step 2 (lift through S₃), I need freshness for S₂.applyCtx (S₁.applyCtx Γ) at some bound. The freshness facts I have are:
+- hfV_n: freshness at n for S₁.applyCtx Γ
+- hfV₂_n: freshness at n for S₂.applyCtx (S₁.applyCtx Γ)
+
+And hW₃_dom gives α < n₁ → S₃.find? α = none. Since hfV₂_n gives α < n and n ≤ n₁, we get α < n₁. Good.
+
+For step 3 (lift through S₄), I need freshness for S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ)) at some bound. I have hfV₃_n (freshness at n for this context). And hW₄_dom gives α < n₂ → S₄.find? α = none. Since α < n and n ≤ n₂ (via hle_c and hle_t), we get α < n₂. Good.
+
+For step 4 (lift through S₅), I need freshness for S₄.applyCtx (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ))) at some bound. I have hfV₄_n (freshness at n for this context). And hS₅_dom gives α < n → S₅.find? α = none. Good.
+
+For the collapse steps 5-8, I need:
+- Step 5: S₄ disjoint from S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ)). Freshness at n₂ for this context: hfV_3 gives α < n₂. hW₄_dom gives α < n₂ → S₄.find? α = none. Good.
+- Step 6: S₃ disjoint from S₂.applyCtx (S₁.applyCtx Γ). Freshness at n₁ for this context: hfV₁ gives α < n₁ (wait, hfV₁ is freshness at n₁ for S₁.applyCtx Γ, not S₂.applyCtx (S₁.applyCtx Γ)).
+
+Hmm, I need freshness at n₁ for S₂.applyCtx (S₁.applyCtx Γ). I have:
+- hfV_21 gives freshness at n₁ for (S₂∘S₁).applyCtx Γ, not S₂.applyCtx (S₁.applyCtx Γ).
+
+These are different contexts! (S₂∘S₁).applyCtx Γ vs S₂.applyCtx (S₁.applyCtx Γ). They're equal by the compose lemma, but the freshness facts are stated for different forms.
+
+Actually, I can compute freshness at n₁ for S₂.applyCtx (S₁.applyCtx Γ) from:
+  freshness_applyCtx_vars S₂ (S₁.applyCtx Γ) n n₁ hle_c hfV_n
+
+where hfV_n is freshness at n for S₁.applyCtx Γ. This gives freshness at n₁ for S₂.applyCtx (S₁.applyCtx Γ). Let me call this hfV_21_nested.
+
+Similarly for step 7: S₂ disjoint from S₁.applyCtx Γ. Freshness at n for S₁.applyCtx Γ: hfV_n. hW₂_dom... wait, I don't have hW₂_dom. S₂ comes from unify, not W. I have hS₂_dom.
+
+Hmm wait, let me reconsider. For the collapse steps, ctxCompat_applyCtx_compose takes:
+  (hdomV : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, S₁.find? α = none)
+  (hdomO : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, S₁.find? α = none)
+  (hrangeV : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α ∉ substFreeVars S₁)
+  (hrangeO : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, α ∉ substFreeVars S₁)
+
+where S₁ is the INNER substitution and Γ is the base context.
+
+Step 5: collapse S₅∘S₄ on S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ))
+  Inner = S₄, base = S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ))
+  Need: S₄ disjoint from S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ))
+  Freshness: hfV₃_n gives α < n for this context. Since n ≤ n₂ (hle_c, hle_t), α < n₂.
+  hW₄_dom gives α < n₂ → S₄.find? α = none. ✓
+  hW₄_range gives α < n₂ → α ∉ substFreeVars S₄. ✓
+
+Step 6: collapse (S₅∘S₄)∘S₃ on S₂.applyCtx (S₁.applyCtx Γ)
+  Inner = S₃, base = S₂.applyCtx (S₁.applyCtx Γ)
+  Need: S₃ disjoint from S₂.applyCtx (S₁.applyCtx Γ)
+  Freshness: hfV₂_n gives α < n for S₂.applyCtx (S₁.applyCtx Γ). Since n ≤ n₁ (hle_c), α < n₁.
+  hW₃_dom gives α < n₁ → S₃.find? α = none. ✓
+  hW₃_range gives α < n₁ → α ∉ substFreeVars S₃. ✓
+
+Step 7: collapse ((S₅∘S₄)∘S₃)∘S₂ on S₁.applyCtx Γ
+  Inner = S₂, base = S₁.applyCtx Γ
+  Need: S₂ disjoint from S₁.applyCtx Γ
+  Freshness: hfV_n gives α < n for S₁.applyCtx Γ.
+  hS₂_dom gives α < n → S₂.find? α = none. ✓
+  hS₂_range gives α < n → α ∉ substFreeVars S₂. ✓
+
+Step 8: collapse (((S₅∘S₄)∘S₃)∘S₂)∘S₁ on Γ
+  Inner = S₁, base = Γ
+  Need: S₁ disjoint from Γ
+  Freshness: hfreshVars gives α < n for Γ.
+  hW₁_dom gives α < n → S₁.find? α = none. ✓
+  hW₁_range gives α < n → α ∉ substFreeVars S₁. ✓
+
+Then I need to rewrite (((S₅∘S₄)∘S₃)∘S₂)∘S₁ to S₅∘(S₄∘(S₃∘(S₂∘S₁))) using compose_assoc.
+
+This approach works! And it only uses single substitutions as the inner argument, avoiding the need for compose_find?_none.
+
+Now for t₅ and f₃:
+
+**t₅: Lift aet through S₄, S₅**
+
+Starting from ih_rt : aet.ctxCompat (S₃.applyCtx ((S₂∘S₁).applyCtx Γ))
+
+Step 1: Lift through S₄
+  Need freshness for S₃.applyCtx ((S₂∘S₁).applyCtx Γ). I have hfV_3 (freshness at n₂) and hfO_3.
+  hW₄_dom gives α < n₂ → S₄.find? α = none. ✓
+  → (S₄ aet).ctxCompat (S₄.applyCtx (S₃.applyCtx ((S₂∘S₁).applyCtx Γ)))
+
+Step 2: Collapse S₄∘S₃ on (S₂∘S₁).applyCtx Γ
+  Inner = S₃, base = (S₂∘S₁).applyCtx Γ
+  Need: S₃ disjoint from (S₂∘S₁).applyCtx Γ
+  Freshness: hfV_21 gives α < n₁ for (S₂∘S₁).applyCtx Γ.
+  hW₃_dom gives α < n₁ → S₃.find? α = none. ✓
+  → (S₄ aet).ctxCompat ((S₄∘S₃).applyCtx ((S₂∘S₁).applyCtx Γ))
+
+Step 3: Collapse (S₄∘S₃)∘(S₂∘S₁) on Γ
+  Inner = (S₂∘S₁), base = Γ
+  Need: (S₂∘S₁) disjoint from Γ
+  This requires composed substitution disjointness! 
+
+Hmm, so this approach doesn't fully avoid composed substitution disjointness for t₅.
+
+Alternative: Instead of collapsing (S₄∘S₃)∘(S₂∘S₁), I can:
+Step 2': Collapse S₄∘S₃ on (S₂∘S₁).applyCtx Γ → (S₄ aet).ctxCompat ((S₄∘S₃).applyCtx ((S₂∘S₁).applyCtx Γ))
+
+But then I need to get from ((S₄∘S₃).applyCtx ((S₂∘S₁).applyCtx Γ)) to ((S₅∘S₄∘S₃∘S₂∘S₁).applyCtx Γ).
+
+Actually, I can use a different collapse strategy. Instead of collapsing (S₄∘S₃)∘(S₂∘S₁), I can first rewrite (S₂∘S₁).applyCtx Γ as S₂.applyCtx (S₁.applyCtx Γ) using the compose lemma in reverse, then collapse step by step.
+
+Wait, but ctxCompat_applyCtx_compose goes from S₂.applyCtx (S₁.applyCtx Γ) to (S₂∘S₁).applyCtx Γ, not the other way. I'd need the reverse direction.
+
+Hmm, let me look at this differently. The ih_rt gives:
+  aet.ctxCompat (S₃.applyCtx ((S₂∘S₁).applyCtx Γ))
+
+I can think of (S₂∘S₁).applyCtx Γ as a single context Γ'. Then:
+  aet.ctxCompat (S₃.applyCtx Γ')
+
+And I need to lift through S₄, S₅ and collapse to (S₅∘S₄∘S₃∘S₂∘S₁).applyCtx Γ.
+
+Step 1: Lift through S₄ → (S₄ aet).ctxCompat (S₄.applyCtx (S₃.applyCtx Γ'))
+Step 2: Lift through S₅ → (S₅(S₄ aet)).ctxCompat (S₅.applyCtx (S₄.applyCtx (S₃.applyCtx Γ')))
+Step 3: Collapse S₅∘S₄ on S₃.applyCtx Γ' → (S₅(S₄ aet)).ctxCompat ((S₅∘S₄).applyCtx (S₃.applyCtx Γ'))
+Step 4: Collapse (S₅∘S₄)∘S₃ on Γ' → (S₅(S₄ aet)).ctxCompat (((S₅∘S₄)∘S₃).applyCtx Γ')
+Step 5: Substitute Γ' = (S₂∘S₁).applyCtx Γ → (S₅(S₄ aet)).ctxCompat (((S₅∘S₄)∘S₃).applyCtx ((S₂∘S₁).applyCtx Γ))
+Step 6: Collapse ((S₅∘S₄)∘S₃)∘(S₂∘S₁) on Γ → need (S₂∘S₁) disjoint from Γ
+
+Same problem. I need composed substitution disjointness.
+
+OK, let me just write a small helper lemma for compose_find?_none. Or I can prove it inline.
+
+Actually, let me look at how the existing code handles this. Let me look at lines 1160-1215 where similar patterns might exist.
+
+Actually wait, let me look at the W_domDisjoint case6 proof more carefully. It says:
+```
+have hc := ihc hvc; have ht := iht _ _ _ hvt; have hf := ihf _ _ _ _ hvf; omega
+```
+
+The W_domDisjoint for the composed substitution S₅∘S₄∘S₃∘S₂∘S₁ is proved by showing each individual substitution has find? α = none for α < n, and then... wait, it just uses omega. Let me look at the W_domDisjoint signature.
+
+Actually, W_domDisjoint says: W Γ e n = .ok (S, ae, n') → ∀ α, α < n → S.find? α = none
+
+For case6, S = S₅∘S₄∘S₃∘S₂∘S₁. The proof uses ihc, iht, ihf which give:
+- ihc hvc: α < n → S₁.find? α = none (but S₁ is the sub for c, not the full compose)
+
+Wait, that can't be right. Let me re-read. The W function for ite returns the composed substitution. So W_domDisjoint for the full ite returns disjointness for the full composed substitution. But the IH gives disjointness for each sub-call's substitution.
+
+Hmm, but the proof just says `omega`. That means the IH for W_domDisjoint must be structured differently from W_ctxCompat. Let me look at the W_domDisjoint theorem signature.
+
+[38;5;244m - Completed in 0.55s[0m
+[38;5;12m[1m [1.3][0m[0m
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mtheorem W_domDisjoint[0m in [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under ./Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m1116[0m to [38;5;141m1230[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m5165 bytes[0m from ./Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: OK so I see that W_domDisjoint for case6 proves the full compose chain by unfolding compose and using simp with Map.find?_append', Map.find?_fmap', and the individual find? = none facts.
+
+Now, for the ctxCompat_applyCtx_compose calls, I need to show that the inner substitution has find? α = none for scheme vars α of the base context. When the inner substitution is a composed one like (S₂∘S₁), I need to show (S₂∘S₁).find? α = none.
+
+I can prove this inline using the same technique:
+```
+simp only [Subst.compose, Map.find?_append', Map.find?_fmap', hW₁_dom α hα_lt]
+simp [Option.or, Option.map, hS₂_dom α hα_lt]
+```
+
+Or I can write a small helper. Let me think about what's cleanest.
+
+Actually, let me reconsider the approach. Looking at the case5 proof pattern, it collapses from outside in:
+- l₃: collapse S₃∘S₂ on S₁.applyCtx Γ (inner = S₂)
+- l₄: collapse (S₃∘S₂)∘S₁ on Γ (inner = S₁)
+
+For case6, I can follow a similar pattern for each sorry:
+
+**For c₈:**
+Starting from ih_rc : aec.ctxCompat (S₁.applyCtx Γ)
+
+1. Lift through S₂ → (S₂ aec).ctxCompat (S₂.applyCtx (S₁.applyCtx Γ))
+2. Lift through S₃ → (S₃(S₂ aec)).ctxCompat (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ)))
+3. Lift through S₄ → (S₄(S₃(S₂ aec))).ctxCompat (S₄.applyCtx (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ))))
+4. Lift through S₅ → (S₅(S₄(S₃(S₂ aec)))).ctxCompat (S₅.applyCtx (S₄.applyCtx (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ)))))
+5. Collapse S₅∘S₄ on S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ)) (inner = S₄)
+6. Collapse (S₅∘S₄)∘S₃ on S₂.applyCtx (S₁.applyCtx Γ) (inner = S₃)
+7. Collapse ((S₅∘S₄)∘S₃)∘S₂ on S₁.applyCtx Γ (inner = S₂)
+8. Collapse (((S₅∘S₄)∘S₃)∘S₂)∘S₁ on Γ (inner = S₁)
+9. Rewrite with compose_assoc
+
+This is 8 steps for c₈ alone, which is a lot of code. But it avoids needing compose_find?_none.
+
+Alternatively, I can use a mixed approach:
+1. Lift through S₂ → (S₂ aec).ctxCompat (S₂.applyCtx (S₁.applyCtx Γ))
+2. Collapse S₂∘S₁ on Γ (inner = S₁) → (S₂ aec).ctxCompat ((S₂∘S₁).applyCtx Γ)
+3. Lift through S₃ → (S₃(S₂ aec)).ctxCompat (S₃.applyCtx ((S₂∘S₁).applyCtx Γ))
+4. Collapse S₃∘(S₂∘S₁) on Γ (inner = S₂∘S₁) → NEEDS compose disjointness
+...
+
+OK, let me just write a helper lemma for compose_find?_none. It's simple:
+
+```lean
+private theorem compose_find?_none (S₂ S₁ : Subst) (α : Nat)
+    (h₁ : S₁.find? α = none) (h₂ : S₂.find? α = none) :
+    (S₂.compose S₁).find? α = none := by
+  simp only [Subst.compose, Map.find?_append', Map.find?_fmap', h₁, h₂]
+  simp [Option.or, Option.map]
+```
+
+And similarly for compose range disjointness, I already have substFreeVars_compose.
+
+With these, I can follow the case5 pattern more closely:
+
+**For c₈:**
+1. Lift through S₂ (freshness at n for S₁.applyCtx Γ)
+2. Collapse S₂∘S₁ on Γ (inner = S₁, disjoint from Γ at n)
+3. Lift through S₃ (freshness at n for (S₂∘S₁).applyCtx Γ)
+4. Collapse S₃∘(S₂∘S₁) on Γ (inner = S₂∘S₁, disjoint from Γ at n)
+   - dom: compose_find?_none using hW₁_dom and hS₂_dom
+   - range: substFreeVars_compose using hW₁_range and hS₂_range
+5. Lift through S₄ (freshness at n for (S₃∘S₂∘S₁).applyCtx Γ)
+6. Collapse S₄∘(S₃∘S₂∘S₁) on Γ (inner = S₃∘S₂∘S₁, disjoint from Γ at n)
+   - dom: compose_find?_none (compose_find?_none hW₁_dom hS₂_dom) hW₃_dom... wait, the order matters.
+   
+Actually, S₃∘(S₂∘S₁) = S₃.compose (S₂.compose S₁). So:
+  compose_find?_none S₃ (S₂.compose S₁) α (compose_find?_none S₂ S₁ α h₁ h₂) h₃
+
+Hmm, but compose_find?_none takes (S₂ S₁ : Subst) and gives (S₂.compose S₁).find? α = none. So:
+  compose_find?_none S₃ (S₂.compose S₁) α (compose_find?_none S₂ S₁ α hW₁_dom_α hS₂_dom_α) hW₃_dom_α
+
+Wait, the arguments are: S₂ is the outer, S₁ is the inner. So compose_find?_none S₃ (S₂.compose S₁) gives (S₃.compose (S₂.compose S₁)).find? α = none. That's what I want.
+
+But hW₃_dom gives α < n₁ → S₃.find? α = none. And I need α < n (from hfreshVars). Since n ≤ n₁, I can get α < n₁.
+
+OK, let me plan the full proof now. I'll write a compose_find?_none helper and then follow the case5 pattern.
+
+Actually, let me reconsider. The case5 proof is already quite long. For case6 with 5 substitutions, the proof will be even longer. Let me see if I can make it more concise.
+
+Looking at the case5 proof structure:
+- It defines l₁, l₂, l₃, l₄ for the left sub-expression
+- And r₁, r₂, r₃ for the right sub-expression
+
+For case6, I need:
+- c₁ through c₈ for the condition (lift through S₂, S₃, S₄, S₅ + collapse)
+- t₁ through t₅ for the then-branch (lift through S₄, S₅ + collapse)
+- f₁ through f₃ for the else-branch (lift through S₅ + collapse)
+
+That's 16 intermediate steps. Very verbose but mechanical.
+
+Let me think about a more compact approach. Instead of alternating lift/collapse, I can:
+1. Lift all the way through all substitutions (keeping nested applyCtx)
+2. Then collapse all at once from outside in
+
+For c₈:
+1. Lift through S₂: (S₂ aec).ctxCompat (S₂.applyCtx (S₁.applyCtx Γ))
+2. Lift through S₃: (S₃(S₂ aec)).ctxCompat (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ)))
+3. Lift through S₄: (S₄(S₃(S₂ aec))).ctxCompat (S₄.applyCtx (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ))))
+4. Lift through S₅: (S₅(S₄(S₃(S₂ aec)))).ctxCompat (S₅.applyCtx (S₄.applyCtx (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ)))))
+5. Collapse S₅∘S₄ on S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ))
+6. Collapse (S₅∘S₄)∘S₃ on S₂.applyCtx (S₁.applyCtx Γ)
+7. Collapse ((S₅∘S₄)∘S₃)∘S₂ on S₁.applyCtx Γ
+8. Collapse (((S₅∘S₄)∘S₃)∘S₂)∘S₁ on Γ
+9. rw [Subst.compose_assoc, Subst.compose_assoc, Subst.compose_assoc]
+
+For the lift steps, I need freshness at n for each nested context. I already have hfV_n, hfV₂_n, hfV₃_n, hfV₄_n.
+
+For the collapse steps, I need single-substitution disjointness from each nested context:
+- Step 5: S₄ disjoint from S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ)) — use hfV₃_n and hW₄_dom/hW₄_range
+- Step 6: S₃ disjoint from S₂.applyCtx (S₁.applyCtx Γ) — use hfV₂_n and hW₃_dom/hW₃_range
+- Step 7: S₂ disjoint from S₁.applyCtx Γ — use hfV_n and hS₂_dom/hS₂_range
+- Step 8: S₁ disjoint from Γ — use hfreshVars and hW₁_dom/hW₁_range
+
+This approach only uses single substitutions as inner arguments! No compose_find?_none needed.
+
+But I need to rewrite (((S₅∘S₄)∘S₃)∘S₂)∘S₁ to S₅∘(S₄∘(S₃∘(S₂∘S₁))). That's 3 applications of compose_assoc.
+
+For t₅:
+Starting from ih_rt : aet.ctxCompat (S₃.applyCtx ((S₂∘S₁).applyCtx Γ))
+
+Hmm, the starting context is S₃.applyCtx ((S₂∘S₁).applyCtx Γ), which has a composed substitution inside. I can't easily decompose this into nested single-substitution applyCtx's without a reverse compose lemma.
+
+Alternative: I can use the freshness facts I already have for this context (hfV_3, hfO_3 at n₂) and for (S₂∘S₁).applyCtx Γ (hfV_21 at n₁).
+
+Step 1: Lift through S₄ (freshness at n₂ for S₃.applyCtx ((S₂∘S₁).applyCtx Γ))
+  → (S₄ aet).ctxCompat (S₄.applyCtx (S₃.applyCtx ((S₂∘S₁).applyCtx Γ)))
+
+Step 2: Lift through S₅ (freshness at n for S₄.applyCtx (S₃.applyCtx ((S₂∘S₁).applyCtx Γ)))
+  Need freshness for this context. I can compute:
+  hfV_43 := freshness_applyCtx_vars S₄ (S₃.applyCtx ((S₂∘S₁).applyCtx Γ)) n₂ n' hle_f hfV_3
+  → freshness at n' for S₄.applyCtx (S₃.applyCtx ((S₂∘S₁).applyCtx Γ))
+  
+  But I need freshness at n for hS₅_dom/hS₅_range. I can use:
+  hfV_43_n := freshness_applyCtx_vars S₄ (S₃.applyCtx ((S₂∘S₁).applyCtx Γ)) n n (Nat.le_refl n) hfV₃_n
+  where hfV₃_n is freshness at n for S₃.applyCtx ((S₂∘S₁).applyCtx Γ).
+  
+  Wait, I don't have hfV₃_n directly. Let me compute it:
+  hfV_21n := freshness_applyCtx_vars (S₂.compose S₁) Γ n n (Nat.le_refl n) hfreshVars
+  hfV₃_n := freshness_applyCtx_vars S₃ ((S₂.compose S₁).applyCtx Γ) n n (Nat.le_refl n) hfV_21n
+  hfV₄₃_n := freshness_applyCtx_vars S₄ (S₃.applyCtx ((S₂.compose S₁).applyCtx Γ)) n n (Nat.le_refl n) hfV₃_n
+
+  → (S₅(S₄ aet)).ctxCompat (S₅.applyCtx (S₄.applyCtx (S₃.applyCtx ((S₂∘S₁).applyCtx Γ))))
+
+Step 3: Collapse S₅∘S₄ on S₃.applyCtx ((S₂∘S₁).applyCtx Γ) (inner = S₄)
+  Need: S₄ disjoint from S₃.applyCtx ((S₂∘S₁).applyCtx Γ)
+  Freshness: hfV₃_n gives α < n. Since n ≤ n₂ (hle_c, hle_t), α < n₂.
+  hW₄_dom gives α < n₂ → S₄.find? α = none. ✓
+  → (S₅(S₄ aet)).ctxCompat ((S₅∘S₄).applyCtx (S₃.applyCtx ((S₂∘S₁).applyCtx Γ)))
+
+Step 4: Collapse (S₅∘S₄)∘S₃ on (S₂∘S₁).applyCtx Γ (inner = S₃)
+  Need: S₃ disjoint from (S₂∘S₁).applyCtx Γ
+  Freshness: hfV_21n gives α < n. Since n ≤ n₁ (hle_c), α < n₁.
+  hW₃_dom gives α < n₁ → S₃.find? α = none. ✓
+  → (S₅(S₄ aet)).ctxCompat (((S₅∘S₄)∘S₃).applyCtx ((S₂∘S₁).applyCtx Γ))
+
+Step 5: Collapse ((S₅∘S₄)∘S₃)∘(S₂∘S₁) on Γ (inner = S₂∘S₁)
+  Need: (S₂∘S₁) disjoint from Γ
+  This requires compose disjointness again!
+
+Hmm. So I can't avoid it for t₅ unless I decompose (S₂∘S₁).applyCtx Γ into S₂.applyCtx (S₁.applyCtx Γ).
+
+But ctxCompat_applyCtx_compose goes from nested to composed, not the other way. I'd need a reverse lemma.
+
+Wait, actually I can just use the fact that the contexts are equal. If I can show:
+  S₃.applyCtx ((S₂∘S₁).applyCtx Γ) = S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ))
+
+then I can rewrite ih_rt to use the nested form. But this requires applyCtx_compose:
+  (S₂∘S₁).applyCtx Γ = S₂.applyCtx (S₁.applyCtx Γ)
+
+Wait, actually ctxCompat_applyCtx_compose goes from:
+  ae.ctxCompat (S₂.applyCtx (S₁.applyCtx Γ)) → ae.ctxCompat ((S₂∘S₁).applyCtx Γ)
+
+So the reverse direction would be:
+  ae.ctxCompat ((S₂∘S₁).applyCtx Γ) → ae.ctxCompat (S₂.applyCtx (S₁.applyCtx Γ))
+
+This would require showing (S₂∘S₁).applyCtx Γ = S₂.applyCtx (S₁.applyCtx Γ) and rewriting. Let me check if there's an applyCtx_compose lemma.
+
+[38;5;244m - Completed in 0.56s[0m
+[38;5;12m[1m [1.4][0m[0m
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mapplyCtx_compose[0m in [38;5;141m./Strata/Experiment/HM[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m5 matches[0m in [38;5;244m1 files[0m under ./Strata/Experiment/HM
+[38;5;244m - Completed in 0.10s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mSubst.applyCtx_compose|applyScheme_compose[0m in [38;5;141m./Strata/Experiment/HM[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m3 matches[0m in [38;5;244m1 files[0m under ./Strata/Experiment/HM
+[38;5;244m - Completed in 0.11s[0m
+
+[?25l[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: There's no direct applyCtx_compose equality lemma. The ctxCompat_applyCtx_compose theorem only goes one direction (nested → composed), and it requires disjointness conditions.
+
+Let me reconsider the approach. For t₅, I need to go from:
+  ih_rt : aet.ctxCompat (S₃.applyCtx ((S₂∘S₁).applyCtx Γ))
+
+to:
+  (S₅(S₄ aet)).ctxCompat ((S₅∘S₄∘S₃∘S₂∘S₁).applyCtx Γ)
+
+I think the cleanest approach is:
+1. Lift through S₄ using freshness at n₂ for S₃.applyCtx ((S₂∘S₁).applyCtx Γ)
+2. Collapse S₄∘S₃ on (S₂∘S₁).applyCtx Γ (inner = S₃)
+3. Lift through S₅ using freshness at n for (S₄∘S₃).applyCtx ((S₂∘S₁).applyCtx Γ)
+4. Collapse S₅∘(S₄∘S₃) on (S₂∘S₁).applyCtx Γ (inner = S₄∘S₃) — NEEDS compose disjointness
+5. Collapse (S₅∘S₄∘S₃)∘(S₂∘S₁) on Γ (inner = S₂∘S₁) — NEEDS compose disjointness
+
+OR:
+1. Lift through S₄
+2. Lift through S₅
+3. Collapse S₅∘S₄ on S₃.applyCtx ((S₂∘S₁).applyCtx Γ) (inner = S₄)
+4. Collapse (S₅∘S₄)∘S₃ on (S₂∘S₁).applyCtx Γ (inner = S₃)
+5. Collapse ((S₅∘S₄)∘S₃)∘(S₂∘S₁) on Γ (inner = S₂∘S₁) — NEEDS compose disjointness
+6. rw [compose_assoc] to normalize
+
+So I still need compose disjointness for step 5. Let me just write the helper.
+
+Actually, I realize I need two helpers:
+1. compose_find?_none: (S₂∘S₁).find? α = none when S₁.find? α = none and S₂.find? α = none
+2. substFreeVars_compose already exists
+
+Let me write compose_find?_none as a private helper in the file.
+
+Now let me plan the full proof more carefully.
+
+**Setup (shared by all three sorry's):**
+
+```lean
+-- W disjointness
+have hW₁_dom := W_domDisjoint hvc
+have hW₁_range := W_rangeDisjoint hvc
+have hW₃_dom := W_domDisjoint hvt
+have hW₃_range := W_rangeDisjoint hvt
+have hW₄_dom := W_domDisjoint hvf
+have hW₄_range := W_rangeDisjoint hvf
+-- Type var bounds
+have htyBoundc := W_tyVarsBounded hvc
+have htyBoundt := W_tyVarsBounded hvt
+have htyBoundf := W_tyVarsBounded hvf
+-- S₂ disjointness (unify aec.tyOf Ty.bool)
+have hS₂_dom : ∀ α, α < n → S₂.find? α = none := by
+  intro α hα; apply unify_domDisjoint hS₂
+  · intro hmem; exact absurd (htyBoundc α hmem) (by omega)
+  · simp [Ty.bool, Ty.freeVars]
+have hS₂_range : ∀ α, α < n → α ∉ substFreeVars S₂ := by
+  intro α hα; apply unify_rangeDisjoint hS₂
+  · intro hmem; exact absurd (htyBoundc α hmem) (by omega)
+  · simp [Ty.bool, Ty.freeVars]
+-- S₅ disjointness (unify (S₄.apply aet.tyOf) aef.tyOf)
+have hS₅_dom : ∀ α, α < n → S₅.find? α = none := by
+  intro α hα; apply unify_domDisjoint hS₅
+  · intro hmem
+    have := vars_apply_subset_freeVars S₄ aet.tyOf hmem
+    simp [List.mem_append] at this
+    rcases this with h | h
+    · exact absurd (htyBoundt α h) (by omega)
+    · exact absurd h (hW₄_range α (by omega))
+  · intro hmem; exact absurd (htyBoundf α hmem) (by omega)
+have hS₅_range : ∀ α, α < n → α ∉ substFreeVars S₅ := by
+  intro α hα; apply unify_rangeDisjoint hS₅
+  · intro hmem
+    have := vars_apply_subset_freeVars S₄ aet.tyOf hmem
+    simp [List.mem_append] at this
+    rcases this with h | h
+    · exact absurd (htyBoundt α h) (by omega)
+    · exact absurd h (hW₄_range α (by omega))
+  · intro hmem; exact absurd (htyBoundf α hmem) (by omega)
+-- Freshness at bound n for nested contexts
+have hfV_n := freshness_applyCtx_vars S₁ Γ n n (Nat.le_refl n) hfreshVars
+have hfO_n := freshness_applyCtx_ops S₁ Γ n n (Nat.le_refl n) hfreshOps
+have hfV₂_n := freshness_applyCtx_vars S₂ _ n n (Nat.le_refl n) hfV_n
+have hfO₂_n := freshness_applyCtx_ops S₂ _ n n (Nat.le_refl n) hfO_n
+have hfV₃_n := freshness_applyCtx_vars S₃ _ n n (Nat.le_refl n) hfV₂_n
+have hfO₃_n := freshness_applyCtx_ops S₃ _ n n (Nat.le_refl n) hfO₂_n
+have hfV₄_n := freshness_applyCtx_vars S₄ _ n n (Nat.le_refl n) hfV₃_n
+have hfO₄_n := freshness_applyCtx_ops S₄ _ n n (Nat.le_refl n) hfO₃_n
+-- Freshness at n for composed contexts
+have hfV_21n := freshness_applyCtx_vars (S₂.compose S₁) Γ n n (Nat.le_refl n) hfreshVars
+have hfO_21n := freshness_applyCtx_ops (S₂.compose S₁) Γ n n (Nat.le_refl n) hfreshOps
+have hfV_321n := freshness_applyCtx_vars S₃ _ n n (Nat.le_refl n) hfV_21n
+have hfO_321n := freshness_applyCtx_ops S₃ _ n n (Nat.le_refl n) hfO_21n
+```
+
+Wait, hfV_321n is freshness at n for S₃.applyCtx ((S₂∘S₁).applyCtx Γ). That's what I need for t₅.
+
+And hfV₄₃₂₁n := freshness_applyCtx_vars S₄ _ n n (Nat.le_refl n) hfV_321n
+gives freshness at n for S₄.applyCtx (S₃.applyCtx ((S₂∘S₁).applyCtx Γ)). Needed for t₅ lift through S₅.
+
+OK let me now plan the actual proof for each sorry.
+
+**c₈ proof:**
+Lift through S₂, S₃, S₄, S₅ then collapse from outside in.
+
+c₁ := AExpr.ctxCompat_applyAExpr S₂ aec (S₁.applyCtx Γ) n hfV_n hfO_n
+  (fun x σ hf α hα => hS₂_range α (hfV_n x σ hf α hα))
+  (fun f σ hf α hα => hS₂_range α (hfO_n f σ hf α hα))
+  (fun x σ hf α hα => hS₂_dom α (hfV_n x σ hf α hα))
+  (fun f σ hf α hα => hS₂_dom α (hfO_n f σ hf α hα))
+  ih_rc
+
+c₂ := AExpr.ctxCompat_applyAExpr S₃ _ (S₂.applyCtx (S₁.applyCtx Γ)) n hfV₂_n hfO₂_n
+  (fun x σ hf α hα => hW₃_range α (Nat.lt_of_lt_of_le (hfV₂_n x σ hf α hα) hle_c))
+  (fun f σ hf α hα => hW₃_range α (Nat.lt_of_lt_of_le (hfO₂_n f σ hf α hα) hle_c))
+  (fun x σ hf α hα => hW₃_dom α (Nat.lt_of_lt_of_le (hfV₂_n x σ hf α hα) hle_c))
+  (fun f σ hf α hα => hW₃_dom α (Nat.lt_of_lt_of_le (hfO₂_n f σ hf α hα) hle_c))
+  c₁
+
+c₃ := AExpr.ctxCompat_applyAExpr S₄ _ (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ))) n hfV₃_n hfO₃_n
+  (fun x σ hf α hα => hW₄_range α (Nat.lt_of_lt_of_le (hfV₃_n x σ hf α hα) (Nat.le_trans hle_c hle_t)))
+  (fun f σ hf α hα => hW₄_range α (Nat.lt_of_lt_of_le (hfO₃_n f σ hf α hα) (Nat.le_trans hle_c hle_t)))
+  (fun x σ hf α hα => hW₄_dom α (Nat.lt_of_lt_of_le (hfV₃_n x σ hf α hα) (Nat.le_trans hle_c hle_t)))
+  (fun f σ hf α hα => hW₄_dom α (Nat.lt_of_lt_of_le (hfO₃_n f σ hf α hα) (Nat.le_trans hle_c hle_t)))
+  c₂
+
+c₄ := AExpr.ctxCompat_applyAExpr S₅ _ (S₄.applyCtx (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ)))) n hfV₄_n hfO₄_n
+  (fun x σ hf α hα => hS₅_range α (hfV₄_n x σ hf α hα))
+  (fun f σ hf α hα => hS₅_range α (hfO₄_n f σ hf α hα))
+  (fun x σ hf α hα => hS₅_dom α (hfV₄_n x σ hf α hα))
+  (fun f σ hf α hα => hS₅_dom α (hfO₄_n f σ hf α hα))
+  c₃
+
+-- Now collapse from outside in
+c₅ := ctxCompat_applyCtx_compose _ S₅ S₄ (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ)))
+  (fun x σ hf α hα => hW₄_dom α (Nat.lt_of_lt_of_le (hfV₃_n x σ hf α hα) (Nat.le_trans hle_c hle_t)))
+  (fun f σ hf α hα => hW₄_dom α (Nat.lt_of_lt_of_le (hfO₃_n f σ hf α hα) (Nat.le_trans hle_c hle_t)))
+  (fun x σ hf α hα => hW₄_range α (Nat.lt_of_lt_of_le (hfV₃_n x σ hf α hα) (Nat.le_trans hle_c hle_t)))
+  (fun f σ hf α hα => hW₄_range α (Nat.lt_of_lt_of_le (hfO₃_n f σ hf α hα) (Nat.le_trans hle_c hle_t)))
+  c₄
+
+c₆ := ctxCompat_applyCtx_compose _ (S₅.compose S₄) S₃ (S₂.applyCtx (S₁.applyCtx Γ))
+  (fun x σ hf α hα => hW₃_dom α (Nat.lt_of_lt_of_le (hfV₂_n x σ hf α hα) hle_c))
+  (fun f σ hf α hα => hW₃_dom α (Nat.lt_of_lt_of_le (hfO₂_n f σ hf α hα) hle_c))
+  (fun x σ hf α hα => hW₃_range α (Nat.lt_of_lt_of_le (hfV₂_n x σ hf α hα) hle_c))
+  (fun f σ hf α hα => hW₃_range α (Nat.lt_of_lt_of_le (hfO₂_n f σ hf α hα) hle_c))
+  c₅
+
+c₇ := ctxCompat_applyCtx_compose _ ((S₅.compose S₄).compose S₃) S₂ (S₁.applyCtx Γ)
+  (fun x σ hf α hα => hS₂_dom α (hfV_n x σ hf α hα))
+  (fun f σ hf α hα => hS₂_dom α (hfO_n f σ hf α hα))
+  (fun x σ hf α hα => hS₂_range α (hfV_n x σ hf α hα))
+  (fun f σ hf α hα => hS₂_range α (hfO_n f σ hf α hα))
+  c₆
+
+c₈ := ctxCompat_applyCtx_compose _ (((S₅.compose S₄).compose S₃).compose S₂) S₁ Γ
+  (fun x σ hf α hα => hW₁_dom α (hfreshVars x σ hf α hα))
+  (fun f σ hf α hα => hW₁_dom α (hfreshOps f σ hf α hα))
+  (fun x σ hf α hα => hW₁_range α (hfreshVars x σ hf α hα))
+  (fun f σ hf α hα => hW₁_range α (hfreshOps f σ hf α hα))
+  c₇
+
+-- Now c₈ has type:
+-- (...).ctxCompat ((((S₅∘S₄)∘S₃)∘S₂)∘S₁).applyCtx Γ)
+-- Need to rewrite to (S₅∘(S₄∘(S₃∘(S₂∘S₁)))).applyCtx Γ
+rw [Subst.compose_assoc, Subst.compose_assoc, Subst.compose_assoc] at c₈
+
+Wait, compose_assoc says (a∘b)∘c = a∘(b∘c). So:
+((((S₅∘S₄)∘S₃)∘S₂)∘S₁)
+= (((S₅∘S₄)∘S₃)∘S₂)∘S₁
+= ((S₅∘S₄)∘S₃)∘(S₂∘S₁)  -- by compose_assoc on the outer ∘S₁
+Hmm, that's not right. Let me think about this more carefully.
+
+compose_assoc: (S₃.compose S₂).compose S₁ = S₃.compose (S₂.compose S₁)
+
+So:
+(((S₅∘S₄)∘S₃)∘S₂)∘S₁
+= ((S₅∘S₄)∘S₃)∘(S₂∘S₁)  -- by compose_assoc with S₃ = (S₅∘S₄)∘S₃, S₂ = S₂, S₁ = S₁
+Wait no. compose_assoc says (A∘B)∘C = A∘(B∘C).
+
+Let me denote compose as ∘ and work left to right:
+(((S₅∘S₄)∘S₃)∘S₂)∘S₁
+
+Apply compose_assoc to the outermost: ((X)∘S₂)∘S₁ = X∘(S₂∘S₁) where X = (S₅∘S₄)∘S₃
+= ((S₅∘S₄)∘S₃)∘(S₂∘S₁)
+
+Apply compose_assoc again: ((S₅∘S₄)∘S₃)∘(S₂∘S₁) = (S₅∘S₄)∘(S₃∘(S₂∘S₁))
+
+Apply compose_assoc again: (S₅∘S₄)∘(S₃∘(S₂∘S₁)) = S₅∘(S₄∘(S₃∘(S₂∘S₁)))
+
+So 3 applications of compose_assoc. The target is S₅∘(S₄∘(S₃∘(S₂∘S₁))).
+
+Actually, let me check what Subst.compose_assoc looks like.
+
+[38;5;244m - Completed in 0.57s[0m
+[38;5;12m[1m [1.5][0m[0m
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mcompose_assoc[0m in [38;5;141m./Strata/Experiment/HM[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m5 matches[0m in [38;5;244m2 files[0m under ./Strata/Experiment/HM
+[38;5;244m - Completed in 0.11s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m./Strata/Experiment/HM/SoundnessLemmas.lean[0m, from line [38;5;141m141[0m to [38;5;141m150[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m425 bytes[0m from ./Strata/Experiment/HM/SoundnessLemmas.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: OK so Subst.compose_assoc says: (S₃.compose S₂).compose S₁ = S₃.compose (S₂.compose S₁)
+
+This means left-associated composes can be rewritten to right-associated.
+
+For c₈, after collapsing from outside in, I get:
+  (((S₅.compose S₄).compose S₃).compose S₂).compose S₁
+
+I need to rewrite to:
+  S₅.compose (S₄.compose (S₃.compose (S₂.compose S₁)))
+
+Using compose_assoc:
+1. (((S₅∘S₄)∘S₃)∘S₂)∘S₁ = ((S₅∘S₄)∘S₃)∘(S₂∘S₁)  -- assoc on outer
+2. ((S₅∘S₄)∘S₃)∘(S₂∘S₁) = (S₅∘S₄)∘(S₃∘(S₂∘S₁))  -- assoc on outer
+3. (S₅∘S₄)∘(S₃∘(S₂∘S₁)) = S₅∘(S₄∘(S₃∘(S₂∘S₁)))  -- assoc on outer
+
+So `rw [Subst.compose_assoc, Subst.compose_assoc, Subst.compose_assoc]` should work.
+
+Now for t₅ and f₃, I need a different approach since the starting context involves composed substitutions.
+
+**t₅ proof:**
+Starting from ih_rt : aet.ctxCompat (S₃.applyCtx ((S₂∘S₁).applyCtx Γ))
+
+I'll lift through S₄, S₅, then collapse from outside in, and finally collapse the inner (S₂∘S₁) using compose disjointness.
+
+Step 1: Lift through S₄
+  t₁ := AExpr.ctxCompat_applyAExpr S₄ aet (S₃.applyCtx ((S₂∘S₁).applyCtx Γ)) n₂ hfV_3 hfO_3
+    (fun x σ hf α hα => hW₄_range α (hfV_3 x σ hf α hα))
+    (fun f σ hf α hα => hW₄_range α (hfO_3 f σ hf α hα))
+    (fun x σ hf α hα => hW₄_dom α (hfV_3 x σ hf α hα))
+    (fun f σ hf α hα => hW₄_dom α (hfO_3 f σ hf α hα))
+    ih_rt
+
+Wait, hfV_3 gives freshness at n₂ for S₃.applyCtx ((S₂∘S₁).applyCtx Γ). And hW₄_dom gives α < n₂ → S₄.find? α = none. So the closure is:
+  fun x σ hf α hα => hW₄_dom α (hfV_3 x σ hf α hα)
+
+This gives S₄.find? α = none when α < n₂. ✓
+
+Step 2: Lift through S₅
+  Need freshness for S₄.applyCtx (S₃.applyCtx ((S₂∘S₁).applyCtx Γ)) at some bound.
+  
+  hfV₄₃_n := freshness_applyCtx_vars S₄ (S₃.applyCtx ((S₂∘S₁).applyCtx Γ)) n n (Nat.le_refl n) hfV_321n
+  
+  Wait, hfV_321n is freshness at n for S₃.applyCtx ((S₂∘S₁).applyCtx Γ)? Let me check.
+  
+  hfV_321n was defined as:
+  freshness_applyCtx_vars S₃ _ n n (Nat.le_refl n) hfV_21n
+  where hfV_21n = freshness_applyCtx_vars (S₂.compose S₁) Γ n n (Nat.le_refl n) hfreshVars
+  
+  So hfV_321n gives freshness at n for S₃.applyCtx ((S₂∘S₁).applyCtx Γ). ✓
+  
+  Then hfV₄₃₂₁_n := freshness_applyCtx_vars S₄ _ n n (Nat.le_refl n) hfV_321n
+  gives freshness at n for S₄.applyCtx (S₃.applyCtx ((S₂∘S₁).applyCtx Γ)). ✓
+  
+  t₂ := AExpr.ctxCompat_applyAExpr S₅ _ (S₄.applyCtx (S₃.applyCtx ((S₂∘S₁).applyCtx Γ))) n hfV₄₃₂₁_n hfO₄₃₂₁_n
+    (fun x σ hf α hα => hS₅_range α (hfV₄₃₂₁_n x σ hf α hα))
+    (fun f σ hf α hα => hS₅_range α (hfO₄₃₂₁_n f σ hf α hα))
+    (fun x σ hf α hα => hS₅_dom α (hfV₄₃₂₁_n x σ hf α hα))
+    (fun f σ hf α hα => hS₅_dom α (hfO₄₃₂₁_n f σ hf α hα))
+    t₁
+
+Step 3: Collapse S₅∘S₄ on S₃.applyCtx ((S₂∘S₁).applyCtx Γ) (inner = S₄)
+  Need: S₄ disjoint from S₃.applyCtx ((S₂∘S₁).applyCtx Γ)
+  Freshness: hfV_321n gives α < n. Since n ≤ n₂ (hle_c, hle_t), α < n₂.
+  
+  t₃ := ctxCompat_applyCtx_compose _ S₅ S₄ (S₃.applyCtx ((S₂∘S₁).applyCtx Γ))
+    (fun x σ hf α hα => hW₄_dom α (Nat.lt_of_lt_of_le (hfV_321n x σ hf α hα) (Nat.le_trans hle_c hle_t)))
+    (fun f σ hf α hα => hW₄_dom α (Nat.lt_of_lt_of_le (hfO_321n f σ hf α hα) (Nat.le_trans hle_c hle_t)))
+    (fun x σ hf α hα => hW₄_range α (Nat.lt_of_lt_of_le (hfV_321n x σ hf α hα) (Nat.le_trans hle_c hle_t)))
+    (fun f σ hf α hα => hW₄_range α (Nat.lt_of_lt_of_le (hfO_321n f σ hf α hα) (Nat.le_trans hle_c hle_t)))
+    t₂
+
+  → (...).ctxCompat ((S₅∘S₄).applyCtx (S₃.applyCtx ((S₂∘S₁).applyCtx Γ)))
+
+Step 4: Collapse (S₅∘S₄)∘S₃ on (S₂∘S₁).applyCtx Γ (inner = S₃)
+  Need: S₃ disjoint from (S₂∘S₁).applyCtx Γ
+  Freshness: hfV_21n gives α < n. Since n ≤ n₁ (hle_c), α < n₁.
+  
+  t₄ := ctxCompat_applyCtx_compose _ (S₅.compose S₄) S₃ ((S₂.compose S₁).applyCtx Γ)
+    (fun x σ hf α hα => hW₃_dom α (Nat.lt_of_lt_of_le (hfV_21n x σ hf α hα) hle_c))
+    (fun f σ hf α hα => hW₃_dom α (Nat.lt_of_lt_of_le (hfO_21n f σ hf α hα) hle_c))
+    (fun x σ hf α hα => hW₃_range α (Nat.lt_of_lt_of_le (hfV_21n x σ hf α hα) hle_c))
+    (fun f σ hf α hα => hW₃_range α (Nat.lt_of_lt_of_le (hfO_21n f σ hf α hα) hle_c))
+    t₃
+
+  → (...).ctxCompat (((S₅∘S₄)∘S₃).applyCtx ((S₂∘S₁).applyCtx Γ))
+
+Step 5: Collapse ((S₅∘S₄)∘S₃)∘(S₂∘S₁) on Γ (inner = S₂∘S₁)
+  Need: (S₂∘S₁) disjoint from Γ
+  For domain: ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, (S₂∘S₁).find? α = none
+    α ∈ σ.vars → α < n (from hfreshVars)
+    α < n → S₁.find? α = none (from hW₁_dom)
+    α < n → S₂.find? α = none (from hS₂_dom)
+    → (S₂∘S₁).find? α = none (from compose_find?_none)
+  For range: ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α ∉ substFreeVars (S₂∘S₁)
+    α < n → α ∉ substFreeVars S₁ (from hW₁_range)
+    α < n → α ∉ substFreeVars S₂ (from hS₂_range)
+    → α ∉ substFreeVars (S₂∘S₁) (from substFreeVars_compose)
+
+  t₅ := ctxCompat_applyCtx_compose _ ((S₅.compose S₄).compose S₃) (S₂.compose S₁) Γ
+    (fun x σ hf α hα => compose_find?_none S₂ S₁ α (hS₂_dom α (hfreshVars x σ hf α hα)) (hW₁_dom α (hfreshVars x σ hf α hα)))
+    ...
+
+Wait, compose_find?_none takes (S₂ S₁ : Subst) (α : Nat) (h₁ : S₁.find? α = none) (h₂ : S₂.find? α = none). But the compose is S₂.compose S₁, so h₁ is for S₁ (inner) and h₂ is for S₂ (outer). Let me double-check.
+
+Subst.compose S₂ S₁ = Map.fmap (S₂.apply ·) S₁ ++ S₂
+
+So (S₂.compose S₁).find? α = (Map.fmap (S₂.apply ·) S₁).find? α |>.or (S₂.find? α)
+
+If S₁.find? α = none, then (Map.fmap ...).find? α = none (since fmap preserves keys).
+Then none.or (S₂.find? α) = S₂.find? α.
+If S₂.find? α = none, then the result is none.
+
+So compose_find?_none S₂ S₁ α (h₁ : S₁.find? α = none) (h₂ : S₂.find? α = none) : (S₂.compose S₁).find? α = none.
+
+For the (S₂∘S₁) case:
+  compose_find?_none S₂ S₁ α (hW₁_dom α hα_lt) (hS₂_dom α hα_lt)
+
+where hα_lt : α < n.
+
+OK, so for step 5:
+  t₅ := ctxCompat_applyCtx_compose _ ((S₅.compose S₄).compose S₃) (S₂.compose S₁) Γ
+    (fun x σ hf α hα => compose_find?_none S₂ S₁ α (hW₁_dom α (hfreshVars x σ hf α hα)) (hS₂_dom α (hfreshVars x σ hf α hα)))
+    (fun f σ hf α hα => compose_find?_none S₂ S₁ α (hW₁_dom α (hfreshOps f σ hf α hα)) (hS₂_dom α (hfreshOps f σ hf α hα)))
+    (fun x σ hf α hα => substFreeVars_compose S₁ S₂ α (hW₁_range α (hfreshVars x σ hf α hα)) (hS₂_range α (hfreshVars x σ hf α hα)))
+    (fun f σ hf α hα => substFreeVars_compose S₁ S₂ α (hW₁_range α (hfreshOps f σ hf α hα)) (hS₂_range α (hfreshOps f σ hf α hα)))
+    t₄
+
+Wait, substFreeVars_compose takes (S₁ S₂ : Subst) (α : Nat) (h₁ : α ∉ substFreeVars S₁) (h₂ : α ∉ substFreeVars S₂) : α ∉ substFreeVars (S₂.compose S₁).
+
+So for (S₂.compose S₁):
+  substFreeVars_compose S₁ S₂ α (hW₁_range ...) (hS₂_range ...)
+
+gives α ∉ substFreeVars (S₂.compose S₁). ✓
+
+Then after step 5, I have:
+  (...).ctxCompat ((((S₅∘S₄)∘S₃)∘(S₂∘S₁)).applyCtx Γ)
+
+I need to rewrite to (S₅∘(S₄∘(S₃∘(S₂∘S₁)))).applyCtx Γ.
+
+(((S₅∘S₄)∘S₃)∘(S₂∘S₁))
+= (S₅∘S₄)∘(S₃∘(S₂∘S₁))  -- by compose_assoc
+= S₅∘(S₄∘(S₃∘(S₂∘S₁)))  -- by compose_assoc
+
+So `rw [Subst.compose_assoc, Subst.compose_assoc]` should work.
+
+**f₃ proof:**
+Starting from ih_rf : aef.ctxCompat (S₄.applyCtx ((S₃∘S₂∘S₁).applyCtx Γ))
+
+Step 1: Lift through S₅
+  Need freshness for S₄.applyCtx ((S₃∘S₂∘S₁).applyCtx Γ) at some bound.
+  
+  I have hfV_321n (freshness at n for (S₃∘S₂∘S₁).applyCtx Γ).
+  hfV_4321_n := freshness_applyCtx_vars S₄ _ n n (Nat.le_refl n) hfV_321n
+  
+  Wait, hfV_321n is freshness at n for S₃.applyCtx ((S₂∘S₁).applyCtx Γ), not (S₃∘S₂∘S₁).applyCtx Γ.
+  
+  These are different contexts! S₃.applyCtx ((S₂∘S₁).applyCtx Γ) vs (S₃∘(S₂∘S₁)).applyCtx Γ.
+  
+  I need freshness at n for (S₃∘(S₂∘S₁)).applyCtx Γ. I can get this from:
+  freshness_applyCtx_vars (S₃.compose (S₂.compose S₁)) Γ n n (Nat.le_refl n) hfreshVars
+  
+  Let me call this hfV_c321n.
+  
+  Then hfV_4c321_n := freshness_applyCtx_vars S₄ _ n n (Nat.le_refl n) hfV_c321n
+  gives freshness at n for S₄.applyCtx ((S₃∘(S₂∘S₁)).applyCtx Γ). ✓
+  
+  f₁ := AExpr.ctxCompat_applyAExpr S₅ aef (S₄.applyCtx ((S₃∘(S₂∘S₁)).applyCtx Γ)) n hfV_4c321_n hfO_4c321_n
+    (fun x σ hf α hα => hS₅_range α (hfV_4c321_n x σ hf α hα))
+    (fun f σ hf α hα => hS₅_range α (hfO_4c321_n f σ hf α hα))
+    (fun x σ hf α hα => hS₅_dom α (hfV_4c321_n x σ hf α hα))
+    (fun f σ hf α hα => hS₅_dom α (hfO_4c321_n f σ hf α hα))
+    ih_rf
+
+  → (S₅ aef).ctxCompat (S₅.applyCtx (S₄.applyCtx ((S₃∘(S₂∘S₁)).applyCtx Γ)))
+
+Step 2: Collapse S₅∘S₄ on (S₃∘(S₂∘S₁)).applyCtx Γ (inner = S₄)
+  Need: S₄ disjoint from (S₃∘(S₂∘S₁)).applyCtx Γ
+  Freshness: hfV_c321n gives α < n. Since n ≤ n₂ (hle_c, hle_t), α < n₂.
+  
+  f₂ := ctxCompat_applyCtx_compose _ S₅ S₄ ((S₃.compose (S₂.compose S₁)).applyCtx Γ)
+    (fun x σ hf α hα => hW₄_dom α (Nat.lt_of_lt_of_le (hfV_c321n x σ hf α hα) (Nat.le_trans hle_c hle_t)))
+    ...
+    f₁
+
+  → (S₅ aef).ctxCompat ((S₅∘S₄).applyCtx ((S₃∘(S₂∘S₁)).applyCtx Γ))
+
+Step 3: Collapse (S₅∘S₄)∘(S₃∘(S₂∘S₁)) on Γ (inner = S₃∘(S₂∘S₁))
+  Need: (S₃∘(S₂∘S₁)) disjoint from Γ
+  For domain: compose_find?_none S₃ (S₂.compose S₁) α (compose_find?_none S₂ S₁ α (hW₁_dom ...) (hS₂_dom ...)) (hW₃_dom ...)
+  For range: substFreeVars_compose (S₂.compose S₁) S₃ α (substFreeVars_compose S₁ S₂ α (hW₁_range ...) (hS₂_range ...)) (hW₃_range ...)
+
+  f₃ := ctxCompat_applyCtx_compose _ (S₅.compose S₄) (S₃.compose (S₂.compose S₁)) Γ
+    (fun x σ hf α hα => compose_find?_none S₃ (S₂.compose S₁) α
+      (compose_find?_none S₂ S₁ α (hW₁_dom α (hfreshVars x σ hf α hα)) (hS₂_dom α (hfreshVars x σ hf α hα)))
+      (hW₃_dom α (Nat.lt_of_lt_of_le (hfreshVars x σ hf α hα) hle_c)))
+    ...
+    f₂
+
+  → (S₅ aef).ctxCompat (((S₅∘S₄)∘(S₃∘(S₂∘S₁))).applyCtx Γ)
+
+Then rw [Subst.compose_assoc] to get S₅∘(S₄∘(S₃∘(S₂∘S₁))).
+
+OK this is getting very complex. Let me now write the actual code. I'll need the compose_find?_none helper.
+
+Actually, wait. Let me reconsider whether I can avoid compose_find?_none entirely by using a different collapse strategy for t₅ and f₃.
+
+For t₅, instead of collapsing to (S₅∘S₄∘S₃∘S₂∘S₁).applyCtx Γ directly, I can:
+1. Lift through S₄, S₅ (keeping nested form)
+2. Collapse S₅∘S₄ on S₃.applyCtx ((S₂∘S₁).applyCtx Γ) (inner = S₄)
+3. Collapse (S₅∘S₄)∘S₃ on (S₂∘S₁).applyCtx Γ (inner = S₃)
+4. Now I have (...).ctxCompat (((S₅∘S₄)∘S₃).applyCtx ((S₂∘S₁).applyCtx Γ))
+5. Collapse ((S₅∘S₄)∘S₃)∘(S₂∘S₁) on Γ (inner = S₂∘S₁) — STILL needs compose disjointness
+
+So I can't avoid it. Let me just write the helper.
+
+Actually, I just realized: maybe I can prove compose_find?_none inline without a separate lemma, using the same simp technique as W_domDisjoint:
+
+```
+simp only [Subst.compose, Map.find?_append', Map.find?_fmap', hW₁_dom α hα_lt]
+simp [Option.or, Option.map, hS₂_dom α hα_lt]
+```
+
+But this would need to be done inside lambda closures, which is awkward. A helper lemma is cleaner.
+
+Let me write the helper and then the full proof. I'll add the helper above the case6 block.
+
+Actually, I should add it as a private theorem near the other helpers. Let me find a good location.
+
+Let me also check: does the existing code already have something like this? Let me look at lines 1160-1175 where case6 of W_domDisjoint does something similar.
+
+Looking at W_domDisjoint case6 (lines 1173-1212), it proves the full compose chain by:
+```
+simp only [Subst.compose, Map.find?_append', Map.find?_fmap']
+rw [hdc]; simp [Option.or, Option.map]
+rw [hd₂]; simp [Option.or, Option.map]
+rw [hdt]; simp [Option.or, Option.map]
+rw [hdf]; simp [Option.or, Option.map]
+exact hd₅
+```
+
+This is for the full 5-way compose. For partial composes, I'd need a similar but shorter chain.
+
+OK, I think the cleanest approach is to write a compose_find?_none helper. Let me do it.
+
+Now let me also think about where to place the helper. I'll put it right before the W_ctxCompat theorem, near the other helpers.
+
+Let me now write the full code. I'll replace the three sorry's with the actual proofs.
+
+Actually, I realize I should first check the goal state at the sorry lines to make sure I understand the types correctly.
+
+[38;5;244m - Completed in 0.58s[0m
+[38;5;12m[1m [1.6][0m[0m
+[?25l[0m[38;5;141m> [0mLet me check the goal state at the sorry lines and also look at the IH types:[0m[0m
+[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata-HM && lean_goal() { echo "lean_goal $1 $2"; } && echo "Using lean-mcp tools directly"[0m[38;5;244m (using tool: shell)[0m
+Purpose: Check if lean tools are available
+
+Using lean-mcp tools directly
+[38;5;244m - Completed in 0.15s[0m
+
+[?25l[0m[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mNo tool with "dummy" is found
+[0m[38;5;141m> [0mLet me use the lean MCP tools properly. Let me first check what tools are available:[0m[0m
+[?25l[0m[0mQuerying available agents for task delegation[38;5;244m (using tool: subagent)[0m[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: I don't have direct access to lean-mcp tools. The instructions say to call them directly, but they're not in my tool list. Let me try using the strata-agent or prover-worker subagent. But the instructions also say "Do NOT delegate to subagents."
+
+Let me try to call lean_goal directly as a tool name to see if it's available as an MCP tool.
+
+Actually, looking at the instructions more carefully: "You have direct access to lean-mcp tools and the filesystem as built-in tools. Call them directly — do NOT shell out or delegate to subagents."
+
+But these tools aren't in my available tool list. The instructions also say: "If the MCP server is unavailable, fall back to `lake build <module>`"
+
+So I should fall back to lake build for verification. Let me proceed with writing the proof based on my analysis and then verify with lake build.
+
+Let me now write the proof. I need to:
+1. Add a compose_find?_none helper lemma
+2. Fill the three sorry's in case6
+
+Let me first check if there's already a compose_find?_none or similar helper in the file.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mLet me check the existing helpers and find a good place to add the compose_find?_none helper:[0m[0m
+[?25l[0m[0mSearching for: [38;5;141mprivate theorem.*compose|private lemma.*compose[0m in [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m4 matches[0m in [38;5;244m1 files[0m under ./Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.11s[0m
+
+[?25l[0m[38;5;141m> [0mI'll add the compose_find?_none helper near the substFreeVars_compose theorem. Let me check what's around line 946:[0m[0m
+[?25l[0m[0mReading file: [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m940[0m to [38;5;141m950[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m507 bytes[0m from ./Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mGood. I'll add the compose_find?_none helper right after substFreeVars_compose. Let me find where substFreeVars_compose ends:[0m[0m
+[?25l[0m[0mReading file: [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m975[0m to [38;5;141m1000[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1194 bytes[0m from ./Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m968[0m to [38;5;141m978[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m506 bytes[0m from ./Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mNow I know where to add the helper. Let me add it right after substFreeVars_compose (after line 972) and before W_rangeDisjoint. Now let me write the full proof.[0m[0m
+[0m[0m
+First, let me create the TODO list:[0m[0m
+[?25l[0m[0m[38;5;11mTODO:
+[39m[38;5;10m[x] [3m[38;5;244mWrite informal proof to hint file[23m
+[0m[ ] Fill case6 sorry's (c₈, t₅, f₃) in Soundness.lean
+[0m[ ] Fill case7 sorry's (l₁-l₄, r₁-r₃) in Soundness.lean
+[0m[ ] Fill case8 sorry's (lifted, lifted2) in Soundness.lean
+[0m[ ] Build and verify with lake build Strata.Experiment.HM.Soundness[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me write the proof. First, I'll add the compose_find?_none helper:[0m[0m
+[?25l[0m[0mI'll modify the following file: [38;5;141mStrata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: write)[0m
+Purpose: Add compose_find?_none helper lemma for proving domain disjointness of composed substitutions
+
+[49m[38;5;10m+      973[0m:[38;5;10m[49m /-- If neither component maps α, the composition doesn't either. -/
+[0m[49m[38;5;10m+      974[0m:[38;5;10m[49m private theorem compose_find?_none (S₂ S₁ : Subst) (α : Nat)
+[0m[49m[38;5;10m+      975[0m:[38;5;10m[49m     (h₁ : S₁.find? α = none) (h₂ : S₂.find? α = none) :
+[0m[49m[38;5;10m+      976[0m:[38;5;10m[49m     (S₂.compose S₁).find? α = none := by
+[0m[49m[38;5;10m+      977[0m:[38;5;10m[49m   simp only [Subst.compose, Map.find?_append', Map.find?_fmap', h₁, h₂]
+[0m[49m[38;5;10m+      978[0m:[38;5;10m[49m   simp [Option.map, Option.or]
+[0m[49m[38;5;10m+      979[0m:[38;5;10m[49m 
+[0m[49m[39m  973, 980[0m:[39m[49m /-- W's output substitution range does not mention variables below the input counter. -/
+[0m[49m[39m  974, 981[0m:[39m[49m theorem W_rangeDisjoint (h : W Γ e n = .ok (S, ae, n')) :
+[0m[K
+Updating: [38;5;141mStrata/Experiment/HM/Soundness.lean[0m
+[38;5;244m - Completed in 0.59s[0m
+[38;5;12m[1m [1.7][0m[0m
+[?25l[0m[38;5;141m> [0mNow let me verify the helper compiles:[0m[0m
+[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata-HM && grep -n "compose_find?_none" Strata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: shell)[0m
+Purpose: Check the helper was added correctly
+
+974:private theorem compose_find?_none (S₂ S₁ : Subst) (α : Nat)
+[38;5;244m - Completed in 0.16s[0m
+
+[?25l[0m[38;5;141m> [0mGood. Now let me write the full case6 proof. Let me re-read the current case6 block to get the exact line numbers after the insertion:[0m[0m
+[?25l[0m[0mSearching for: [38;5;141msorry[0m in [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m13 matches[0m in [38;5;244m1 files[0m under ./Strata/Experiment/HM/Soundness.lean (result is truncated)
+[38;5;244m - Completed in 0.59s[0m
+[38;5;12m[1m [1.8][0m[0m
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m1455[0m to [38;5;141m1505[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m3142 bytes[0m from ./Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.10s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me write the replacement. I need to replace the three sorry's with the full proof:[0m[0m
+[?25l[0m[0mI'll modify the following file: [38;5;141mStrata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: write)[0m
+Purpose: Fill the three sorry's (c₈, t₅, f₃) in case6 of W_ctxCompat with full proofs using lift/collapse pattern
+
+[49m[39m  1486, 1486[0m:[39m[49m     -- IH results
+[0m[49m[39m  1487, 1487[0m:[39m[49m     have ih_rc := ihc hfreshVars hfreshOps hvc
+[0m[49m[39m  1488, 1488[0m:[39m[49m     have ih_rt := iht S₁ n₁ S₂ hfV_21 hfO_21 hvt
+[0m[49m[39m  1489, 1489[0m:[39m[49m     have ih_rf := ihf S₁ S₂ S₃ n₂ hfV_321 hfO_321 hvf
+[0m[49m[38;5;9m- 1490      [0m:[38;5;9m[49m     -- Lift condition: aec through S₂, S₃, S₄, S₅
+[0m[49m[38;5;9m- 1491      [0m:[38;5;9m[49m     -- TODO: needs W_rangeDisjoint/W_domDisjoint to supply range-disjointness args
+[0m[49m[38;5;9m- 1492      [0m:[38;5;9m[49m     have c₈ : (S₅.applyAExpr (S₄.applyAExpr (S₃.applyAExpr (S₂.applyAExpr aec)))).ctxCompat
+[0m[49m[38;5;9m- 1493      [0m:[38;5;9m[49m       ((S₅.compose (S₄.compose (S₃.compose (S₂.compose S₁)))).applyCtx Γ) := sorry
+[0m[49m[38;5;9m- 1494      [0m:[38;5;9m[49m     -- Lift then: aet through S₄, S₅
+[0m[49m[38;5;9m- 1495      [0m:[38;5;9m[49m     have t₅ : (S₅.applyAExpr (S₄.applyAExpr aet)).ctxCompat
+[0m[49m[38;5;9m- 1496      [0m:[38;5;9m[49m       ((S₅.compose (S₄.compose (S₃.compose (S₂.compose S₁)))).applyCtx Γ) := sorry
+[0m[49m[38;5;9m- 1497      [0m:[38;5;9m[49m     -- Lift else: aef through S₅
+[0m[49m[38;5;9m- 1498      [0m:[38;5;9m[49m     have f₃ : (S₅.applyAExpr aef).ctxCompat
+[0m[49m[38;5;9m- 1499      [0m:[38;5;9m[49m       ((S₅.compose (S₄.compose (S₃.compose (S₂.compose S₁)))).applyCtx Γ) := sorry
+[0m[49m[38;5;10m+       1490[0m:[38;5;10m[49m     -- W disjointness
+[0m[49m[38;5;10m+       1491[0m:[38;5;10m[49m     have hW₁_dom := W_domDisjoint hvc
+[0m[49m[38;5;10m+       1492[0m:[38;5;10m[49m     have hW₁_range := W_rangeDisjoint hvc
+[0m[49m[38;5;10m+       1493[0m:[38;5;10m[49m     have hW₃_dom := W_domDisjoint hvt
+[0m[49m[38;5;10m+       1494[0m:[38;5;10m[49m     have hW₃_range := W_rangeDisjoint hvt
+[0m[49m[38;5;10m+       1495[0m:[38;5;10m[49m     have hW₄_dom := W_domDisjoint hvf
+[0m[49m[38;5;10m+       1496[0m:[38;5;10m[49m     have hW₄_range := W_rangeDisjoint hvf
+[0m[49m[38;5;10m+       1497[0m:[38;5;10m[49m     -- Type var bounds
+[0m[49m[38;5;10m+       1498[0m:[38;5;10m[49m     have htyBoundc := W_tyVarsBounded hvc
+[0m[49m[38;5;10m+       1499[0m:[38;5;10m[49m     have htyBoundt := W_tyVarsBounded hvt
+[0m[49m[38;5;10m+       1500[0m:[38;5;10m[49m     have htyBoundf := W_tyVarsBounded hvf
+[0m[49m[38;5;10m+       1501[0m:[38;5;10m[49m     -- S₂ disjointness (unify aec.tyOf Ty.bool)
+[0m[49m[38;5;10m+       1502[0m:[38;5;10m[49m     have hS₂_dom : ∀ α, α < n → S₂.find? α = none := by
+[0m[49m[38;5;10m+       1503[0m:[38;5;10m[49m       intro α hα; apply unify_domDisjoint hS₂
+[0m[49m[38;5;10m+       1504[0m:[38;5;10m[49m       · intro hmem; exact absurd (htyBoundc α hmem) (by omega)
+[0m[49m[38;5;10m+       1505[0m:[38;5;10m[49m       · simp [Ty.bool, Ty.freeVars]
+[0m[49m[38;5;10m+       1506[0m:[38;5;10m[49m     have hS₂_range : ∀ α, α < n → α ∉ substFreeVars S₂ := by
+[0m[49m[38;5;10m+       1507[0m:[38;5;10m[49m       intro α hα; apply unify_rangeDisjoint hS₂
+[0m[49m[38;5;10m+       1508[0m:[38;5;10m[49m       · intro hmem; exact absurd (htyBoundc α hmem) (by omega)
+[0m[49m[38;5;10m+       1509[0m:[38;5;10m[49m       · simp [Ty.bool, Ty.freeVars]
+[0m[49m[38;5;10m+       1510[0m:[38;5;10m[49m     -- S₅ disjointness (unify (S₄.apply aet.tyOf) aef.tyOf)
+[0m[49m[38;5;10m+       1511[0m:[38;5;10m[49m     have hS₅_dom : ∀ α, α < n → S₅.find? α = none := by
+[0m[49m[38;5;10m+       1512[0m:[38;5;10m[49m       intro α hα; apply unify_domDisjoint hS₅
+[0m[49m[38;5;10m+       1513[0m:[38;5;10m[49m       · intro hmem
+[0m[49m[38;5;10m+       1514[0m:[38;5;10m[49m         have := vars_apply_subset_freeVars S₄ aet.tyOf hmem
+[0m[49m[38;5;10m+       1515[0m:[38;5;10m[49m         simp [List.mem_append] at this
+[0m[49m[38;5;10m+       1516[0m:[38;5;10m[49m         rcases this with h | h
+[0m[49m[38;5;10m+       1517[0m:[38;5;10m[49m         · exact absurd (htyBoundt α h) (by omega)
+[0m[49m[38;5;10m+       1518[0m:[38;5;10m[49m         · exact absurd h (hW₄_range α (by omega))
+[0m[49m[38;5;10m+       1519[0m:[38;5;10m[49m       · intro hmem; exact absurd (htyBoundf α hmem) (by omega)
+[0m[49m[38;5;10m+       1520[0m:[38;5;10m[49m     have hS₅_range : ∀ α, α < n → α ∉ substFreeVars S₅ := by
+[0m[49m[38;5;10m+       1521[0m:[38;5;10m[49m       intro α hα; apply unify_rangeDisjoint hS₅
+[0m[49m[38;5;10m+       1522[0m:[38;5;10m[49m       · intro hmem
+[0m[49m[38;5;10m+       1523[0m:[38;5;10m[49m         have := vars_apply_subset_freeVars S₄ aet.tyOf hmem
+[0m[49m[38;5;10m+       1524[0m:[38;5;10m[49m         simp [List.mem_append] at this
+[0m[49m[38;5;10m+       1525[0m:[38;5;10m[49m         rcases this with h | h
+[0m[49m[38;5;10m+       1526[0m:[38;5;10m[49m         · exact absurd (htyBoundt α h) (by omega)
+[0m[49m[38;5;10m+       1527[0m:[38;5;10m[49m         · exact absurd h (hW₄_range α (by omega))
+[0m[49m[38;5;10m+       1528[0m:[38;5;10m[49m       · intro hmem; exact absurd (htyBoundf α hmem) (by omega)
+[0m[49m[38;5;10m+       1529[0m:[38;5;10m[49m     -- Freshness at bound n for nested contexts
+[0m[49m[38;5;10m+       1530[0m:[38;5;10m[49m     have hfV_n := freshness_applyCtx_vars S₁ Γ n n (Nat.le_refl n) hfreshVars
+[0m[49m[38;5;10m+       1531[0m:[38;5;10m[49m     have hfO_n := freshness_applyCtx_ops S₁ Γ n n (Nat.le_refl n) hfreshOps
+[0m[49m[38;5;10m+       1532[0m:[38;5;10m[49m     have hfV₂_n := freshness_applyCtx_vars S₂ _ n n (Nat.le_refl n) hfV_n
+[0m[49m[38;5;10m+       1533[0m:[38;5;10m[49m     have hfO₂_n := freshness_applyCtx_ops S₂ _ n n (Nat.le_refl n) hfO_n
+[0m[49m[38;5;10m+       1534[0m:[38;5;10m[49m     have hfV₃_n := freshness_applyCtx_vars S₃ _ n n (Nat.le_refl n) hfV₂_n
+[0m[49m[38;5;10m+       1535[0m:[38;5;10m[49m     have hfO₃_n := freshness_applyCtx_ops S₃ _ n n (Nat.le_refl n) hfO₂_n
+[0m[49m[38;5;10m+       1536[0m:[38;5;10m[49m     have hfV₄_n := freshness_applyCtx_vars S₄ _ n n (Nat.le_refl n) hfV₃_n
+[0m[49m[38;5;10m+       1537[0m:[38;5;10m[49m     have hfO₄_n := freshness_applyCtx_ops S₄ _ n n (Nat.le_refl n) hfO₃_n
+[0m[49m[38;5;10m+       1538[0m:[38;5;10m[49m     -- Freshness at n for composed contexts
+[0m[49m[38;5;10m+       1539[0m:[38;5;10m[49m     have hfV_21n := freshness_applyCtx_vars (S₂.compose S₁) Γ n n (Nat.le_refl n) hfreshVars
+[0m[49m[38;5;10m+       1540[0m:[38;5;10m[49m     have hfO_21n := freshness_applyCtx_ops (S₂.compose S₁) Γ n n (Nat.le_refl n) hfreshOps
+[0m[49m[38;5;10m+       1541[0m:[38;5;10m[49m     have hfV_321n := freshness_applyCtx_vars S₃ _ n n (Nat.le_refl n) hfV_21n
+[0m[49m[38;5;10m+       1542[0m:[38;5;10m[49m     have hfO_321n := freshness_applyCtx_ops S₃ _ n n (Nat.le_refl n) hfO_21n
+[0m[49m[38;5;10m+       1543[0m:[38;5;10m[49m     have hfV_c321n := freshness_applyCtx_vars (S₃.compose (S₂.compose S₁)) Γ n n (Nat.le_refl n) hfreshVars
+[0m[49m[38;5;10m+       1544[0m:[38;5;10m[49m     have hfO_c321n := freshness_applyCtx_ops (S₃.compose (S₂.compose S₁)) Γ n n (Nat.le_refl n) hfreshOps
+[0m[49m[38;5;10m+       1545[0m:[38;5;10m[49m     have hfV_4c321n := freshness_applyCtx_vars S₄ _ n n (Nat.le_refl n) hfV_c321n
+[0m[49m[38;5;10m+       1546[0m:[38;5;10m[49m     have hfO_4c321n := freshness_applyCtx_ops S₄ _ n n (Nat.le_refl n) hfO_c321n
+[0m[49m[38;5;10m+       1547[0m:[38;5;10m[49m     -- ===== c₈: lift aec through S₂, S₃, S₄, S₅ =====
+[0m[49m[38;5;10m+       1548[0m:[38;5;10m[49m     have c₁ : (S₂.applyAExpr aec).ctxCompat (S₂.applyCtx (S₁.applyCtx Γ)) :=
+[0m[49m[38;5;10m+       1549[0m:[38;5;10m[49m       AExpr.ctxCompat_applyAExpr S₂ aec (S₁.applyCtx Γ) n hfV_n hfO_n
+[0m[49m[38;5;10m+       1550[0m:[38;5;10m[49m         (fun x σ hf α hα => hS₂_range α (hfV_n x σ hf α hα))
+[0m[49m[38;5;10m+       1551[0m:[38;5;10m[49m         (fun f σ hf α hα => hS₂_range α (hfO_n f σ hf α hα))
+[0m[49m[38;5;10m+       1552[0m:[38;5;10m[49m         (fun x σ hf α hα => hS₂_dom α (hfV_n x σ hf α hα))
+[0m[49m[38;5;10m+       1553[0m:[38;5;10m[49m         (fun f σ hf α hα => hS₂_dom α (hfO_n f σ hf α hα))
+[0m[49m[38;5;10m+       1554[0m:[38;5;10m[49m         ih_rc
+[0m[49m[38;5;10m+       1555[0m:[38;5;10m[49m     have c₂ : (S₃.applyAExpr (S₂.applyAExpr aec)).ctxCompat (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ))) :=
+[0m[49m[38;5;10m+       1556[0m:[38;5;10m[49m       AExpr.ctxCompat_applyAExpr S₃ _ (S₂.applyCtx (S₁.applyCtx Γ)) n hfV₂_n hfO₂_n
+[0m[49m[38;5;10m+       1557[0m:[38;5;10m[49m         (fun x σ hf α hα => hW₃_range α (Nat.lt_of_lt_of_le (hfV₂_n x σ hf α hα) hle_c))
+[0m[49m[38;5;10m+       1558[0m:[38;5;10m[49m         (fun f σ hf α hα => hW₃_range α (Nat.lt_of_lt_of_le (hfO₂_n f σ hf α hα) hle_c))
+[0m[49m[38;5;10m+       1559[0m:[38;5;10m[49m         (fun x σ hf α hα => hW₃_dom α (Nat.lt_of_lt_of_le (hfV₂_n x σ hf α hα) hle_c))
+[0m[49m[38;5;10m+       1560[0m:[38;5;10m[49m         (fun f σ hf α hα => hW₃_dom α (Nat.lt_of_lt_of_le (hfO₂_n f σ hf α hα) hle_c))
+[0m[49m[38;5;10m+       1561[0m:[38;5;10m[49m         c₁
+[0m[49m[38;5;10m+       1562[0m:[38;5;10m[49m     have c₃ : (S₄.applyAExpr (S₃.applyAExpr (S₂.applyAExpr aec))).ctxCompat
+[0m[49m[38;5;10m+       1563[0m:[38;5;10m[49m         (S₄.applyCtx (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ)))) :=
+[0m[49m[38;5;10m+       1564[0m:[38;5;10m[49m       AExpr.ctxCompat_applyAExpr S₄ _ (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ))) n hfV₃_n hfO₃_n
+[0m[49m[38;5;10m+       1565[0m:[38;5;10m[49m         (fun x σ hf α hα => hW₄_range α (Nat.lt_of_lt_of_le (hfV₃_n x σ hf α hα) (Nat.le_trans hle_c hle_t)))
+[0m[49m[38;5;10m+       1566[0m:[38;5;10m[49m         (fun f σ hf α hα => hW₄_range α (Nat.lt_of_lt_of_le (hfO₃_n f σ hf α hα) (Nat.le_trans hle_c hle_t)))
+[0m[49m[38;5;10m+       1567[0m:[38;5;10m[49m         (fun x σ hf α hα => hW₃_dom α (Nat.lt_of_lt_of_le (hfV₃_n x σ hf α hα) hle_c))
+[0m[49m[38;5;10m+       1568[0m:[38;5;10m[49m         (fun f σ hf α hα => hW₃_dom α (Nat.lt_of_lt_of_le (hfO₃_n f σ hf α hα) hle_c))
+[0m[49m[38;5;10m+       1569[0m:[38;5;10m[49m         c₂
+[0m[49m[38;5;10m+       1570[0m:[38;5;10m[49m     have c₄ : (S₅.applyAExpr (S₄.applyAExpr (S₃.applyAExpr (S₂.applyAExpr aec)))).ctxCompat
+[0m[49m[38;5;10m+       1571[0m:[38;5;10m[49m         (S₅.applyCtx (S₄.applyCtx (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ))))) :=
+[0m[49m[38;5;10m+       1572[0m:[38;5;10m[49m       AExpr.ctxCompat_applyAExpr S₅ _ (S₄.applyCtx (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ)))) n hfV₄_n hfO₄_n
+[0m[49m[38;5;10m+       1573[0m:[38;5;10m[49m         (fun x σ hf α hα => hS₅_range α (hfV₄_n x σ hf α hα))
+[0m[49m[38;5;10m+       1574[0m:[38;5;10m[49m         (fun f σ hf α hα => hS₅_range α (hfO₄_n f σ hf α hα))
+[0m[49m[38;5;10m+       1575[0m:[38;5;10m[49m         (fun x σ hf α hα => hS₅_dom α (hfV₄_n x σ hf α hα))
+[0m[49m[38;5;10m+       1576[0m:[38;5;10m[49m         (fun f σ hf α hα => hS₅_dom α (hfO₄_n f σ hf α hα))
+[0m[49m[38;5;10m+       1577[0m:[38;5;10m[49m         c₃
+[0m[49m[38;5;10m+       1578[0m:[38;5;10m[49m     -- Collapse from outside in: S₅∘S₄, then ∘S₃, then ∘S₂, then ∘S₁
+[0m[49m[38;5;10m+       1579[0m:[38;5;10m[49m     have c₅ := ctxCompat_applyCtx_compose _ S₅ S₄ (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ)))
+[0m[49m[38;5;10m+       1580[0m:[38;5;10m[49m         (fun x σ hf α hα => hW₄_dom α (Nat.lt_of_lt_of_le (hfV₃_n x σ hf α hα) (Nat.le_trans hle_c hle_t)))
+[0m[49m[38;5;10m+       1581[0m:[38;5;10m[49m         (fun f σ hf α hα => hW₄_dom α (Nat.lt_of_lt_of_le (hfO₃_n f σ hf α hα) (Nat.le_trans hle_c hle_t)))
+[0m[49m[38;5;10m+       1582[0m:[38;5;10m[49m         (fun x σ hf α hα => hW₄_range α (Nat.lt_of_lt_of_le (hfV₃_n x σ hf α hα) (Nat.le_trans hle_c hle_t)))
+[0m[49m[38;5;10m+       1583[0m:[38;5;10m[49m         (fun f σ hf α hα => hW₄_range α (Nat.lt_of_lt_of_le (hfO₃_n f σ hf α hα) (Nat.le_trans hle_c hle_t)))
+[0m[49m[38;5;10m+       1584[0m:[38;5;10m[49m         c₄
+[0m[49m[38;5;10m+       1585[0m:[38;5;10m[49m     have c₆ := ctxCompat_applyCtx_compose _ (S₅.compose S₄) S₃ (S₂.applyCtx (S₁.applyCtx Γ))
+[0m[49m[38;5;10m+       1586[0m:[38;5;10m[49m         (fun x σ hf α hα => hW₃_dom α (Nat.lt_of_lt_of_le (hfV₂_n x σ hf α hα) hle_c))
+[0m[49m[38;5;10m+       1587[0m:[38;5;10m[49m         (fun f σ hf α hα => hW₃_dom α (Nat.lt_of_lt_of_le (hfO₂_n f σ hf α hα) hle_c))
+[0m[49m[38;5;10m+       1588[0m:[38;5;10m[49m         (fun x σ hf α hα => hW₃_range α (Nat.lt_of_lt_of_le (hfV₂_n x σ hf α hα) hle_c))
+[0m[49m[38;5;10m+       1589[0m:[38;5;10m[49m         (fun f σ hf α hα => hW₃_range α (Nat.lt_of_lt_of_le (hfO₂_n f σ hf α hα) hle_c))
+[0m[49m[38;5;10m+       1590[0m:[38;5;10m[49m         c₅
+[0m[49m[38;5;10m+       1591[0m:[38;5;10m[49m     have c₇ := ctxCompat_applyCtx_compose _ ((S₅.compose S₄).compose S₃) S₂ (S₁.applyCtx Γ)
+[0m[49m[38;5;10m+       1592[0m:[38;5;10m[49m         (fun x σ hf α hα => hS₂_dom α (hfV_n x σ hf α hα))
+[0m[49m[38;5;10m+       1593[0m:[38;5;10m[49m         (fun f σ hf α hα => hS₂_dom α (hfO_n f σ hf α hα))
+[0m[49m[38;5;10m+       1594[0m:[38;5;10m[49m         (fun x σ hf α hα => hS₂_range α (hfV_n x σ hf α hα))
+[0m[49m[38;5;10m+       1595[0m:[38;5;10m[49m         (fun f σ hf α hα => hS₂_range α (hfO_n f σ hf α hα))
+[0m[49m[38;5;10m+       1596[0m:[38;5;10m[49m         c₆
+[0m[49m[38;5;10m+       1597[0m:[38;5;10m[49m     have c₈ := ctxCompat_applyCtx_compose _ (((S₅.compose S₄).compose S₃).compose S₂) S₁ Γ
+[0m[49m[38;5;10m+       1598[0m:[38;5;10m[49m         (fun x σ hf α hα => hW₁_dom α (hfreshVars x σ hf α hα))
+[0m[49m[38;5;10m+       1599[0m:[38;5;10m[49m         (fun f σ hf α hα => hW₁_dom α (hfreshOps f σ hf α hα))
+[0m[49m[38;5;10m+       1600[0m:[38;5;10m[49m         (fun x σ hf α hα => hW₁_range α (hfreshVars x σ hf α hα))
+[0m[49m[38;5;10m+       1601[0m:[38;5;10m[49m         (fun f σ hf α hα => hW₁_range α (hfreshOps f σ hf α hα))
+[0m[49m[38;5;10m+       1602[0m:[38;5;10m[49m         c₇
+[0m[49m[38;5;10m+       1603[0m:[38;5;10m[49m     rw [Subst.compose_assoc, Subst.compose_assoc, Subst.compose_assoc] at c₈
+[0m[49m[38;5;10m+       1604[0m:[38;5;10m[49m     -- ===== t₅: lift aet through S₄, S₅ =====
+[0m[49m[38;5;10m+       1605[0m:[38;5;10m[49m     have t₁ : (S₄.applyAExpr aet).ctxCompat (S₄.applyCtx (S₃.applyCtx ((S₂.compose S₁).applyCtx Γ))) :=
+[0m[49m[38;5;10m+       1606[0m:[38;5;10m[49m       AExpr.ctxCompat_applyAExpr S₄ aet (S₃.applyCtx ((S₂.compose S₁).applyCtx Γ)) n₂ hfV_3 hfO_3
+[0m[49m[38;5;10m+       1607[0m:[38;5;10m[49m         (fun x σ hf α hα => hW₄_range α (hfV_3 x σ hf α hα))
+[0m[49m[38;5;10m+       1608[0m:[38;5;10m[49m         (fun f σ hf α hα => hW₄_range α (hfO_3 f σ hf α hα))
+[0m[49m[38;5;10m+       1609[0m:[38;5;10m[49m         (fun x σ hf α hα => hW₄_dom α (hfV_3 x σ hf α hα))
+[0m[49m[38;5;10m+       1610[0m:[38;5;10m[49m         (fun f σ hf α hα => hW₄_dom α (hfO_3 f σ hf α hα))
+[0m[49m[38;5;10m+       1611[0m:[38;5;10m[49m         ih_rt
+[0m[49m[38;5;10m+       1612[0m:[38;5;10m[49m     have t₂ : (S₅.applyAExpr (S₄.applyAExpr aet)).ctxCompat
+[0m[49m[38;5;10m+       1613[0m:[38;5;10m[49m         (S₅.applyCtx (S₄.applyCtx (S₃.applyCtx ((S₂.compose S₁).applyCtx Γ)))) :=
+[0m[49m[38;5;10m+       1614[0m:[38;5;10m[49m       AExpr.ctxCompat_applyAExpr S₅ _ (S₄.applyCtx (S₃.applyCtx ((S₂.compose S₁).applyCtx Γ))) n
+[0m[49m[38;5;10m+       1615[0m:[38;5;10m[49m         (freshness_applyCtx_vars S₄ _ n n (Nat.le_refl n) hfV_321n)
+[0m[49m[38;5;10m+       1616[0m:[38;5;10m[49m         (freshness_applyCtx_ops S₄ _ n n (Nat.le_refl n) hfO_321n)
+[0m[49m[38;5;10m+       1617[0m:[38;5;10m[49m         (fun x σ hf α hα => hS₅_range α ((freshness_applyCtx_vars S₄ _ n n (Nat.le_refl n) hfV_321n) x σ hf α hα))
+[0m[49m[38;5;10m+       1618[0m:[38;5;10m[49m         (fun f σ hf α hα => hS₅_range α ((freshness_applyCtx_ops S₄ _ n n (Nat.le_refl n) hfO_321n) f σ hf α hα))
+[0m[49m[38;5;10m+       1619[0m:[38;5;10m[49m         (fun x σ hf α hα => hS₅_dom α ((freshness_applyCtx_vars S₄ _ n n (Nat.le_refl n) hfV_321n) x σ hf α hα))
+[0m[49m[38;5;10m+       1620[0m:[38;5;10m[49m         (fun f σ hf α hα => hS₅_dom α ((freshness_applyCtx_ops S₄ _ n n (Nat.le_refl n) hfO_321n) f σ hf α hα))
+[0m[49m[38;5;10m+       1621[0m:[38;5;10m[49m         t₁
+[0m[49m[38;5;10m+       1622[0m:[38;5;10m[49m     -- Collapse S₅∘S₄ on S₃.applyCtx ((S₂∘S₁).applyCtx Γ)
+[0m[49m[38;5;10m+       1623[0m:[38;5;10m[49m     have t₃ := ctxCompat_applyCtx_compose _ S₅ S₄ (S₃.applyCtx ((S₂.compose S₁).applyCtx Γ))
+[0m[49m[38;5;10m+       1624[0m:[38;5;10m[49m         (fun x σ hf α hα => hW₄_dom α (Nat.lt_of_lt_of_le (hfV_321n x σ hf α hα) (Nat.le_trans hle_c hle_t)))
+[0m[49m[38;5;10m+       1625[0m:[38;5;10m[49m         (fun f σ hf α hα => hW₄_dom α (Nat.lt_of_lt_of_le (hfO_321n f σ hf α hα) (Nat.le_trans hle_c hle_t)))
+[0m[49m[38;5;10m+       1626[0m:[38;5;10m[49m         (fun x σ hf α hα => hW₄_range α (Nat.lt_of_lt_of_le (hfV_321n x σ hf α hα) (Nat.le_trans hle_c hle_t)))
+[0m[49m[38;5;10m+       1627[0m:[38;5;10m[49m         (fun f σ hf α hα => hW₄_range α (Nat.lt_of_lt_of_le (hfO_321n f σ hf α hα) (Nat.le_trans hle_c hle_t)))
+[0m[49m[38;5;10m+       1628[0m:[38;5;10m[49m         t₂
+[0m[49m[38;5;10m+       1629[0m:[38;5;10m[49m     -- Collapse (S₅∘S₄)∘S₃ on (S₂∘S₁).applyCtx Γ
+[0m[49m[38;5;10m+       1630[0m:[38;5;10m[49m     have t₄ := ctxCompat_applyCtx_compose _ (S₅.compose S₄) S₃ ((S₂.compose S₁).applyCtx Γ)
+[0m[49m[38;5;10m+       1631[0m:[38;5;10m[49m         (fun x σ hf α hα => hW₃_dom α (Nat.lt_of_lt_of_le (hfV_21n x σ hf α hα) hle_c))
+[0m[49m[38;5;10m+       1632[0m:[38;5;10m[49m         (fun f σ hf α hα => hW₃_dom α (Nat.lt_of_lt_of_le (hfO_21n f σ hf α hα) hle_c))
+[0m[49m[38;5;10m+       1633[0m:[38;5;10m[49m         (fun x σ hf α hα => hW₃_range α (Nat.lt_of_lt_of_le (hfV_21n x σ hf α hα) hle_c))
+[0m[49m[38;5;10m+       1634[0m:[38;5;10m[49m         (fun f σ hf α hα => hW₃_range α (Nat.lt_of_lt_of_le (hfO_21n f σ hf α hα) hle_c))
+[0m[49m[38;5;10m+       1635[0m:[38;5;10m[49m         t₃
+[0m[49m[38;5;10m+       1636[0m:[38;5;10m[49m     -- Collapse ((S₅∘S₄)∘S₃)∘(S₂∘S₁) on Γ
+[0m[49m[38;5;10m+       1637[0m:[38;5;10m[49m     have t₅ := ctxCompat_applyCtx_compose _ ((S₅.compose S₄).compose S₃) (S₂.compose S₁) Γ
+[0m[49m[38;5;10m+       1638[0m:[38;5;10m[49m         (fun x σ hf α hα => compose_find?_none S₂ S₁ α
+[0m[49m[38;5;10m+       1639[0m:[38;5;10m[49m           (hW₁_dom α (hfreshVars x σ hf α hα)) (hS₂_dom α (hfreshVars x σ hf α hα)))
+[0m[49m[38;5;10m+       1640[0m:[38;5;10m[49m         (fun f σ hf α hα => compose_find?_none S₂ S₁ α
+[0m[49m[38;5;10m+       1641[0m:[38;5;10m[49m           (hW₁_dom α (hfreshOps f σ hf α hα)) (hS₂_dom α (hfreshOps f σ hf α hα)))
+[0m[49m[38;5;10m+       1642[0m:[38;5;10m[49m         (fun x σ hf α hα => substFreeVars_compose S₁ S₂ α
+[0m[49m[38;5;10m+       1643[0m:[38;5;10m[49m           (hW₁_range α (hfreshVars x σ hf α hα)) (hS₂_range α (hfreshVars x σ hf α hα)))
+[0m[49m[38;5;10m+       1644[0m:[38;5;10m[49m         (fun f σ hf α hα => substFreeVars_compose S₁ S₂ α
+[0m[49m[38;5;10m+       1645[0m:[38;5;10m[49m           (hW₁_range α (hfreshOps f σ hf α hα)) (hS₂_range α (hfreshOps f σ hf α hα)))
+[0m[49m[38;5;10m+       1646[0m:[38;5;10m[49m         t₄
+[0m[49m[38;5;10m+       1647[0m:[38;5;10m[49m     rw [Subst.compose_assoc, Subst.compose_assoc] at t₅
+[0m[49m[38;5;10m+       1648[0m:[38;5;10m[49m     -- ===== f₃: lift aef through S₅ =====
+[0m[49m[38;5;10m+       1649[0m:[38;5;10m[49m     have f₁ : (S₅.applyAExpr aef).ctxCompat
+[0m[49m[38;5;10m+       1650[0m:[38;5;10m[49m         (S₅.applyCtx (S₄.applyCtx ((S₃.compose (S₂.compose S₁)).applyCtx Γ))) :=
+[0m[49m[38;5;10m+       1651[0m:[38;5;10m[49m       AExpr.ctxCompat_applyAExpr S₅ aef (S₄.applyCtx ((S₃.compose (S₂.compose S₁)).applyCtx Γ)) n
+[0m[49m[38;5;10m+       1652[0m:[38;5;10m[49m         hfV_4c321n hfO_4c321n
+[0m[49m[38;5;10m+       1653[0m:[38;5;10m[49m         (fun x σ hf α hα => hS₅_range α (hfV_4c321n x σ hf α hα))
+[0m[49m[38;5;10m+       1654[0m:[38;5;10m[49m         (fun f σ hf α hα => hS₅_range α (hfO_4c321n f σ hf α hα))
+[0m[49m[38;5;10m+       1655[0m:[38;5;10m[49m         (fun x σ hf α hα => hS₅_dom α (hfV_4c321n x σ hf α hα))
+[0m[49m[38;5;10m+       1656[0m:[38;5;10m[49m         (fun f σ hf α hα => hS₅_dom α (hfO_4c321n f σ hf α hα))
+[0m[49m[38;5;10m+       1657[0m:[38;5;10m[49m         ih_rf
+[0m[49m[38;5;10m+       1658[0m:[38;5;10m[49m     -- Collapse S₅∘S₄ on (S₃∘S₂∘S₁).applyCtx Γ
+[0m[49m[38;5;10m+       1659[0m:[38;5;10m[49m     have f₂ := ctxCompat_applyCtx_compose _ S₅ S₄ ((S₃.compose (S₂.compose S₁)).applyCtx Γ)
+[0m[49m[38;5;10m+       1660[0m:[38;5;10m[49m         (fun x σ hf α hα => hW₄_dom α (Nat.lt_of_lt_of_le (hfV_c321n x σ hf α hα) (Nat.le_trans hle_c hle_t)))
+[0m[49m[38;5;10m+       1661[0m:[38;5;10m[49m         (fun f σ hf α hα => hW₄_dom α (Nat.lt_of_lt_of_le (hfO_c321n f σ hf α hα) (Nat.le_trans hle_c hle_t)))
+[0m[49m[38;5;10m+       1662[0m:[38;5;10m[49m         (fun x σ hf α hα => hW₄_range α (Nat.lt_of_lt_of_le (hfV_c321n x σ hf α hα) (Nat.le_trans hle_c hle_t)))
+[0m[49m[38;5;10m+       1663[0m:[38;5;10m[49m         (fun f σ hf α hα => hW₄_range α (Nat.lt_of_lt_of_le (hfO_c321n f σ hf α hα) (Nat.le_trans hle_c hle_t)))
+[0m[49m[38;5;10m+       1664[0m:[38;5;10m[49m         f₁
+[0m[49m[38;5;10m+       1665[0m:[38;5;10m[49m     -- Collapse (S₅∘S₄)∘(S₃∘S₂∘S₁) on Γ
+[0m[49m[38;5;10m+       1666[0m:[38;5;10m[49m     have f₃ := ctxCompat_applyCtx_compose _ (S₅.compose S₄) (S₃.compose (S₂.compose S₁)) Γ
+[0m[49m[38;5;10m+       1667[0m:[38;5;10m[49m         (fun x σ hf α hα => compose_find?_none S₃ (S₂.compose S₁) α
+[0m[49m[38;5;10m+       1668[0m:[38;5;10m[49m           (compose_find?_none S₂ S₁ α
+[0m[49m[38;5;10m+       1669[0m:[38;5;10m[49m             (hW₁_dom α (hfreshVars x σ hf α hα)) (hS₂_dom α (hfreshVars x σ hf α hα)))
+[0m[49m[38;5;10m+       1670[0m:[38;5;10m[49m           (hW₃_dom α (Nat.lt_of_lt_of_le (hfreshVars x σ hf α hα) hle_c)))
+[0m[49m[38;5;10m+       1671[0m:[38;5;10m[49m         (fun f σ hf α hα => compose_find?_none S₃ (S₂.compose S₁) α
+[0m[49m[38;5;10m+       1672[0m:[38;5;10m[49m           (compose_find?_none S₂ S₁ α
+[0m[49m[38;5;10m+       1673[0m:[38;5;10m[49m             (hW₁_dom α (hfreshOps f σ hf α hα)) (hS₂_dom α (hfreshOps f σ hf α hα)))
+[0m[49m[38;5;10m+       1674[0m:[38;5;10m[49m           (hW₃_dom α (Nat.lt_of_lt_of_le (hfreshOps f σ hf α hα) hle_c)))
+[0m[49m[38;5;10m+       1675[0m:[38;5;10m[49m         (fun x σ hf α hα => substFreeVars_compose (S₂.compose S₁) S₃ α
+[0m[49m[38;5;10m+       1676[0m:[38;5;10m[49m           (substFreeVars_compose S₁ S₂ α
+[0m[49m[38;5;10m+       1677[0m:[38;5;10m[49m             (hW₁_range α (hfreshVars x σ hf α hα)) (hS₂_range α (hfreshVars x σ hf α hα)))
+[0m[49m[38;5;10m+       1678[0m:[38;5;10m[49m           (hW₃_range α (Nat.lt_of_lt_of_le (hfreshVars x σ hf α hα) hle_c)))
+[0m[49m[38;5;10m+       1679[0m:[38;5;10m[49m         (fun f σ hf α hα => substFreeVars_compose (S₂.compose S₁) S₃ α
+[0m[49m[38;5;10m+       1680[0m:[38;5;10m[49m           (substFreeVars_compose S₁ S₂ α
+[0m[49m[38;5;10m+       1681[0m:[38;5;10m[49m             (hW₁_range α (hfreshOps f σ hf α hα)) (hS₂_range α (hfreshOps f σ hf α hα)))
+[0m[49m[38;5;10m+       1682[0m:[38;5;10m[49m           (hW₃_range α (Nat.lt_of_lt_of_le (hfreshOps f σ hf α hα) hle_c)))
+[0m[49m[38;5;10m+       1683[0m:[38;5;10m[49m         f₂
+[0m[49m[38;5;10m+       1684[0m:[38;5;10m[49m     rw [Subst.compose_assoc] at f₃
+[0m[49m[39m  1500, 1685[0m:[39m[49m     exact ⟨c₈, t₅, f₃⟩
+[0m[K
+Updating: [38;5;141mStrata/Experiment/HM/Soundness.lean[0m
+[38;5;244m - Completed in 0.65s[0m
+[38;5;12m[1m [1.9][0m[0m
+[?25l[0m[38;5;141m> [0mNow let me verify there are no sorry's left in the case6 block:[0m[0m
+[?25l[0m[0mSearching for: [38;5;141msorry[0m in [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m10 matches[0m in [38;5;244m1 files[0m under ./Strata/Experiment/HM/Soundness.lean (result is truncated)
+[38;5;244m - Completed in 0.10s[0m
+
+[?25l[0m[38;5;141m> [0mGood - the case6 sorry's are gone. The remaining sorry's are in other cases (case7, case8) and W_tyVarsBounded. Now let me build to verify:[0m[0m
+[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata-HM && lake build Strata.Experiment.HM.Soundness 2>&1 | tail -50[0m[38;5;244m (using tool: shell)[0m
+Purpose: Build to verify the proof compiles
+
+  Option.map
+
+Hint: Omit it from the simp argument list.
+  simp [Option.or,̵ ̵O̵p̵t̵i̵o̵n̵.̵m̵a̵p̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Strata/Experiment/HM/Soundness.lean:1226:20: This simp argument is unused:
+  Option.or
+
+Hint: Omit it from the simp argument list.
+  simp [Option.o̵r̵,̵ ̵O̵p̵t̵i̵o̵n̵.̵map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Strata/Experiment/HM/Soundness.lean:1226:31: This simp argument is unused:
+  Option.map
+
+Hint: Omit it from the simp argument list.
+  simp [Option.or,̵ ̵O̵p̵t̵i̵o̵n̵.̵m̵a̵p̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Strata/Experiment/HM/Soundness.lean:1257:20: This simp argument is unused:
+  Option.or
+
+Hint: Omit it from the simp argument list.
+  simp [Option.o̵r̵,̵ ̵O̵p̵t̵i̵o̵n̵.̵map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Strata/Experiment/HM/Soundness.lean:1257:31: This simp argument is unused:
+  Option.map
+
+Hint: Omit it from the simp argument list.
+  simp [Option.or,̵ ̵O̵p̵t̵i̵o̵n̵.̵m̵a̵p̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Strata/Experiment/HM/Soundness.lean:1567:28: Type mismatch
+  hW₃_dom α (Nat.lt_of_lt_of_le (hfV₃_n x σ hf α hα) hle_c)
+has type
+  Map.find? S₃ α = none
+but is expected to have type
+  Map.find? S₄ α = none
+error: Strata/Experiment/HM/Soundness.lean:1568:28: Type mismatch
+  hW₃_dom α (Nat.lt_of_lt_of_le (hfO₃_n f σ hf α hα) hle_c)
+has type
+  Map.find? S₃ α = none
+but is expected to have type
+  Map.find? S₄ α = none
+error: Lean exited with code 1
+Some required targets logged failures:
+- Strata.Experiment.HM.Soundness
+error: build failed
+[38;5;244m - Completed in 2.180s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: There's a type mismatch at line 1567-1568. The error says I'm using hW₃_dom (for S₃) where hW₄_dom (for S₄) is expected. This is in the c₃ step where I'm lifting through S₄. Let me look at the code.
+
+The issue is in c₃ where I wrote:
+```
+(fun x σ hf α hα => hW₃_dom α (Nat.lt_of_lt_of_le (hfV₃_n x σ hf α hα) hle_c))
+```
+
+But this is the hdomV argument for AExpr.ctxCompat_applyAExpr S₄, which needs S₄.find? α = none, not S₃.find? α = none. I should use hW₄_dom instead.
+
+Let me check: the AExpr.ctxCompat_applyAExpr signature has:
+- hrangeV (4th arg): α ∉ substFreeVars S
+- hrangeO (5th arg): α ∉ substFreeVars S
+- hdomV (6th arg): S.find? α = none
+- hdomO (7th arg): S.find? α = none
+
+So for c₃ (lifting through S₄), the hdomV/hdomO should use hW₄_dom, not hW₃_dom.
+
+I had the wrong substitution in the dom arguments. The freshness bound needs to be n₂ for hW₄_dom (α < n₂ → S₄.find? α = none). Since hfV₃_n gives α < n and n ≤ n₁ ≤ n₂, I need Nat.lt_of_lt_of_le ... (Nat.le_trans hle_c hle_t).
+
+Let me fix this.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mI have a bug in c₃ - using hW₃_dom instead of hW₄_dom for the domain arguments. Let me fix:[0m[0m
+[?25l[0m[0mI'll modify the following file: [38;5;141mStrata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: write)[0m
+Purpose: Fix c₃: use hW₄_dom instead of hW₃_dom for domain disjointness when lifting through S₄
+
+[49m[39m  1562, 1562[0m:[39m[49m     have c₃ : (S₄.applyAExpr (S₃.applyAExpr (S₂.applyAExpr aec))).ctxCompat
+[0m[49m[39m  1563, 1563[0m:[39m[49m         (S₄.applyCtx (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ)))) :=
+[0m[49m[39m  1564, 1564[0m:[39m[49m       AExpr.ctxCompat_applyAExpr S₄ _ (S₃.applyCtx (S₂.applyCtx (S₁.applyCtx Γ))) n hfV₃_n hfO₃_n
+[0m[49m[39m  1565, 1565[0m:[39m[49m         (fun x σ hf α hα => hW₄_range α (Nat.lt_of_lt_of_le (hfV₃_n x σ hf α hα) (Nat.le_trans hle_c hle_t)))
+[0m[49m[39m  1566, 1566[0m:[39m[49m         (fun f σ hf α hα => hW₄_range α (Nat.lt_of_lt_of_le (hfO₃_n f σ hf α hα) (Nat.le_trans hle_c hle_t)))
+[0m[49m[38;5;9m- 1567      [0m:[38;5;9m[49m         (fun x σ hf α hα => hW₃_dom α (Nat.lt_of_lt_of_le (hfV₃_n x σ hf α hα) hle_c))
+[0m[49m[38;5;9m- 1568      [0m:[38;5;9m[49m         (fun f σ hf α hα => hW₃_dom α (Nat.lt_of_lt_of_le (hfO₃_n f σ hf α hα) hle_c))
+[0m[49m[38;5;10m+       1567[0m:[38;5;10m[49m         (fun x σ hf α hα => hW₄_dom α (Nat.lt_of_lt_of_le (hfV₃_n x σ hf α hα) (Nat.le_trans hle_c hle_t)))
+[0m[49m[38;5;10m+       1568[0m:[38;5;10m[49m         (fun f σ hf α hα => hW₄_dom α (Nat.lt_of_lt_of_le (hfO₃_n f σ hf α hα) (Nat.le_trans hle_c hle_t)))
+[0m[49m[39m  1569, 1569[0m:[39m[49m         c₂
+[0m[K
+Updating: [38;5;141mStrata/Experiment/HM/Soundness.lean[0m
+[38;5;244m - Completed in 0.59s[0m
+[38;5;12m[1m [1.10][0m[0m
+[?25l[0m[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata-HM && lake build Strata.Experiment.HM.Soundness 2>&1 | grep -E "^error:|^warning:.*error" | head -20[0m[38;5;244m (using tool: shell)[0m
+Purpose: Build to check for errors
+
+[38;5;244m - Completed in 2.210s[0m
+[38;5;12m[1m [1.11][0m[0m
+[?25l[0m[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata-HM && lake build Strata.Experiment.HM.Soundness 2>&1 | grep -E "^error" | head -20[0m[38;5;244m (using tool: shell)[0m
+Purpose: Check for build errors
+
+[38;5;244m - Completed in 0.159s[0m
+
+[?25l[0m[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata-HM && lake build Strata.Experiment.HM.Soundness 2>&1 | tail -5[0m[38;5;244m (using tool: shell)[0m
+Purpose: Check build result
+
+  simp [Option.or,̵ ̵O̵p̵t̵i̵o̵n̵.̵m̵a̵p̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Strata/Experiment/HM/Soundness.lean:1286:8: declaration uses 'sorry'
+Build completed successfully (16 jobs).
+[38;5;244m - Completed in 0.159s[0m
+
+[?25l[0m[38;5;141m> [0mBuild succeeded. The only [38;5;10msorry[0m warning is from the pre-existing sorry's in other cases (case7, case8, W_tyVarsBounded). Let me verify no sorry's remain in case6:[0m[0m
+[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata-HM && awk '/\| case6 Γ n c t f ihc iht ihf/,/\| case7/' Strata/Experiment/HM/Soundness.lean | grep -n sorry[0m[38;5;244m (using tool: shell)[0m
+Purpose: Check for sorry's in case6 block
+
+[38;5;244m - Completed in 0.16s[0m
+
+[?25l[0m[38;5;141m> [0mNo sorry's in case6. Now let me also grep the entire file for sorry to confirm the state:[0m[0m
+[?25l[0m[0mSearching for: [38;5;141m:= sorry|sorry$[0m in [38;5;141m./Strata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m10 matches[0m in [38;5;244m1 files[0m under ./Strata/Experiment/HM/Soundness.lean (result is truncated)
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mAll remaining sorry's are in case7, case8, and W_tyVarsBounded — not in case6. Now let me update the fix_plan.md:[0m[0m
+[?25l[0m[0mI'll modify the following file: [38;5;141mfix_plan.md[0m[38;5;244m (using tool: write)[0m
+Purpose: Mark case6 as done in fix_plan.md
+
+[49m[38;5;9m- 55    [0m:[38;5;9m[49m - [ ] W_ctxCompat/case6 (ite) — lift calls sorry'd, need W_rangeDisjoint/W_domDisjoint
+[0m[49m[38;5;10m+     55[0m:[38;5;10m[49m - [x] W_ctxCompat/case6 (ite) — lift calls sorry'd, need W_rangeDisjoint/W_domDisjoint
+[0m[K
+Updating: [38;5;141mfix_plan.md[0m
+[38;5;244m - Completed in 0.55s[0m
+[38;5;12m[1m [1.12][0m[0m
+[?25l[0m[38;5;141m> [0mNow update the TODO list:[0m[0m
+[?25l[0m[0m[38;5;11mTODO:
+[39m[38;5;10m[x] [3m[38;5;244mFill case6 sorry's (c₈, t₅, f₃) in Soundness.lean[23m
+[0m[ ] Fill case7 sorry's (l₁-l₄, r₁-r₃) in Soundness.lean[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mDONE: W_ctxCompat/case6 (ite)[0m[0m
+[0m[0m
+All three sorry's (c₈, t₅, f₃) in case6 of [38;5;10mW_ctxCompat[0m are now proved. Here's a summary:[0m[0m
+[0m[0m
+[1mAdded helper:[22m [38;5;10mcompose_find?_none[0m — if [38;5;10mS₁.find? α = none[0m and [38;5;10mS₂.find? α = none[0m, then [38;5;10m(S₂.compose S₁).find? α = none[0m. Needed for composed substitution domain disjointness.[0m[0m
+[0m[0m
+[1mProof structure for each sorry:[22m[0m[0m
+[0m[0m
+- **c₈** (condition, lift through S₂→S₃→S₄→S₅): 4 lifts via [38;5;10mAExpr.ctxCompat_applyAExpr[0m, then 4 collapses from outside in via [38;5;10mctxCompat_applyCtx_compose[0m (S₅∘S₄, then ∘S₃, ∘S₂, ∘S₁), finishing with 3× [38;5;10mcompose_assoc[0m to normalize.[0m[0m
+[0m[0m
+- **t₅** (then-branch, lift through S₄→S₅): 2 lifts, then 3 collapses (S₅∘S₄, ∘S₃, ∘(S₂∘S₁)), using [38;5;10mcompose_find?_none[0m and [38;5;10msubstFreeVars_compose[0m for the composed inner substitution, plus 2× [38;5;10mcompose_assoc[0m.[0m[0m
+[0m[0m
+- **f₃** (else-branch, lift through S₅): 1 lift, then 2 collapses (S₅∘S₄, ∘(S₃∘S₂∘S₁)), using nested [38;5;10mcompose_find?_none[0m for the 3-way composed inner substitution, plus 1× [38;5;10mcompose_assoc[0m.[0m[0m[38;5;12m[1m✓ Created checkpoint 1
+
+[0m[0m
+[38;5;8m
+ ▸ Credits: 36.26 • Time: 16m 23s
+
+[0m[1G[0m[0m[?25h
+Exit code: 0

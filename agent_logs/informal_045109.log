@@ -1,0 +1,306 @@
+[32mAll tools are now trusted ([0m[31m![0m[32m). Kiro will execute tools without asking for confirmation.[0m
+Agents can sometimes do unexpected things so understand the risks.
+
+Learn more at [38;5;141mhttps://kiro.dev/docs/cli/chat/security/#using-tools-trust-all-safely[0m
+
+
+[38;5;12m[1m📷 Checkpoints are enabled! (took 0.44s)
+
+[0m
+[38;5;252m[0m[?25l[38;5;141m> [0m[0m[0m
+[0m[0m
+I need to analyze the [38;5;10mW_rangeDisjoint[0m lemma and produce an informal proof. Let me first understand the goal and context.[0m[0m
+[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Let me analyze the lemma `W_rangeDisjoint`. It states:
+
+```lean
+theorem W_rangeDisjoint
+    (hfreshVars : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n)
+    (hfreshOps : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, α < n)
+    (hctxFreeVars : ∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α)
+    (h : W Γ e n = .ok (S, ae, n')) :
+    ∀ α, α < n → α ∉ substFreeVars S
+```
+
+This says: if the context Γ has all scheme-bound variables below n, all free type variables in Γ are ≥ n, and W succeeds, then the output substitution S doesn't mention any variable below n in its range.
+
+Looking at the existing code, I can see that `W_domRangeDisjoint` already proves both domain and range disjointness together:
+
+```lean
+private theorem W_domRangeDisjoint
+    (hfreshVars : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n)
+    (hfreshOps : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, α < n)
+    (h : W Γ e n = .ok (S, ae, n'))
+    {α : Nat} (hα : α < n) (hα_ctx : α ∉ Scheme.freeVarsCtx Γ) :
+    S.find? α = none ∧ α ∉ substFreeVars S
+```
+
+And `W_domDisjoint` is already proved using `W_domRangeDisjoint`:
+
+```lean
+theorem W_domDisjoint ... :
+    ∀ α, α < n → S.find? α = none := by
+  intro α hα
+  exact (W_domRangeDisjoint hfreshVars hfreshOps h hα (fun hmem => Nat.not_le.mpr hα (hctxFreeVars α hmem))).1
+```
+
+So `W_rangeDisjoint` should follow the exact same pattern but taking `.2` instead of `.1`:
+
+```lean
+theorem W_rangeDisjoint ... :
+    ∀ α, α < n → α ∉ substFreeVars S := by
+  intro α hα
+  exact (W_domRangeDisjoint hfreshVars hfreshOps h hα (fun hmem => Nat.not_le.mpr hα (hctxFreeVars α hmem))).2
+```
+
+This is a direct corollary of `W_domRangeDisjoint`. The informal proof is straightforward.
+
+Now let me also check the file to understand the target module and verify.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[?25l[0m[0mSearching for files: [38;5;141m**/Soundness.lean[0m[38;5;244m (using tool: glob)[0mSearching for files: [38;5;141m**/TARGET.md[0m[38;5;244m (using tool: glob)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 files[0m under current directory
+[38;5;244m - Completed in 0.16s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 files[0m under current directory
+[38;5;244m - Completed in 0.14s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/TARGET.md[0m, all lines[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m201 bytes[0m from /local/home/rnagasam/Strata-HM/TARGET.md
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Wait, TARGET.md says the theorem is `W_tyVarsBounded`, not `W_rangeDisjoint`. But the user's prompt says to prove `W_rangeDisjoint`. Let me focus on what the user asked for.
+
+Looking at the code, `W_rangeDisjoint` is currently `sorry`'d. The proof is trivially a corollary of `W_domRangeDisjoint` which is already fully proved. The pattern is identical to `W_domDisjoint` but using `.2` instead of `.1`.
+
+Let me find the exact location of `W_rangeDisjoint` in the file and write the proof.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mSearching: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m for pattern: [38;5;141mw_rangedisjoint[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mFound 1 matches for pattern 'W_rangeDisjoint' in /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m996[0m to [38;5;141m1004[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m511 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0m[38;5;10mW_rangeDisjoint[0m is a direct corollary of the already-proved [38;5;10mW_domRangeDisjoint[0m, exactly mirroring how [38;5;10mW_domDisjoint[0m is proved but projecting [38;5;10m.2[0m instead of [38;5;10m.1[0m. Let me write the proof:[0m[0m
+[?25l[0m[0mI'll modify the following file: [38;5;141mStrata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: write)[0m
+Purpose: Replace sorry in W_rangeDisjoint with proof via W_domRangeDisjoint.2
+
+[49m[38;5;9m- 1002      [0m:[38;5;9m[49m     ∀ α, α < n → α ∉ substFreeVars S := sorry
+[0m[49m[38;5;10m+       1002[0m:[38;5;10m[49m     ∀ α, α < n → α ∉ substFreeVars S := by
+[0m[49m[38;5;10m+       1003[0m:[38;5;10m[49m   intro α hα
+[0m[49m[38;5;10m+       1004[0m:[38;5;10m[49m   exact (W_domRangeDisjoint hfreshVars hfreshOps h hα (fun hmem => Nat.not_le.mpr hα (hctxFreeVars α hmem))).2
+[0m[K
+Updating: [38;5;141mStrata/Experiment/HM/Soundness.lean[0m
+[38;5;244m - Completed in 0.57s[0m
+[38;5;12m[1m [1.1][0m[0m
+[?25l[0m[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata-HM && lake build Strata.Experiment.HM.Soundness 2>&1 | tail -20[0m[38;5;244m (using tool: shell)[0m
+Purpose: Build the target module to verify the proof compiles
+
+  hv
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵h̵v̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Strata/Experiment/HM/Soundness.lean:942:8: declaration uses 'sorry'
+warning: Strata/Experiment/HM/Soundness.lean:967:54: This simp argument is unused:
+  List.nil_append
+
+Hint: Omit it from the simp argument list.
+  simp only [Subst.compose, Map.fmap, List.map_nil,̵ ̵L̵i̵s̵t̵.̵n̵i̵l̵_̵a̵p̵p̵e̵n̵d̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Strata/Experiment/HM/Soundness.lean:1004:9: Unknown identifier `W_domRangeDisjoint`
+warning: Strata/Experiment/HM/Soundness.lean:1259:8: declaration uses 'sorry'
+error: Lean exited with code 1
+Some required targets logged failures:
+- Strata.Experiment.HM.Soundness
+error: build failed
+[38;5;244m - Completed in 1.665s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: The error is "Unknown identifier `W_domRangeDisjoint`". This is because `W_domRangeDisjoint` is declared as `private`. I need to use a different approach - either inline the proof or use the same `fun_induction` pattern.
+
+Wait, but `W_domDisjoint` uses `W_domRangeDisjoint` and it compiles. Let me check if `W_domDisjoint` is in the same file and if `W_rangeDisjoint` is also in the same file.
+
+Looking at the context provided, both are in the same file. The issue might be ordering - `W_rangeDisjoint` appears before `W_domRangeDisjoint` in the file? Let me check.
+
+Actually, looking at the context more carefully:
+- `W_domRangeDisjoint` is declared as `private theorem`
+- `W_rangeDisjoint` comes BEFORE `W_domRangeDisjoint` in the file
+
+Wait no, let me re-read the context. The user provided the full file content. Let me trace the order:
+
+1. `W_rangeDisjoint` (line ~997) - currently sorry'd
+2. Then later comes `W_domRangeDisjoint` (private)
+3. Then `W_domDisjoint` which uses `W_domRangeDisjoint`
+
+So `W_rangeDisjoint` is BEFORE `W_domRangeDisjoint` in the file! That's why it can't see it.
+
+I need to either:
+1. Move `W_rangeDisjoint` after `W_domRangeDisjoint`
+2. Or prove it directly without using `W_domRangeDisjoint`
+
+Looking at the file structure, `W_domRangeDisjoint` is private and comes later. `W_domDisjoint` comes after `W_domRangeDisjoint` and uses it. But `W_rangeDisjoint` is placed before both.
+
+Let me check the actual file to see the exact ordering.
+
+[38;5;244m - Completed in 0.55s[0m
+[38;5;12m[1m [1.2][0m[0m
+[?25l[0m[?25l[0m[0mSearching: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m for pattern: [38;5;141mw_domrangedisjoint[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mFound 3 matches for pattern 'W_domRangeDisjoint' in /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: So `W_rangeDisjoint` is at line ~997, and `W_domRangeDisjoint` is at line 1072. `W_domDisjoint` is at line ~1250 and uses `W_domRangeDisjoint`.
+
+The cleanest fix: move `W_rangeDisjoint` to after `W_domRangeDisjoint`, next to `W_domDisjoint`. But the instructions say "Do not modify files outside the target file unless adding a helper lemma." - this is the target file, so I can rearrange within it.
+
+Actually, the simplest approach: just put `sorry` back and move the theorem after `W_domRangeDisjoint`. Let me look at the structure more carefully.
+
+Actually wait - looking at the file, `W_rangeDisjoint` is used by `W_domRangeDisjoint` (in the case5/app case, etc.). Let me check...
+
+Looking at the context code for `W_domRangeDisjoint`, I see it uses `unify_rangeDisjoint` but not `W_rangeDisjoint`. So `W_rangeDisjoint` is NOT a dependency of `W_domRangeDisjoint`.
+
+But `W_rangeDisjoint` IS used elsewhere - let me check if anything between line 997 and 1072 uses it.
+
+Looking at the context, between `W_rangeDisjoint` and `W_domRangeDisjoint` we have:
+- `freeVarsCtx_addVar_notin` (private)
+- `applyScheme_freeVars_subset` (private)
+- `fmap_values_mem` (private)
+- `freeVarsCtx_applyCtx_notin` (private)
+
+None of these use `W_rangeDisjoint`. So I can safely move `W_rangeDisjoint` to after `W_domRangeDisjoint`.
+
+Actually, the better approach: just move the sorry'd `W_rangeDisjoint` to right after `W_domDisjoint` (or right before it), and fill in the proof there. Let me do that.
+
+Wait, but I need to be careful. Let me check if `W_rangeDisjoint` is used between its current position and where I'd move it. Let me search for uses.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mW_rangeDisjoint[0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Good - `W_rangeDisjoint` is only defined, never referenced elsewhere in the file. So I can safely move it. Let me:
+
+1. Remove the current `W_rangeDisjoint` definition (lines 996-1004)
+2. Insert it after `W_domDisjoint` with the correct proof
+
+Let me see the exact lines around `W_domDisjoint`.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m993[0m to [38;5;141m1010[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m972 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m1240[0m to [38;5;141m1265[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1331 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mNow I'll remove the forward declaration and place the proved theorem after [38;5;10mW_domDisjoint[0m:[0m[0m
+[?25l[0m[0mI'll modify the following file: [38;5;141mStrata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: write)[0m
+Purpose: Remove forward-declared W_rangeDisjoint (will place it after W_domRangeDisjoint)
+
+[49m[38;5;9m-  996     [0m:[38;5;9m[49m /-- W's output substitution range does not mention variables below the input counter. -/
+[0m[49m[38;5;9m-  997     [0m:[38;5;9m[49m theorem W_rangeDisjoint
+[0m[49m[38;5;9m-  998     [0m:[38;5;9m[49m     (hfreshVars : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n)
+[0m[49m[38;5;9m-  999     [0m:[38;5;9m[49m     (hfreshOps : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, α < n)
+[0m[49m[38;5;9m- 1000     [0m:[38;5;9m[49m     (hctxFreeVars : ∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α)
+[0m[49m[38;5;9m- 1001     [0m:[38;5;9m[49m     (h : W Γ e n = .ok (S, ae, n')) :
+[0m[49m[38;5;9m- 1002     [0m:[38;5;9m[49m     ∀ α, α < n → α ∉ substFreeVars S := by
+[0m[49m[38;5;9m- 1003     [0m:[38;5;9m[49m   intro α hα
+[0m[49m[38;5;9m- 1004     [0m:[38;5;9m[49m   exact (W_domRangeDisjoint hfreshVars hfreshOps h hα (fun hmem => Nat.not_le.mpr hα (hctxFreeVars α hmem))).2
+[0m[49m[38;5;9m- 1005     [0m:[38;5;9m[49m 
+[0m[49m[39m  1006, 996[0m:[39m[49m ---------------------------------------------------------------------
+[0m[49m[39m  1007, 997[0m:[39m[49m -- Helpers for W_domDisjoint: freeVarsCtx under addVar / applyCtx
+[0m[49m[39m  1008, 998[0m:[39m[49m ---------------------------------------------------------------------
+[0m[K
+Updating: [38;5;141mStrata/Experiment/HM/Soundness.lean[0m
+[38;5;244m - Completed in 0.58s[0m
+[38;5;12m[1m [1.3][0m[0m
+[?25l[0m[?25l[0m[0mI'll modify the following file: [38;5;141mStrata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: write)[0m
+Purpose: Insert W_rangeDisjoint after W_domDisjoint where W_domRangeDisjoint is visible
+
+[49m[39m  1244, 1244[0m:[39m[49m   exact (W_domRangeDisjoint hfreshVars hfreshOps h hα (fun hmem => Nat.not_le.mpr hα (hctxFreeVars α hmem))).1
+[0m[49m[38;5;10m+       1245[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+       1246[0m:[38;5;10m[49m /-- W's output substitution range does not mention variables below the input counter. -/
+[0m[49m[38;5;10m+       1247[0m:[38;5;10m[49m theorem W_rangeDisjoint
+[0m[49m[38;5;10m+       1248[0m:[38;5;10m[49m     (hfreshVars : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n)
+[0m[49m[38;5;10m+       1249[0m:[38;5;10m[49m     (hfreshOps : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, α < n)
+[0m[49m[38;5;10m+       1250[0m:[38;5;10m[49m     (hctxFreeVars : ∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α)
+[0m[49m[38;5;10m+       1251[0m:[38;5;10m[49m     (h : W Γ e n = .ok (S, ae, n')) :
+[0m[49m[38;5;10m+       1252[0m:[38;5;10m[49m     ∀ α, α < n → α ∉ substFreeVars S := by
+[0m[49m[38;5;10m+       1253[0m:[38;5;10m[49m   intro α hα
+[0m[49m[38;5;10m+       1254[0m:[38;5;10m[49m   exact (W_domRangeDisjoint hfreshVars hfreshOps h hα (fun hmem => Nat.not_le.mpr hα (hctxFreeVars α hmem))).2
+[0m[49m[38;5;10m+       1255[0m:[38;5;10m[49m 
+[0m[49m[39m  1245, 1256[0m:[39m[49m ---------------------------------------------------------------------
+[0m[K
+Updating: [38;5;141mStrata/Experiment/HM/Soundness.lean[0m
+[38;5;244m - Completed in 0.58s[0m
+[38;5;12m[1m [1.4][0m[0m
+[?25l[0m[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata-HM && lake build Strata.Experiment.HM.Soundness 2>&1 | tail -20[0m[38;5;244m (using tool: shell)[0m
+Purpose: Build to verify the proof compiles
+
+  simp ̵[̵h̵v̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Strata/Experiment/HM/Soundness.lean:665:12: This simp argument is unused:
+  hv
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵h̵v̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Strata/Experiment/HM/Soundness.lean:942:8: declaration uses 'sorry'
+warning: Strata/Experiment/HM/Soundness.lean:967:54: This simp argument is unused:
+  List.nil_append
+
+Hint: Omit it from the simp argument list.
+  simp only [Subst.compose, Map.fmap, List.map_nil,̵ ̵L̵i̵s̵t̵.̵n̵i̵l̵_̵a̵p̵p̵e̵n̵d̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Strata/Experiment/HM/Soundness.lean:1260:8: declaration uses 'sorry'
+Build completed successfully (16 jobs).
+[38;5;244m - Completed in 1.815s[0m
+[38;5;12m[1m [1.5][0m[0m
+[?25l[0m[38;5;141m> [0mBuild succeeds. The remaining [38;5;10msorry[0m warnings are for [38;5;10mW_tyVarsBounded_weak[0m (line 942) and [38;5;10mW_ctxCompat[0m (line 1260), which were already sorry'd before my change. Now let me write the hint file:[0m[0m
+[?25l[0m[0mI'll create the following file: [38;5;141m/local/home/rnagasam/Strata-HM/hints/__W_rangeDisjoint_____was_proved__now_sorry_d_due_to_added_preconditions__Old_proof_in_git_history_.md[0m[38;5;244m (using tool: write)[0m
+
+[49m[38;5;10m+     1[0m:[38;5;10m[49m INFORMAL PROOF:
+[0m[49m[38;5;10m+     2[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     3[0m:[38;5;10m[49m Goal: If W Γ e n = .ok (S, ae, n') with the standard freshness preconditions on Γ and n, then for every α < n, α does not appear in the free variables of the range of S (i.e., α ∉ substFreeVars S).
+[0m[49m[38;5;10m+     4[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     5[0m:[38;5;10m[49m Approach: Direct corollary of the private helper `W_domRangeDisjoint`, which proves both domain and range disjointness simultaneously by structural induction on W. We simply project the second component (.2) of the conjunction.
+[0m[49m[38;5;10m+     6[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     7[0m:[38;5;10m[49m Steps:
+[0m[49m[38;5;10m+     8[0m:[38;5;10m[49m 1. Introduce α and the hypothesis hα : α < n.
+[0m[49m[38;5;10m+     9[0m:[38;5;10m[49m 2. Derive α ∉ Scheme.freeVarsCtx Γ from hα and hctxFreeVars (since hctxFreeVars says free vars of Γ are ≥ n, but α < n).
+[0m[49m[38;5;10m+    10[0m:[38;5;10m[49m 3. Apply W_domRangeDisjoint with hfreshVars, hfreshOps, h, hα, and the derived context-freshness fact.
+[0m[49m[38;5;10m+    11[0m:[38;5;10m[49m 4. Project .2 from the resulting conjunction (S.find? α = none ∧ α ∉ substFreeVars S).
+[0m[49m[38;5;10m+    12[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    13[0m:[38;5;10m[49m Key tactics likely needed: intro, exact, .2 projection, Nat.not_le.mpr
+[0m[49m[38;5;10m+    14[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    15[0m:[38;5;10m[49m Note: The theorem had to be moved after W_domRangeDisjoint in the file since that helper is private and must be in scope.
+[0m[K
+Creating: [38;5;141m/local/home/rnagasam/Strata-HM/hints/__W_rangeDisjoint_____was_proved__now_sorry_d_due_to_added_preconditions__Old_proof_in_git_history_.md[0m
+[38;5;244m - Completed in 0.55s[0m
+[38;5;12m[1m [1.6][0m[0m
+[?25l[0m[38;5;141m> [0mDONE: W_rangeDisjoint[0m[0m
+[0m[0m
+The proof is a direct corollary of the already-proved [38;5;10mW_domRangeDisjoint[0m. The key issue was that [38;5;10mW_rangeDisjoint[0m was positioned before [38;5;10mW_domRangeDisjoint[0m (which is [38;5;10mprivate[0m) in the file, so it couldn't see it. I:[0m[0m
+[0m[0m
+1. Removed the sorry'd forward declaration from its original position[0m[0m
+2. Placed the proved theorem right after [38;5;10mW_domDisjoint[0m, where [38;5;10mW_domRangeDisjoint[0m is in scope[0m[0m
+3. The proof is identical in structure to [38;5;10mW_domDisjoint[0m but projects [38;5;10m.2[0m (range disjointness) instead of [38;5;10m.1[0m (domain disjointness)[0m[0m[38;5;12m[1m✓ Created checkpoint 1
+
+[0m[0m
+[38;5;8m
+ ▸ Credits: 7.85 • Time: 1m 59s
+
+[0m[1G[0m[0m[?25h
+Exit code: 0

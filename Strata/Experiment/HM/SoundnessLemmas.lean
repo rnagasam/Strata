@@ -224,6 +224,9 @@ theorem Subst.id_apply (τ : Ty) : Subst.id.apply τ = τ := by
   cases σ; simp
   apply Subst.id_apply
 
+@[simp] theorem Subst.applyScheme_vars (S : Subst) (σ : Scheme) :
+    (S.applyScheme σ).vars = σ.vars := rfl
+
 @[simp] theorem Map.fmap_id' {f : β → β} (hf : ∀ x, f x = x) (m : Map α β) :
     m.fmap f = m := by
   induction m with

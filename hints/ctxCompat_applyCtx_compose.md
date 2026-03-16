@@ -1,0 +1,38 @@
+INFORMAL PROOF:
+
+Goal: Given `ae.ctxCompat (S₂.applyCtx (S₁.applyCtx Γ))`, show `ae.ctxCompat ((S₂.compose S₁).applyCtx Γ)`, under the hypotheses that for every scheme σ bound in Γ (in both vars and ops), the bound variables of σ are (1) not in the domain of S₁ (`hdomV`/`hdomO`) and (2) not in the free variables of S₁'s range (`hrangeV`/`hrangeO`).
+
+Approach: Structural induction on `ae`. The only non-trivial cases are `fvar` and `op`, where `ctxCompat` requires finding a scheme in the context and showing an instance-of relationship. The core sub-lemma is: `S₂.applyScheme (S₁.applyScheme σ) = (S₂.compose S₁).applyScheme σ` when σ's bound vars are disjoint from S₁'s domain and range.
+
+Steps:
+1. Induct on `ae`. Cases `bvar`, `const` are trivial (ctxCompat is True). Cases `app`, `abs`, `ite`, `eq`, `quant` follow directly from the induction hypotheses since ctxCompat distributes structurally.
+
+2. For `fvar t x`: The hypothesis gives `∃ σ', (S₂.applyCtx (S₁.applyCtx Γ)).vars.find? x = some σ' ∧ σ'.isInstanceOf t`. Unfolding `applyCtx` twice, `σ' = S₂.applyScheme (S₁.applyScheme σ₀)` where `Γ.vars.find? x = some σ₀`. The goal needs `∃ σ'', ((S₂.compose S₁).applyCtx Γ).vars.find? x = some σ'' ∧ σ''.isInstanceOf t`, i.e. `σ'' = (S₂.compose S₁).applyScheme σ₀`. So it suffices to show `S₂.applyScheme (S₁.applyScheme σ₀) = (S₂.compose S₁).applyScheme σ₀`.
+
+3. Key sub-lemma — `applyScheme` composes under disjointness:
+   - `S₁.applyScheme σ₀ = ⟨σ₀.vars, S₁'.apply σ₀.body⟩` where `S₁' = S₁.filter (fun p => p.1 ∉ σ₀.vars)`.
+   - `S₂.applyScheme (S₁.applyScheme σ₀) = ⟨σ₀.vars, S₂'.apply (S₁'.apply σ₀.body)⟩` where `S₂' = S₂.filter (fun p => p.1 ∉ σ₀.vars)`.
+   - `(S₂.compose S₁).applyScheme σ₀ = ⟨σ₀.vars, C'.apply σ₀.body⟩` where `C' = (S₂.compose S₁).filter (fun p => p.1 ∉ σ₀.vars)`.
+   - The vars components are equal (both σ₀.vars).
+   - For the body: need `S₂'.apply (S₁'.apply σ₀.body) = C'.apply σ₀.body`.
+   - By `hdomV`, `S₁.find? α = none` for α ∈ σ₀.vars, so filtering bound vars from S₁ is vacuous. Thus `S₁'.apply σ₀.body = S₁.apply σ₀.body` (use `Subst.apply_filter_eq_of_dom`).
+   - By `hrangeV`, bound vars of σ₀ don't appear in S₁'s range, so `S₁.apply σ₀.body` introduces no new occurrences of bound vars. Therefore `S₂'.apply (S₁.apply σ₀.body) = S₂.apply (S₁.apply σ₀.body)` (filter is vacuous on the result, use `Subst.apply_filter_eq` with the fact that bound vars are absent from `S₁.apply σ₀.body`).
+   - By `Subst.apply_compose`, `S₂.apply (S₁.apply σ₀.body) = (S₂.compose S₁).apply σ₀.body`.
+   - Similarly, `C'.apply σ₀.body = (S₂.compose S₁).apply σ₀.body` since filtering the composed substitution by bound vars is vacuous (bound vars are not in S₁'s domain, so they only appear in the composed substitution via S₂ entries, but those entries for bound vars would need to be shown irrelevant to the body — alternatively, use `Subst.apply_filter_eq_of_dom` after showing `(S₂.compose S₁).find? α = none` for α ∈ σ₀.vars, which follows from `S₁.find? α = none` and the compose definition `(S₁.fmap (S₂.apply ·)) ++ S₂`).
+   - Actually: `(S₂.compose S₁).find? α` for α ∈ σ₀.vars: since `S₁.find? α = none`, the fmap part yields none for α, so we fall through to `S₂.find? α`. This is NOT necessarily none. So we need a different argument for the composed side.
+   - Better approach: show both sides equal `S₂.apply (S₁.apply σ₀.body)` directly. LHS = `S₂'.apply (S₁'.apply σ₀.body)` = `S₂.apply (S₁.apply σ₀.body)` by the filter-vacuous arguments above. RHS = `C'.apply σ₀.body`. For RHS, we need that bound vars don't appear free in σ₀.body OR that the compose handles them correctly. Since bound vars may appear in σ₀.body, we need: for any var v free in σ₀.body, `C'.find? v = (S₂.compose S₁).find? v`. This holds when v ∉ σ₀.vars (filter preserves non-bound lookups). And for v ∈ σ₀.vars ∩ freeVars(body): `C'.find? v = none` (filtered out) and `(S₂.compose S₁).find? v` may be non-none via S₂. But `S₁.find? v = none` so `(S₂.compose S₁).apply (Ty.var v) = S₂.apply (Ty.var v)`. Meanwhile `S₁'.apply (Ty.var v) = Ty.var v` (filtered out since v ∈ vars) and then `S₂'.apply (Ty.var v) = Ty.var v` (also filtered). So LHS maps v to v, but RHS via compose maps v to S₂.apply(v). These differ unless S₂ also doesn't touch v.
+   - This reveals we likely need an additional condition on S₂, OR the preconditions are sufficient because the `hrangeV` condition on S₁ combined with the structure of W ensures this. Looking at the existing counterexample file for clues...
+   - Re-examining: the preconditions are on S₁ only. The key insight is that `ctxCompat` only looks at the *result* of scheme lookups, not the raw body. The hypothesis already tells us `ae.ctxCompat (S₂.applyCtx (S₁.applyCtx Γ))`, so for `fvar t x`, we have `(S₂.applyScheme (S₁.applyScheme σ₀)).isInstanceOf t`. We need `((S₂.compose S₁).applyScheme σ₀).isInstanceOf t`. Since `isInstanceOf` is existential (∃ substitution opening to mono t), we can potentially construct a different witness. The two schemes have the same vars but possibly different bodies. We need to relate their instances.
+   - Cleaner approach: Factor through `Subst.applyScheme_compose_eq` showing the two applyScheme results are equal under the disjointness conditions. The body equality `S₂'.apply (S₁'.apply σ₀.body) = C'.apply σ₀.body` can be shown variable-by-variable. For v ∉ σ₀.vars: both sides apply the full (unfiltered) substitution. For v ∈ σ₀.vars: LHS leaves v alone (both filters remove it), and C' also removes it, so both sides leave v alone. This works!
+   - Formally: for v ∈ σ₀.vars, `S₁'.find? v = none` (filtered out) so `S₁'.apply (Ty.var v) = Ty.var v`, then `S₂'.find? v = none` so `S₂'.apply (Ty.var v) = Ty.var v`. And `C'.find? v = none` so `C'.apply (Ty.var v) = Ty.var v`. Equal.
+   - For v ∉ σ₀.vars, `S₁'.find? v = S₁.find? v` and `C'.find? v = (S₂.compose S₁).find? v`. Then `S₂'.apply (S₁.apply (Ty.var v))`: if `S₁.find? v = none`, both sides give `S₂'.apply (Ty.var v)`. Since v ∉ σ₀.vars, `S₂'.find? v = S₂.find? v`, so this equals `S₂.apply (Ty.var v) = (S₂.compose S₁).apply (Ty.var v) = C'.apply (Ty.var v)`. If `S₁.find? v = some τ`, then `S₂'.apply τ` vs `C'.apply (Ty.var v)`. `C'.find? v = (S₂.compose S₁).find? v = some (S₂.apply τ)` (since S₁.find? v = some τ). And `S₂'.apply τ`: we need this equals `S₂.apply τ`. This requires that bound vars of σ₀ don't appear free in τ. Since τ is in S₁'s range and `hrangeV` says bound vars of σ₀ are not in `substFreeVars S₁`, bound vars don't appear in any value of S₁, including τ. So `S₂'.apply τ = S₂.apply τ` by `Subst.apply_filter_eq`. Done!
+
+4. For `op t f`: Identical argument using `Γ.ops` and `hdomO`/`hrangeO`.
+
+Key tactics likely needed:
+- `induction ae` for structural induction
+- `simp [AExpr.ctxCompat, Subst.applyCtx, Subst.applyScheme]` to unfold definitions
+- A helper lemma `Subst.applyScheme_compose_eq` proving `S₂.applyScheme (S₁.applyScheme σ) = (S₂.compose S₁).applyScheme σ` under the four disjointness conditions (dom and range of S₁ disjoint from σ.vars). This is the critical factored-out lemma.
+- Inside that helper: `Subst.apply_filter_eq_of_dom` to show `S₁' = S₁` on the body (domain disjointness), `Subst.apply_filter_eq` to show `S₂' = S₂` on `S₁.apply body` (range disjointness ensures no bound vars in result), `Subst.apply_compose` for the final equality, and `filter_find?_none_of_mem` / `filter_find?_eq_of_notin` for pointwise filter reasoning.
+- `Subst.applyCtx_vars_find?` and `Map.find?_fmap` for context lookups
+- `Subst.apply_compose` for `S₂.apply (S₁.apply τ) = (S₂.compose S₁).apply τ`

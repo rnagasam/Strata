@@ -1,0 +1,580 @@
+[32mAll tools are now trusted ([0m[31m![0m[32m). Kiro will execute tools without asking for confirmation.[0m
+Agents can sometimes do unexpected things so understand the risks.
+
+Learn more at [38;5;141mhttps://kiro.dev/docs/cli/chat/security/#using-tools-trust-all-safely[0m
+
+
+[38;5;12m[1m📷 Checkpoints are enabled! (took 0.42s)
+
+[0m
+[38;5;252m[0m[?25l[38;5;141m> [0m[0m[0m
+[0m[0m
+I need to analyze the [38;5;10mW_domDisjoint[0m lemma and produce an informal proof. Let me first understand the codebase structure and the [38;5;10mW[0m function.[0m[0m
+[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: The lemma to prove is:
+
+```
+theorem W_domDisjoint (h : W Γ e n = .ok (S, ae, n')) :
+    ∀ α, α < n → S.find? α = none
+```
+
+This says: if W succeeds with input counter `n`, then the output substitution `S` does not map any variable below `n`.
+
+This is a "sorry'd helper needed by cases 5–8" — meaning it's used in the main `W_ctxCompat` proof for the app, ite, eq, and quant cases.
+
+The proof should proceed by structural induction on `W` (using `fun_induction W Γ e n`), mirroring the pattern of `W_mono`.
+
+Let me look at the W function to understand each case, and also look at what `unify_domDisjoint` gives us.
+
+Let me examine the W function definition and the relevant types.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[?25l[0m[0mSearching for symbols matching: [38;5;141m"W"[0m [[38;5;12mtype=function[0m] in [38;5;244m/local/home/rnagasam/Strata-HM[0m[38;5;244m (using tool: code)[0mSearching for symbols matching: [38;5;141m"AlgorithmW"[0m in [38;5;244m/local/home/rnagasam/Strata-HM[0m[38;5;244m (using tool: code)[0m
+
+⠋ Loading...
+⠙ Loading...
+⠹ Loading...[2K[1G[1A[?25l
+  1. [38;5;12mMethod[0m [38;5;141mWriteLine[0m at [38;5;141mTools/BoogieToStrata/Source/StrataGenerator.cs[0m:[38;5;244m273:5
+[0m  2. [38;5;12mMethod[0m [38;5;141mWriteFormals[0m at [38;5;141mTools/BoogieToStrata/Source/StrataGenerator.cs[0m:[38;5;244m1397:5
+[0m  3. [38;5;12mMethod[0m [38;5;141mWriteText[0m at [38;5;141mTools/BoogieToStrata/Source/StrataGenerator.cs[0m:[38;5;244m277:5
+[0m  4. [38;5;12mMethod[0m [38;5;141mWriteVariableTypes[0m at [38;5;141mTools/BoogieToStrata/Source/StrataGenerator.cs[0m:[38;5;244m1410:5
+[0m  5. [38;5;12mMethod[0m [38;5;141mWriteProcedureHeader[0m at [38;5;141mTools/BoogieToStrata/Source/StrataGenerator.cs[0m:[38;5;244m1339:5
+[0m  [38;5;244m(15 more items found)
+[0m[38;5;244m - Completed in 0.169s[0m
+
+
+
+⠋ Loading...
+⠙ Loading...[2K[1G[1A[?25l
+No symbols found (scoped to: /local/home/rnagasam/Strata-HM)
+[38;5;244m - Completed in 0.88s[0m
+
+[?25l[0m[?25l[?25l[0m[0mSearching for files: [38;5;141m**/AlgorithmW.lean[0m[38;5;244m (using tool: glob)[0mSearching for files: [38;5;141m**/HM/*.lean[0m[38;5;244m (using tool: glob)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 files[0m under current directory
+[38;5;244m - Completed in 0.15s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m12 files[0m under current directory
+[38;5;244m - Completed in 0.14s[0m
+
+[?25l[0m[?25l[0m[0mGetting symbols from: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/AlgorithmW.lean[0m [[38;5;12mtop_level=true[0m][38;5;244m (using tool: code)[0m
+
+⠋ Loading...[2K[1G[1A[?25l
+Failed to get document symbols: [38;5;9mUnsupported file extension: lean
+[0m[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/AlgorithmW.lean[0m, all lines[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m3539 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/AlgorithmW.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mBatch fs_read operation with [38;5;141m4[0m operations[38;5;244m (using tool: read)[0m
+
+↱ Operation 1: Searching: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean[0m for pattern: [38;5;141mdef compose[0m
+↱ Operation 2: Searching: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean[0m for pattern: [38;5;141mfind\?.*compose\|compose.*find[0m
+↱ Operation 3: Searching: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean[0m for pattern: [38;5;141msubst.id[0m
+↱ Operation 4: Searching: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Unify.lean[0m for pattern: [38;5;141mdef unify[0m
+[38;5;10m ✓ [0mFound 0 matches for pattern 'def compose' in /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean
+
+[38;5;10m ✓ [0mFound 0 matches for pattern 'find\?.*compose\|compose.*find' in /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean
+
+[38;5;10m ✓ [0mFound 1 matches for pattern 'Subst.id' in /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean
+
+[38;5;10m ✓ [0mFound 5 matches for pattern 'def unify' in /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Unify.lean
+
+ ⋮ 
+
+[38;5;244m- [0mSummary: 4 operations processed, 4 successful, 0 failed
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mBatch fs_read operation with [38;5;141m2[0m operations[38;5;244m (using tool: read)[0m
+
+↱ Operation 1: Searching: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean[0m for pattern: [38;5;141mcompose[0m
+↱ Operation 2: Searching: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Ty.lean[0m for pattern: [38;5;141mdef map[0m
+[38;5;10m ✓ [0mFound 2 matches for pattern 'compose' in /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean
+
+[38;5;10m ✓ [0mFound 0 matches for pattern 'def Map' in /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Ty.lean
+
+ ⋮ 
+
+[38;5;244m- [0mSummary: 2 operations processed, 2 successful, 0 failed
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mBatch fs_read operation with [38;5;141m3[0m operations[38;5;244m (using tool: read)[0m
+
+↱ Operation 1: Searching: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean[0m for pattern: [38;5;141mfind\?_id\|find\?.*subst.id\|subst.id.*find[0m
+↱ Operation 2: Searching: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean[0m for pattern: [38;5;141mcompose_assoc\|find\?_compose\|compose.*find[0m
+↱ Operation 3: Searching: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean[0m for pattern: [38;5;141mfind\?_append[0m
+[38;5;10m ✓ [0mFound 0 matches for pattern 'find\?_id\|find\?.*Subst.id\|Subst.id.*find' in /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean
+
+[38;5;10m ✓ [0mFound 0 matches for pattern 'compose_assoc\|find\?_compose\|compose.*find' in /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean
+
+[38;5;10m ✓ [0mFound 0 matches for pattern 'find\?_append' in /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean
+
+ ⋮ 
+
+[38;5;244m- [0mSummary: 3 operations processed, 3 successful, 0 failed
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean[0m, all lines[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m2911 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mBatch fs_read operation with [38;5;141m2[0m operations[38;5;244m (using tool: read)[0m
+
+↱ Operation 1: Searching: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m for pattern: [38;5;141mw_domdisjoint[0m
+↱ Operation 2: Searching: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/SoundnessLemmas.lean[0m for pattern: [38;5;141mw_domdisjoint\|domdisjoint\|find\?_compose[0m
+[38;5;10m ✓ [0mFound 6 matches for pattern 'W_domDisjoint' in /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+
+[38;5;10m ✓ [0mFound 0 matches for pattern 'W_domDisjoint\|domDisjoint\|find\?_compose' in /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/SoundnessLemmas.lean
+
+ ⋮ 
+
+[38;5;244m- [0mSummary: 2 operations processed, 2 successful, 0 failed
+[38;5;244m - Completed in 0.53s[0m
+[38;5;12m[1m [1.1][0m[0m
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I understand the structure. Let me analyze `W_domDisjoint`:
+
+```
+theorem W_domDisjoint (h : W Γ e n = .ok (S, ae, n')) :
+    ∀ α, α < n → S.find? α = none
+```
+
+The proof proceeds by `fun_induction W Γ e n`, matching the pattern of `W_mono`.
+
+For each case of `W`:
+
+**Case 1 (fvar):** S = Subst.id = []. `[].find? α = none` trivially.
+
+**Case 2 (op):** Same as fvar, S = Subst.id.
+
+**Case 3 (const):** S = Subst.id.
+
+**Case 4 (abs):** W is called on (Γ.addVar x (.mono (Ty.var n))) with counter n+1, yielding S₁. The output S = S₁. By IH, ∀ α < n+1, S₁.find? α = none. Since α < n implies α < n+1, done.
+
+**Case 5 (app):** 
+- W Γ e₁ n = (S₁, ae₁, n₁)
+- W (S₁.applyCtx Γ) e₂ n₁ = (S₂, ae₂, n₂)
+- unify (S₂.apply ae₁.tyOf) (.arrow ae₂.tyOf (Ty.var n₂)) = S₃
+- Output S = S₃.compose (S₂.compose S₁)
+
+Need: ∀ α < n, (S₃.compose (S₂.compose S₁)).find? α = none.
+
+By IH₁: ∀ α < n, S₁.find? α = none
+By IH₂: ∀ α < n₁, S₂.find? α = none. Since n ≤ n₁ (W_mono), ∀ α < n, S₂.find? α = none.
+By unify_domDisjoint: need α not free in either unify input.
+  - S₂.apply ae₁.tyOf: free vars come from ae₁.tyOf (≥ n by W_tyVarsBounded) and S₂'s range. By W_rangeDisjoint on S₂, vars < n₁ not in range. Since α < n < n₁, α not in S₂'s range. And ae₁.tyOf's free vars are ≥ n. So after applying S₂, the free vars are either from ae₁.tyOf (≥ n) or from S₂'s range (≥ n₁). Either way ≥ n, so α < n is not free.
+  - .arrow ae₂.tyOf (Ty.var n₂): ae₂.tyOf has free vars ≥ n₁ (by W_tyVarsBounded on second call), and n₂ ≥ n₁ ≥ n. So α < n is not free.
+
+So S₃.find? α = none.
+
+For compose: (S₃.compose (S₂.compose S₁)).find? α. 
+compose S₂ S₁ = (S₁.fmap (S₂.apply ·)) ++ S₂
+find? in append: first check S₁.fmap, then S₂.
+
+Actually, I need to think about what `find?` on a compose looks like. 
+
+`Subst.compose S₂ S₁ = (S₁.fmap (S₂.apply ·)) ++ S₂`
+
+`Map.find?` on `(S₁.fmap f) ++ S₂` at key α:
+- First searches S₁.fmap f, which has the same keys as S₁ but with mapped values
+- If S₁.find? α = some v, then (S₁.fmap f).find? α = some (f v) = some (S₂.apply v)
+- If S₁.find? α = none, then falls through to S₂.find? α
+
+So (S₃.compose (S₂.compose S₁)).find? α:
+- First check (S₂.compose S₁).fmap (S₃.apply ·) at α
+  - This has same keys as S₂.compose S₁
+  - (S₂.compose S₁).find? α: first check S₁.fmap (S₂.apply ·) at α, which has same keys as S₁. S₁.find? α = none (by IH₁). Then check S₂.find? α = none (by IH₂ + monotonicity). So (S₂.compose S₁).find? α = none.
+  - So (S₂.compose S₁).fmap (S₃.apply ·).find? α = none.
+- Then check S₃.find? α = none (by unify_domDisjoint).
+- Result: none. ✓
+
+Wait, I need a lemma about `find?` on `compose`. Let me check if there's `Map.find?_append'` or similar.
+
+Actually, looking at the code, `Map.find?_append'` is used in `apply_filter_compose_eq_var`. Let me check what's available.
+
+The key insight is:
+- `Subst.compose S₂ S₁ = (S₁.fmap (S₂.apply ·)) ++ S₂`
+- `find?` on `A ++ B` first searches A, then B
+- `find?` on `S.fmap f` has same keys as `find?` on S (just maps the value)
+
+So `(S₂.compose S₁).find? α = none` iff `S₁.find? α = none ∧ S₂.find? α = none`.
+
+Actually I need to be more careful. `S₁.fmap f` maps values but keeps keys. So `(S₁.fmap f).find? α = (S₁.find? α).map f`. If `S₁.find? α = none`, then `(S₁.fmap f).find? α = none`, and we fall through to `S₂.find? α`.
+
+So the proof pattern for compose cases is: show each component substitution doesn't map α, then conclude the compose doesn't either.
+
+I need a helper lemma: `find?_compose_none`: if `S₁.find? α = none` and `S₂.find? α = none`, then `(S₂.compose S₁).find? α = none`.
+
+Or maybe there's already `Map.find?_append'` and `Map.find?_fmap'` available. Looking at the code, `Map.find?_append'` and `Map.find?_fmap'` are used in `apply_filter_compose_eq_var`.
+
+OK so the informal proof structure is clear. Let me write it up.
+
+For each case:
+1. fvar/op/const: S = Subst.id = [], trivial
+2. abs: S = S₁ from recursive call with counter n+1. IH gives ∀ α < n+1, S₁.find? α = none. Since α < n → α < n+1, done.
+3. app: S = S₃ ∘ (S₂ ∘ S₁). IH₁ gives S₁.find? α = none for α < n. IH₂ gives S₂.find? α = none for α < n₁, hence for α < n. unify_domDisjoint gives S₃.find? α = none (need to show α not free in unify inputs). Then compose_find?_none gives the result.
+4. ite: Similar but with 5 substitutions composed.
+5. eq: Similar to app.
+6. quant: S = S₂ ∘ S₁. Similar to abs + unify.
+
+Actually, wait. For the unify cases, I need `unify_domDisjoint` which requires showing α is not free in either input to unify. This requires `W_tyVarsBounded` and `W_rangeDisjoint`. But those are also sorry'd! 
+
+Hmm, but the task says "Sorry'd helper needed by cases 5–8." So I think the task is just to prove `W_domDisjoint` itself, and it can use the other sorry'd helpers (`W_rangeDisjoint`, `W_tyVarsBounded`, `unify_domDisjoint`, `unify_rangeDisjoint`).
+
+Actually wait, looking more carefully at the problem statement: "Sorry'd helper needed by cases 5–8" — this means W_domDisjoint is a sorry'd helper that is needed by cases 5–8 of W_ctxCompat. The task is to prove W_domDisjoint.
+
+But W_domDisjoint itself needs to handle all cases of W, including cases 5-8 (app, ite, eq, quant). For those cases, it needs unify_domDisjoint (also sorry'd) and potentially W_rangeDisjoint and W_tyVarsBounded (also sorry'd).
+
+Since the task is to write an informal proof, I should describe the proof strategy and note which sorry'd lemmas it depends on.
+
+Actually, let me reconsider. For W_domDisjoint, in the compose cases, I need:
+- For app (case 5): S = S₃ ∘ (S₂ ∘ S₁)
+  - S₁.find? α = none by IH
+  - S₂.find? α = none by IH (α < n ≤ n₁)
+  - S₃.find? α = none by unify_domDisjoint, which needs α ∉ freeVars of both unify inputs
+    - Input 1: S₂.apply ae₁.tyOf — need α not free here
+    - Input 2: .arrow ae₂.tyOf (Ty.var n₂) — need α not free here
+
+For input 2: ae₂.tyOf has free vars ≥ n₁ (by W_tyVarsBounded on second W call), and n₂ ≥ n₁ ≥ n. So α < n means α is not free.
+
+For input 1: S₂.apply ae₁.tyOf. The free vars of S₂.apply τ are a subset of (freeVars of τ that S₂ doesn't map) ∪ (freeVars of S₂'s range for vars that S₂ does map). 
+- ae₁.tyOf has free vars ≥ n (by W_tyVarsBounded on first W call)
+- For vars ≥ n that S₂ maps, the range has free vars... we need W_rangeDisjoint to say vars < n₁ aren't in S₂'s range. Since α < n < n₁, α is not in S₂'s range.
+- For vars ≥ n that S₂ doesn't map, they stay as-is, and they're ≥ n > α.
+
+So we need both W_tyVarsBounded and W_rangeDisjoint. These are also sorry'd but that's fine — the informal proof just needs to describe the reasoning.
+
+Actually, I realize there might be a simpler approach. Let me think about whether we can avoid W_rangeDisjoint and W_tyVarsBounded.
+
+Hmm, actually for the compose, we need:
+`(S₃.compose (S₂.compose S₁)).find? α = none`
+
+Using the definition of compose and Map.find?_append':
+`(S₂.compose S₁).find? α = none` iff `(S₁.fmap (S₂.apply ·)).find? α = none ∧ S₂.find? α = none`
+iff `S₁.find? α = none ∧ S₂.find? α = none` (since fmap preserves keys)
+
+Similarly for the outer compose.
+
+So actually, for the domain disjointness of a compose, we just need domain disjointness of each component! We don't need anything about ranges or type variable bounds.
+
+Wait, that's much simpler! Let me verify:
+
+`(S₃.compose (S₂.compose S₁)).find? α`:
+- compose S₃ X = (X.fmap (S₃.apply ·)) ++ S₃
+- So find? α in ((S₂.compose S₁).fmap (S₃.apply ·)) ++ S₃
+- First check (S₂.compose S₁).fmap (S₃.apply ·) at α
+  - This has same keys as S₂.compose S₁
+  - If (S₂.compose S₁).find? α = none, then this is none
+  - (S₂.compose S₁) = (S₁.fmap (S₂.apply ·)) ++ S₂
+  - find? α: first check S₁.fmap at α (same keys as S₁), if S₁.find? α = none, check S₂.find? α
+  - Both none by IH₁ and IH₂
+- Then check S₃.find? α
+
+For S₃: S₃ comes from unify. We need unify_domDisjoint, which requires α not free in either input.
+
+Hmm, so we still need to show α is not free in the unify inputs. But wait — for the domain disjointness of the compose, we only need:
+1. S₁.find? α = none (IH)
+2. S₂.find? α = none (IH + monotonicity)
+3. S₃.find? α = none (unify_domDisjoint)
+
+For (3), we need α not free in the unify inputs. This does require W_tyVarsBounded and W_rangeDisjoint (or at least some way to bound the free vars).
+
+Hmm, but actually there's a subtlety. `unify_domDisjoint` says: if α is not free in either input type, then the output substitution doesn't map α. This is a property of unification — it only introduces mappings for variables that appear in the input types.
+
+So for case 5 (app), unify inputs are:
+- `S₂.apply ae₁.tyOf` 
+- `.arrow ae₂.tyOf (Ty.var n₂)`
+
+We need α (< n) not free in either. For the second: ae₂.tyOf has vars ≥ n₁ ≥ n, and n₂ ≥ n₁ ≥ n. So α < n is not free. ✓
+
+For the first: S₂.apply ae₁.tyOf. We need to show α is not free here. The free vars of `S₂.apply τ` consist of:
+- For each var v in τ: if S₂ maps v to some τ', then freeVars(τ'); otherwise {v}
+- ae₁.tyOf has vars ≥ n (W_tyVarsBounded)
+- For v ≥ n: if S₂ maps v, the range vars are... we need W_rangeDisjoint to say α < n₁ is not in S₂'s range. Since α < n ≤ n₁, this works.
+- For v ≥ n that S₂ doesn't map: v ≥ n > α. ✓
+
+So yes, we need W_tyVarsBounded and W_rangeDisjoint. But these are also sorry'd. The informal proof should note this dependency.
+
+Actually, I realize there might be a way to prove W_domDisjoint without W_tyVarsBounded and W_rangeDisjoint, by using a different property of unify. Let me think...
+
+Actually, there's a simpler property: `unify_domDisjoint` just needs α not free in either input. We can establish this using a helper like `vars_apply_subset_freeVars` (which appears in the code). 
+
+But fundamentally, we need to know that the free vars of the unify inputs don't include α < n. This requires knowing:
+1. The type variables produced by W are ≥ n (W_tyVarsBounded)
+2. The substitution produced by W doesn't introduce variables < n₁ in its range (W_rangeDisjoint)
+
+These are co-dependent lemmas that would need to be proved together (mutual induction) or in a specific order.
+
+For the informal proof, I'll describe the proof strategy clearly, noting the dependencies.
+
+Let me now write the informal proof.
+
+Actually, I realize I should think about whether W_domDisjoint can be proved independently of W_rangeDisjoint and W_tyVarsBounded, or if they need mutual induction.
+
+Looking at the structure:
+- W_domDisjoint needs unify_domDisjoint for cases 5-8
+- unify_domDisjoint needs α not free in unify inputs
+- Showing α not free in unify inputs needs W_tyVarsBounded and W_rangeDisjoint
+- W_rangeDisjoint likely needs unify_rangeDisjoint
+- W_tyVarsBounded likely needs properties of apply and unify
+
+So these three (W_domDisjoint, W_rangeDisjoint, W_tyVarsBounded) probably need to be proved together by mutual/simultaneous induction, or there's a way to order them.
+
+Actually, let me reconsider. Maybe there's a combined property that can be proved by induction:
+
+"For all α < n: S.find? α = none ∧ α ∉ substFreeVars S ∧ n ≤ α for α ∈ ae.tyOf.freeVars"
+
+This combined statement might be provable by a single induction on W.
+
+But for the informal proof, I'll describe the approach for W_domDisjoint specifically, noting that it relies on the other sorry'd helpers.
+
+Let me write the proof now.
+
+Wait, actually I need to reconsider. For the compose cases, do I really need unify_domDisjoint? Let me think again about what `find?` on a compose returns.
+
+`Subst.compose S₂ S₁ = (S₁.fmap (S₂.apply ·)) ++ S₂`
+
+`Map.find? ((S₁.fmap (S₂.apply ·)) ++ S₂) α`:
+- If `(S₁.fmap (S₂.apply ·)).find? α = some v`, return `some v`
+- Else, return `S₂.find? α`
+
+And `(S₁.fmap f).find? α = (S₁.find? α).map f`.
+
+So:
+- If `S₁.find? α = some τ`, then `(S₁.fmap (S₂.apply ·)).find? α = some (S₂.apply τ)`, so compose returns `some (S₂.apply τ)`.
+- If `S₁.find? α = none`, then `(S₁.fmap (S₂.apply ·)).find? α = none`, so compose returns `S₂.find? α`.
+
+Therefore: `(S₂.compose S₁).find? α = none` iff `S₁.find? α = none ∧ S₂.find? α = none`.
+
+Great, so for the compose, we just need each component to not map α. No range/type-var-bound reasoning needed for the compose itself.
+
+For case 5 (app): S = S₃ ∘ (S₂ ∘ S₁)
+- S₁.find? α = none: by IH₁ (α < n)
+- S₂.find? α = none: by IH₂ (α < n ≤ n₁, so α < n₁)
+- S₃.find? α = none: by unify_domDisjoint, need α not free in unify inputs
+
+For S₃ = unify (S₂.apply ae₁.tyOf) (.arrow ae₂.tyOf (Ty.var n₂)):
+- Need α ∉ (S₂.apply ae₁.tyOf).freeVars
+- Need α ∉ (.arrow ae₂.tyOf (Ty.var n₂)).freeVars
+
+For the second: freeVars of arrow = freeVars of ae₂.tyOf ∪ {n₂}. By W_tyVarsBounded on second call, ae₂.tyOf vars ≥ n₁. And n₂ ≥ n₁ ≥ n. So α < n means α not free. ✓
+
+For the first: need α ∉ (S₂.apply ae₁.tyOf).freeVars. This requires knowing about the free vars after applying S₂. We need:
+- ae₁.tyOf vars ≥ n (W_tyVarsBounded on first call)
+- S₂ range vars ≥ n₁ (W_rangeDisjoint on second call, since vars < n₁ not in range)
+- So after applying S₂ to ae₁.tyOf, all vars are ≥ n (either untouched vars from ae₁.tyOf which are ≥ n, or range vars from S₂ which are ≥ n₁ ≥ n)
+- Since α < n, α not free. ✓
+
+So the proof does depend on W_tyVarsBounded and W_rangeDisjoint. Since those are also sorry'd, the informal proof should note this.
+
+Actually, I wonder if there's a way to avoid this dependency. What if we prove a stronger combined statement by induction?
+
+Hmm, but the task is specifically to prove W_domDisjoint. Let me just write the informal proof assuming the other sorry'd helpers are available.
+
+Let me also check: for case 6 (ite), the output is S₅ ∘ S₄ ∘ S₃ ∘ S₂ ∘ S₁ where:
+- S₁ from W Γ c n → (S₁, aec, n₁)
+- S₂ from unify aec.tyOf .bool
+- S₃ from W ((S₂∘S₁).applyCtx Γ) t n₁ → (S₃, aet, n₂)
+- S₄ from W ((S₃∘S₂∘S₁).applyCtx Γ) f n₂ → (S₄, aef, n₃)
+- S₅ from unify (S₄.apply aet.tyOf) aef.tyOf
+
+For α < n:
+- S₁.find? α = none: IH
+- S₂.find? α = none: unify_domDisjoint, need α not free in aec.tyOf and .bool
+  - aec.tyOf vars ≥ n by W_tyVarsBounded, so α < n not free ✓
+  - .bool has no free vars ✓
+- S₃.find? α = none: IH (α < n ≤ n₁)
+- S₄.find? α = none: IH (α < n ≤ n₁ ≤ n₂)
+- S₅.find? α = none: unify_domDisjoint, need α not free in both inputs
+  - S₄.apply aet.tyOf: aet.tyOf vars ≥ n₁ (W_tyVarsBounded), S₄ range vars ≥ n₂ (W_rangeDisjoint). So all vars ≥ n₁ ≥ n. α < n not free. ✓
+  - aef.tyOf: vars ≥ n₂ ≥ n. α < n not free. ✓
+
+For case 7 (eq): S = S₃ ∘ (S₂ ∘ S₁), similar to app.
+
+For case 8 (quant): S = S₂ ∘ S₁ where:
+- S₁ from W (Γ.addVar x (.mono (Ty.var n))) (body.varOpen 0 x) (n+1) → (S₁, ae₁, n₁)
+- S₂ from unify ae₁.tyOf .bool
+
+For α < n:
+- S₁.find? α = none: IH (α < n < n+1)
+- S₂.find? α = none: unify_domDisjoint
+  - ae₁.tyOf vars ≥ n+1 (W_tyVarsBounded), so α < n not free ✓
+  - .bool has no free vars ✓
+
+OK, the proof is clear. Let me write it up now.
+
+Actually, I realize I should also think about what helper lemmas are needed for the formal proof:
+
+1. `Map.find?_append_none`: if `A.find? α = none` and `B.find? α = none`, then `(A ++ B).find? α = none`
+2. `Map.find?_fmap_none`: if `S.find? α = none`, then `(S.fmap f).find? α = none`
+3. Combining these: `Subst.find?_compose_none`: if `S₁.find? α = none` and `S₂.find? α = none`, then `(S₂.compose S₁).find? α = none`
+
+Or maybe there's a direct lemma. Let me check what's available.
+
+Actually, looking at the existing code, `Map.find?_append'` and `Map.find?_fmap'` are referenced. Let me check.
+
+For the informal proof, I'll describe the key steps and tactics. Let me write it now.
+
+One more thing: for `vars_apply_subset_freeVars` — this is referenced in the existing code (in W_ctxCompat case 5). Let me check what it does.
+
+Looking at the code in W_ctxCompat case 5:
+```
+have := vars_apply_subset_freeVars S₂ ae₁.tyOf hmem
+```
+
+This seems to be a lemma saying that free vars of `S.apply τ` are a subset of `(freeVars τ \ dom S) ∪ substFreeVars S` or something similar. It's used to show that if α is in the free vars of `S₂.apply ae₁.tyOf`, then either α is in ae₁.tyOf.freeVars or α is in substFreeVars S₂.
+
+This is exactly what we need! So the approach for showing α ∉ (S₂.apply ae₁.tyOf).freeVars is:
+- Suppose α ∈ (S₂.apply ae₁.tyOf).freeVars
+- By vars_apply_subset_freeVars, either α ∈ ae₁.tyOf.freeVars or α ∈ substFreeVars S₂
+- Case 1: α ∈ ae₁.tyOf.freeVars → α ≥ n by W_tyVarsBounded → contradiction with α < n
+- Case 2: α ∈ substFreeVars S₂ → α ≥ n₁ by W_rangeDisjoint → contradiction with α < n ≤ n₁
+
+OK, now I have a complete picture. Let me write the informal proof.
+
+[38;5;244m - Completed in 0.55s[0m
+[38;5;12m[1m [1.2][0m[0m
+[?25l[0m[38;5;141m> [0mNow let me check for the [38;5;10mvars_apply_subset_freeVars[0m lemma and any relevant Map lemmas:[0m[0m
+[?25l[0m[0m
+[?25l[0m[0mSearching for: [38;5;141mvars_apply_subset_freeVars[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0mSearching for: [38;5;141mfind\?_compose\|find\?_append\|find\?_fmap[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m5 matches[0m in [38;5;244m2 files[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.49s[0m
+
+
+[38;5;9m ❗ [0mNo matches found for pattern: [38;5;244mfind\?_compose\|find\?_append\|find\?_fmap[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.48s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Unify.lean[0m, from line [38;5;141m155[0m to [38;5;141m200[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1781 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Unify.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me check the Map module for [38;5;10mfind?_append[0m and [38;5;10mfind?_fmap[0m:[0m[0m
+[?25l[0m[0mSearching for: [38;5;141mtheorem.*Map.*find\?.*append\|theorem.*find\?.*fmap\|Map.find\?_append\|Map.find\?_fmap[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;9m ❗ [0mNo matches found for pattern: [38;5;244mtheorem.*Map.*find\?.*append\|theorem.*find\?.*fmap\|Map.find\?_append\|Map.find\?_fmap[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.55s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mfind\?_append\|find\?_fmap\|find\?.*List.append\|find\?.*fmap"[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;9m ❗ [0mNo matches found for pattern: [38;5;244mfind\?_append\|find\?_fmap\|find\?.*List.append\|find\?.*fmap"[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.51s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mMap.find\?_append'[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m4 matches[0m in [38;5;244m2 files[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.49s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/SoundnessLemmas.lean[0m, from line [38;5;141m100[0m to [38;5;141m145[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1540 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/SoundnessLemmas.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I have all the pieces. Let me also check what `Subst.applyCtx_id` looks like and whether there's a `find?_id` lemma.
+
+Actually, `Subst.id = []`, so `[].find? α = none` is trivially `Map.find?` on an empty list.
+
+Now let me also check `Scheme.instantiate` to understand the fvar/op cases better. In those cases, S = Subst.id = [], so `S.find? α = none` is trivial since `[].find? α = none` by definition of `Map.find?`.
+
+OK, I have everything I need. Let me write the informal proof and the hint file.
+
+Key insight for the formal proof: For compose cases, we need a lemma:
+```
+find?_compose_none : S₁.find? α = none → S₂.find? α = none → (S₂.compose S₁).find? α = none
+```
+This follows from `Map.find?_append'` and `Map.find?_fmap'`:
+- `(S₂.compose S₁).find? α = ((S₁.fmap (S₂.apply ·)).find? α).or (S₂.find? α)`
+- `(S₁.fmap (S₂.apply ·)).find? α = (S₁.find? α).map (S₂.apply ·) = none.map _ = none`
+- `none.or (S₂.find? α) = S₂.find? α = none`
+
+For unify cases, we use `unify_domDisjoint` which needs α not free in either input. This requires:
+- `W_tyVarsBounded`: free vars of ae.tyOf are ≥ n
+- `W_rangeDisjoint`: vars < n not in substFreeVars S
+- `vars_apply_subset_freeVars`: free vars of S.apply t ⊆ t.freeVars ++ substFreeVars S
+
+The proof structure mirrors `W_mono` exactly.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mNow I have a complete understanding. Let me write the informal proof to the hint file.[0m[0m
+[?25l[0m[0mI'll create the following file: [38;5;141m/local/home/rnagasam/Strata-HM/hints/__W_domDisjoint______W_Γ_e_n____ok__S__ae__n_______α__α___n___S_find__α___none___Sorry_d_helper_needed_by_cases_5_8_.md[0m[38;5;244m (using tool: write)[0m
+
+[49m[38;5;10m+     1[0m:[38;5;10m[49m INFORMAL PROOF:
+[0m[49m[38;5;10m+     2[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     3[0m:[38;5;10m[49m Goal: If `W Γ e n = .ok (S, ae, n')`, then for all `α < n`, `S.find? α = none`.
+[0m[49m[38;5;10m+     4[0m:[38;5;10m[49m That is, W's output substitution only maps variables ≥ the input counter.
+[0m[49m[38;5;10m+     5[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     6[0m:[38;5;10m[49m Approach: Structural induction on `W` via `fun_induction W Γ e n`, matching the
+[0m[49m[38;5;10m+     7[0m:[38;5;10m[49m case split used in `W_mono`. For identity-substitution cases the result is trivial.
+[0m[49m[38;5;10m+     8[0m:[38;5;10m[49m For recursive cases, each component substitution doesn't map α by IH or by
+[0m[49m[38;5;10m+     9[0m:[38;5;10m[49m `unify_domDisjoint`, and the compose doesn't map α because compose preserves
+[0m[49m[38;5;10m+    10[0m:[38;5;10m[49m domain-disjointness (via `Map.find?_append'` + `Map.find?_fmap'`).
+[0m[49m[38;5;10m+    11[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    12[0m:[38;5;10m[49m Key auxiliary fact (used repeatedly for compose):
+[0m[49m[38;5;10m+    13[0m:[38;5;10m[49m   If `S₁.find? α = none` and `S₂.find? α = none`, then `(S₂.compose S₁).find? α = none`.
+[0m[49m[38;5;10m+    14[0m:[38;5;10m[49m   Proof: `compose S₂ S₁ = (S₁.fmap (S₂.apply ·)) ++ S₂`.
+[0m[49m[38;5;10m+    15[0m:[38;5;10m[49m   By `Map.find?_fmap'`, `(S₁.fmap f).find? α = (S₁.find? α).map f = none`.
+[0m[49m[38;5;10m+    16[0m:[38;5;10m[49m   By `Map.find?_append'`, `(A ++ B).find? α = (A.find? α).or (B.find? α) = none.or none = none`.
+[0m[49m[38;5;10m+    17[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    18[0m:[38;5;10m[49m Steps:
+[0m[49m[38;5;10m+    19[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    20[0m:[38;5;10m[49m 1. **Case 1 (fvar):** S = Subst.id = []. `[].find? α = none` by definition of `Map.find?`.
+[0m[49m[38;5;10m+    21[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    22[0m:[38;5;10m[49m 2. **Case 2 (op):** Identical to fvar. S = Subst.id.
+[0m[49m[38;5;10m+    23[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    24[0m:[38;5;10m[49m 3. **Case 3 (const):** S = Subst.id. Same.
+[0m[49m[38;5;10m+    25[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    26[0m:[38;5;10m[49m 4. **Case 4 (abs):** W recurses with counter `n + 1`, yielding S₁. Output S = S₁.
+[0m[49m[38;5;10m+    27[0m:[38;5;10m[49m    By IH: `∀ α < n + 1, S₁.find? α = none`. Since `α < n → α < n + 1`, done.
+[0m[49m[38;5;10m+    28[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    29[0m:[38;5;10m[49m 5. **Case 5 (app):** W yields S₁ (from e₁ at counter n), S₂ (from e₂ at counter n₁),
+[0m[49m[38;5;10m+    30[0m:[38;5;10m[49m    S₃ (from `unify (S₂.apply ae₁.tyOf) (.arrow ae₂.tyOf (Ty.var n₂))`).
+[0m[49m[38;5;10m+    31[0m:[38;5;10m[49m    Output S = S₃ ∘ (S₂ ∘ S₁). For α < n:
+[0m[49m[38;5;10m+    32[0m:[38;5;10m[49m    - `S₁.find? α = none`: by IH₁.
+[0m[49m[38;5;10m+    33[0m:[38;5;10m[49m    - `S₂.find? α = none`: by IH₂, since `α < n ≤ n₁` (W_mono).
+[0m[49m[38;5;10m+    34[0m:[38;5;10m[49m    - `S₃.find? α = none`: by `unify_domDisjoint`, showing α not free in either input:
+[0m[49m[38;5;10m+    35[0m:[38;5;10m[49m      - `.arrow ae₂.tyOf (Ty.var n₂)`: free vars are from ae₂.tyOf (≥ n₁ by W_tyVarsBounded)
+[0m[49m[38;5;10m+    36[0m:[38;5;10m[49m        and {n₂} (≥ n₁ ≥ n). So α < n is not free.
+[0m[49m[38;5;10m+    37[0m:[38;5;10m[49m      - `S₂.apply ae₁.tyOf`: by `vars_apply_subset_freeVars`, free vars ⊆
+[0m[49m[38;5;10m+    38[0m:[38;5;10m[49m        `ae₁.tyOf.freeVars ++ substFreeVars S₂`. The first has vars ≥ n (W_tyVarsBounded),
+[0m[49m[38;5;10m+    39[0m:[38;5;10m[49m        the second has no vars < n₁ (W_rangeDisjoint). Since α < n ≤ n₁, α not free.
+[0m[49m[38;5;10m+    40[0m:[38;5;10m[49m    - Compose: by the auxiliary fact applied twice, `(S₃ ∘ (S₂ ∘ S₁)).find? α = none`.
+[0m[49m[38;5;10m+    41[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    42[0m:[38;5;10m[49m 6. **Case 6 (ite):** Output S = S₅ ∘ S₄ ∘ S₃ ∘ S₂ ∘ S₁. For α < n:
+[0m[49m[38;5;10m+    43[0m:[38;5;10m[49m    - `S₁.find? α = none`: IH (W on c at counter n).
+[0m[49m[38;5;10m+    44[0m:[38;5;10m[49m    - `S₂.find? α = none`: `unify_domDisjoint` on `(aec.tyOf, .bool)`.
+[0m[49m[38;5;10m+    45[0m:[38;5;10m[49m      aec.tyOf vars ≥ n (W_tyVarsBounded); .bool has no free vars.
+[0m[49m[38;5;10m+    46[0m:[38;5;10m[49m    - `S₃.find? α = none`: IH (W on t at counter n₁, α < n ≤ n₁).
+[0m[49m[38;5;10m+    47[0m:[38;5;10m[49m    - `S₄.find? α = none`: IH (W on f at counter n₂, α < n ≤ n₁ ≤ n₂).
+[0m[49m[38;5;10m+    48[0m:[38;5;10m[49m    - `S₅.find? α = none`: `unify_domDisjoint` on `(S₄.apply aet.tyOf, aef.tyOf)`.
+[0m[49m[38;5;10m+    49[0m:[38;5;10m[49m      aef.tyOf vars ≥ n₂ ≥ n (W_tyVarsBounded). S₄.apply aet.tyOf: by
+[0m[49m[38;5;10m+    50[0m:[38;5;10m[49m      `vars_apply_subset_freeVars`, vars ⊆ aet.tyOf.freeVars (≥ n₁) ∪ substFreeVars S₄
+[0m[49m[38;5;10m+    51[0m:[38;5;10m[49m      (no vars < n₂ by W_rangeDisjoint). All ≥ n, so α not free.
+[0m[49m[38;5;10m+    52[0m:[38;5;10m[49m    - Compose: auxiliary fact applied four times.
+[0m[49m[38;5;10m+    53[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    54[0m:[38;5;10m[49m 7. **Case 7 (eq):** Output S = S₃ ∘ (S₂ ∘ S₁). Identical structure to app (case 5),
+[0m[49m[38;5;10m+    55[0m:[38;5;10m[49m    with unify input `(S₂.apply ae₁.tyOf, ae₂.tyOf)` instead of an arrow type.
+[0m[49m[38;5;10m+    56[0m:[38;5;10m[49m    Same reasoning applies.
+[0m[49m[38;5;10m+    57[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    58[0m:[38;5;10m[49m 8. **Case 8 (quant):** Output S = S₂ ∘ S₁. For α < n:
+[0m[49m[38;5;10m+    59[0m:[38;5;10m[49m    - `S₁.find? α = none`: IH (W recurses at counter n + 1, α < n < n + 1).
+[0m[49m[38;5;10m+    60[0m:[38;5;10m[49m    - `S₂.find? α = none`: `unify_domDisjoint` on `(ae₁.tyOf, .bool)`.
+[0m[49m[38;5;10m+    61[0m:[38;5;10m[49m      ae₁.tyOf vars ≥ n + 1 > n (W_tyVarsBounded); .bool has no free vars.
+[0m[49m[38;5;10m+    62[0m:[38;5;10m[49m    - Compose: auxiliary fact.
+[0m[49m[38;5;10m+    63[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    64[0m:[38;5;10m[49m 9. **Case 9 (bvar):** W returns .error, contradicts hypothesis.
+[0m[49m[38;5;10m+    65[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    66[0m:[38;5;10m[49m Key tactics likely needed: `fun_induction W Γ e n`, `simp [bind, Except.bind]`,
+[0m[49m[38;5;10m+    67[0m:[38;5;10m[49m `split`, `Except.ok.injEq`, `Map.find?_append'`, `Map.find?_fmap'`, `Option.or`,
+[0m[49m[38;5;10m+    68[0m:[38;5;10m[49m `Option.map`, `W_mono`, `W_tyVarsBounded`, `W_rangeDisjoint`,
+[0m[49m[38;5;10m+    69[0m:[38;5;10m[49m `unify_domDisjoint`, `vars_apply_subset_freeVars`, `omega`.
+[0m[49m[38;5;10m+    70[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    71[0m:[38;5;10m[49m Dependencies on other sorry'd lemmas: `W_tyVarsBounded`, `W_rangeDisjoint`,
+[0m[49m[38;5;10m+    72[0m:[38;5;10m[49m `unify_domDisjoint` (all used in cases 5–8 for showing α not free in unify inputs).
+[0m[K
+Creating: [38;5;141m/local/home/rnagasam/Strata-HM/hints/__W_domDisjoint______W_Γ_e_n____ok__S__ae__n_______α__α___n___S_find__α___none___Sorry_d_helper_needed_by_cases_5_8_.md[0m
+[38;5;244m - Completed in 0.56s[0m
+[38;5;12m[1m [1.3][0m[0m
+[?25l[0m[38;5;141m> [0mDONE: W_domDisjoint[0m[0m[38;5;12m[1m✓ Created checkpoint 1
+
+[0m[0m
+[38;5;8m
+ ▸ Credits: 9.82 • Time: 4m 33s
+
+[0m[1G[0m[0m[?25h
+Exit code: 0

@@ -1,0 +1,520 @@
+[32mAll tools are now trusted ([0m[31m![0m[32m). Kiro will execute tools without asking for confirmation.[0m
+Agents can sometimes do unexpected things so understand the risks.
+
+Learn more at [38;5;141mhttps://kiro.dev/docs/cli/chat/security/#using-tools-trust-all-safely[0m
+
+
+[38;5;12m[1m📷 Checkpoints are enabled! (took 0.43s)
+
+[0m
+[38;5;252m[0m[?25l[38;5;141m> [0m[0m[0m
+[0m[0m
+Let me assess the current state of the proof by checking the target file and diagnostics.[0m[0m
+[?25l[0m[0m
+[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/fix_plan.md[0m, all lines[38;5;244m (using tool: read)[0mSearching for: [38;5;141mTARGET[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.md[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m7412 bytes[0m from /local/home/rnagasam/Strata-HM/fix_plan.md
+[38;5;244m - Completed in 0.8s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m14 matches[0m in [38;5;244m6 files[0m under /local/home/rnagasam/Strata-HM (result is truncated)
+[38;5;244m - Completed in 0.32s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/TARGET.md[0m, all lines[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m197 bytes[0m from /local/home/rnagasam/Strata-HM/TARGET.md
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Let me check the current state of the Lean file to see what sorry's remain and get diagnostics.
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mQuerying available agents for task delegation[38;5;244m (using tool: subagent)[0m[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mInvoking subagent: [38;5;141mprover-critic[0m with query: [38;5;141mRun lean_diagnostic_messages on the file Strata/Experiment/HM/Soundness.lean and report all errors and warnings.[0m[38;5;244m (using tool: subagent)[0m[38;5;244m - Completed in 59.576s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Let me assess the current state:
+
+1. The file compiles with no errors, only sorry warnings.
+2. There are 14 sorry's across 3 declarations:
+   - `Ty.freeVars_arrow` — 1 sorry (trivial leaf)
+   - `W_tyVarsBounded` — 1 sorry (marked [C] = FALSE as stated, needs precondition fix)
+   - `W_ctxCompat` — 12 sorry's in cases 6, 7, 8
+
+The critical issue is `W_tyVarsBounded` being false as stated. The plan already documents this with [C] marker. `W_rangeDisjoint` depends on `W_tyVarsBounded`, so even though `W_rangeDisjoint` is marked [x], it's built on a sorry'd false statement.
+
+The plan says "Stuck info: none" — but `W_tyVarsBounded` is a known blocker that hasn't been addressed yet. The plan already identifies the fix (add precondition `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α`), but it's still marked [C] and hasn't been revised.
+
+What action should I take?
+
+Looking at the dependency chain:
+- `W_tyVarsBounded` (false) → `W_rangeDisjoint` (depends on it) → cases 6, 7, 8
+- `Ty.freeVars_arrow` (trivial) → cases 5-8
+
+The plan already identifies the issue with `W_tyVarsBounded` and suggests the fix. The recommended attack order in the plan lists it as item 4 in Phase 1. But the [C] marker means it's blocked/counterexampled.
+
+The right action here is REVISE for `W_tyVarsBounded` — the plan already knows it's false, but the statement hasn't been fixed yet. The worker needs to:
+1. Add the freshness precondition to `W_tyVarsBounded`
+2. Propagate to `W_rangeDisjoint` if needed
+3. Then prove both
+
+Also `Ty.freeVars_arrow` is a trivial leaf that should be knocked out first.
+
+Actually, looking more carefully at the plan, the "Recommended attack order" section already lays out the right sequence. The issue is that `W_tyVarsBounded` is marked [C] (counterexample found, statement is false) but the plan doesn't have a clear action item to REVISE it.
+
+I should issue a REVISE action for `W_tyVarsBounded` to unblock the dependency chain.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me check the actual current state of [38;5;10mW_tyVarsBounded[0m and [38;5;10mW_rangeDisjoint[0m in the file to understand the exact dependency:[0m[0m
+[?25l[0m[0m
+[?25l[0m[0mSearching for: [38;5;141mW_tyVarsBounded[0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: grep)[0mSearching for: [38;5;141mW_rangeDisjoint[0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m19 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean (result is truncated)
+[38;5;244m - Completed in 0.9s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m12 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean (result is truncated)
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m935[0m to [38;5;141m980[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m2060 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m980[0m to [38;5;141m1120[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m6125 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I have a clear picture. Let me look at the remaining sorry's in W_ctxCompat cases 6, 7, 8, and also check Ty.freeVars_arrow and W_tyVarsBounded.
+
+Key findings:
+1. `W_tyVarsBounded` (line 941-942) — sorry'd, marked [C] (false as stated). Needs precondition `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α`.
+2. `Ty.freeVars_arrow` — sorry'd, trivial leaf.
+3. `W_rangeDisjoint` — already proved but depends on `W_tyVarsBounded` (which is sorry'd). So it's technically sound in structure but relies on a sorry'd lemma.
+4. `W_ctxCompat` cases 6, 7, 8 — 12 sorry's.
+
+The critical blocker is `W_tyVarsBounded`. It's false as stated and needs revision. The plan already identifies this but hasn't acted on it.
+
+However, looking at `W_rangeDisjoint`, it's already fully proved using `W_tyVarsBounded`. If we fix `W_tyVarsBounded`'s statement (add freshness precondition), we need to check whether `W_rangeDisjoint` can still call it — i.e., whether the freshness precondition on Γ is available at each call site within `W_rangeDisjoint`.
+
+In `W_rangeDisjoint`, the calls to `W_tyVarsBounded` are like `W_tyVarsBounded hv₁` where `hv₁ : W Γ' e' n' = .ok (...)`. If `W_tyVarsBounded` gets a new precondition `∀ α ∈ Scheme.freeVarsCtx Γ', n' ≤ α`, then `W_rangeDisjoint` would also need that precondition (or derive it).
+
+Actually, `W_ctxCompat` already has `hfreshVars`/`hfreshOps` preconditions. And `W_rangeDisjoint` would need a similar freshness precondition on Γ. This would propagate upward.
+
+Wait, but `W_rangeDisjoint` is used in `W_ctxCompat` cases 5-8. If `W_rangeDisjoint` gets a new precondition, all those call sites need to supply it.
+
+This is a significant revision. Let me think about whether the plan's recommended approach is correct.
+
+Actually, looking more carefully at the plan: `W_tyVarsBounded` is marked `[C]` meaning it's been identified as false. The plan says "Needs precondition `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α`." But this hasn't been implemented yet.
+
+The question is: does adding this precondition to `W_tyVarsBounded` cascade to `W_rangeDisjoint` and then to `W_ctxCompat`?
+
+In `W_rangeDisjoint`, the recursive calls are on sub-expressions with modified contexts. For example, in case4 (abs), the context is extended with `(x, mono (Ty.var n))`, and the counter becomes `n+1`. The freshness precondition would need to hold for the extended context. Since `Ty.var n` has free var `n`, and the counter is `n+1`, we need `n < n+1` which is true. And for the original Γ entries, if `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α`, then `∀ α ∈ Scheme.freeVarsCtx Γ, n+1 ≤ α` is NOT necessarily true — we'd need `n < α` for all free vars, not just `n ≤ α`.
+
+Hmm, actually the precondition is about `freeVarsCtx` not `vars` (bound vars). Let me re-read...
+
+The counterexample is: Γ = {x ↦ mono (Ty.var 0)}, e = fvar "x", n = 1. W returns ae.tyOf = Ty.var 0. The issue is that the free var 0 in Γ appears in the output type, and 0 < 1 = n.
+
+So the precondition needed is about FREE vars in Γ being ≥ n. This is different from the bound vars precondition in `W_ctxCompat`.
+
+For `W_rangeDisjoint`, adding `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α` would propagate. In the recursive case for abs, the context becomes `Γ ++ [(x, mono (Ty.var n))]` with counter `n+1`. The free vars of `mono (Ty.var n)` include `n`, and `n+1 ≤ n` is false. So we'd need `n < n+1` which means the precondition should be `α < n+1` i.e. `α ≤ n`. Wait, the precondition is `n ≤ α` (free vars are ≥ n). For the extended context, we need `n+1 ≤ α` for all free vars. The new entry has free var `n`, and `n+1 ≤ n` is false.
+
+So the precondition `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α` doesn't propagate through abs! The abs case extends Γ with `mono (Ty.var n)` which has free var `n`, but the new counter is `n+1`, and `n+1 ≤ n` is false.
+
+This means `W_rangeDisjoint` with the freshness precondition would fail at the abs case. Unless we weaken the precondition or handle it differently.
+
+Hmm, but wait. In the abs case of `W_rangeDisjoint`, the recursive call is `ih hv₁ α (by omega)` where `hα : α < n` and we need `α < n+1` (which follows from `α < n`). The issue is whether `W_tyVarsBounded` can be called on the recursive result.
+
+Actually, let me re-examine. In `W_rangeDisjoint` case5 (app):
+```
+have htyBound₁ := W_tyVarsBounded hv₁
+```
+where `hv₁ : W Γ e₁ n = .ok (S₁, ae₁, n₁)`. If `W_tyVarsBounded` now requires `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α`, then we need this precondition available.
+
+So `W_rangeDisjoint` would need the same precondition `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α`.
+
+For the abs case of `W_rangeDisjoint`:
+- Context becomes `Γ ++ [(x, mono (Ty.var n))]`
+- Counter becomes `n + 1`
+- We need `∀ α ∈ Scheme.freeVarsCtx (Γ ++ [(x, mono (Ty.var n))]), n + 1 ≤ α`
+- Free vars of the extended context = free vars of Γ ∪ {n}
+- From the precondition, `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α`
+- For the new entry, free var is `n`, and we need `n + 1 ≤ n` which is FALSE.
+
+So this doesn't work directly. The precondition needs to be STRICT: `∀ α ∈ Scheme.freeVarsCtx Γ, n < α`... no wait, that's even worse.
+
+Actually, I think the right precondition might be different. Let me reconsider.
+
+The issue is: in the abs case, the context is extended with `mono (Ty.var n)` and counter becomes `n+1`. The free var `n` of the new entry satisfies `n+1 ≤ n`? No, that's false.
+
+But wait — does `W_tyVarsBounded` actually need the freshness precondition for the abs case? In the abs case:
+- `W (Γ ++ [(x, mono (Ty.var n))]) body (n+1) = .ok (S₁, ae₁, n₁)`
+- `ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf`
+- Free vars of `ae.tyOf` = free vars of `S₁.apply (Ty.var n)` ∪ free vars of `ae₁.tyOf`
+
+For `ae₁.tyOf`, by induction (with the freshness precondition on the extended context), all free vars are ≥ n+1 ≥ n. ✓
+
+For `S₁.apply (Ty.var n)`: if `S₁.find? n = some t`, then free vars of `t`. By `W_rangeDisjoint` on the recursive call, all vars in S₁'s range are ≥ n+1 > n. But wait, `W_rangeDisjoint` itself needs the freshness precondition...
+
+This is getting circular. Let me think about this differently.
+
+Actually, maybe the right approach is to prove `W_tyVarsBounded` and `W_rangeDisjoint` together by mutual induction, or to find a different formulation.
+
+Alternatively, maybe the precondition should be on BOUND vars only (which is what `W_ctxCompat` already has), and `W_tyVarsBounded` needs a different precondition.
+
+Wait, let me re-read the counterexample more carefully:
+- Γ = {x ↦ mono (Ty.var 0)}, e = fvar "x", n = 1
+- W returns (Subst.id, AExpr with tyOf = Ty.var 0, 1)
+- ae.tyOf.freeVars = [0], but 1 ≤ 0 is false
+
+The issue is that the context contains a free variable (0) that is below the counter (1). In a well-formed call to W, the context's free variables should all be below the counter... wait, no. The freshness invariant is that BOUND vars in schemes are < n, and the counter n is used to generate FRESH vars. Free vars in the context can be anything.
+
+Actually, in the HM algorithm, the initial call is typically `W Γ e 0` or `W Γ e n` where n is chosen to be larger than all variables in Γ. The free variables in Γ represent type variables that were introduced earlier, and they should be < n (the fresh counter).
+
+Hmm, but actually in a typical HM implementation, the context maps term variables to type schemes, and the fresh counter starts above all variables used so far. So yes, `∀ α ∈ Scheme.freeVarsCtx Γ, α < n` (free vars are BELOW n, not above). Wait, but the claim is `n ≤ α` (free vars are ABOVE n)?
+
+Let me re-read the plan: "Needs precondition `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α`."
+
+Hmm, that says free vars of Γ are ≥ n. But in the counterexample, Γ has free var 0 and n = 1, and the issue is 0 < 1. So the precondition `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α` would rule out this counterexample (since 1 ≤ 0 is false, the precondition fails).
+
+But then for the abs case: context becomes `Γ ++ [(x, mono (Ty.var n))]` with counter `n+1`. Free vars of extended context include `n`. We need `n+1 ≤ n` which is false. So the precondition doesn't hold for the recursive call.
+
+Unless... the precondition is `α < n` (free vars are BELOW n)? Then for the abs case, the extended context has free var `n`, and we need `n < n+1` which is true. ✓ And for the original Γ entries, if `α < n` then `α < n+1`. ✓
+
+But then the conclusion `n ≤ α` for free vars of ae.tyOf would mean the output type's free vars are ≥ n, while the input context's free vars are < n. That makes sense! The W algorithm introduces fresh vars starting from n, so the output type should only contain vars ≥ n (fresh ones) or vars from the context (< n). Wait, but the counterexample shows that vars from the context DO appear in the output type.
+
+Hmm, so `W_tyVarsBounded` as stated (`∀ α ∈ ae.tyOf.freeVars, n ≤ α`) is claiming that the output type only has fresh vars. But that's false because the fvar case just looks up the context and returns whatever type is there.
+
+So the correct statement might be: `∀ α ∈ ae.tyOf.freeVars, α < n → α ∈ Scheme.freeVarsCtx Γ`. Or alternatively: `∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ`.
+
+But that's more complex. Let me think about what `W_rangeDisjoint` actually needs from `W_tyVarsBounded`.
+
+In `W_rangeDisjoint` case5 (app):
+```
+have htyBound₁ := W_tyVarsBounded hv₁  -- ∀ α ∈ ae₁.tyOf.freeVars, n ≤ α
+```
+This is used to show that `α ∉ ae₁.tyOf.freeVars` when `α < n`, which then feeds into `unify_rangeDisjoint`.
+
+If instead `W_tyVarsBounded` said `∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ`, then to conclude `α ∉ ae₁.tyOf.freeVars` for `α < n`, we'd also need `α ∉ Scheme.freeVarsCtx Γ`.
+
+But `W_rangeDisjoint` is trying to show `α < n → α ∉ substFreeVars S`. If we add a precondition `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α` (i.e., context free vars are ≥ n), then `α < n` implies `α ∉ Scheme.freeVarsCtx Γ`, and combined with `W_tyVarsBounded`'s revised statement, we get `α ∉ ae₁.tyOf.freeVars`.
+
+OK so the approach would be:
+1. Revise `W_tyVarsBounded` to: `∀ α ∈ ae.tyOf.freeVars, n ≤ α` with precondition `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α`
+2. Revise `W_rangeDisjoint` to add precondition `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α`
+3. At call sites in `W_ctxCompat`, supply the freshness precondition
+
+But the abs case problem remains for `W_tyVarsBounded` itself. Let me check:
+- Precondition: `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α`
+- Abs case: context becomes `Γ ++ [(x, mono (Ty.var n))]`, counter becomes `n+1`
+- Need: `∀ α ∈ Scheme.freeVarsCtx (Γ ++ [(x, mono (Ty.var n))]), n+1 ≤ α`
+- Free vars of extended context = freeVarsCtx Γ ∪ {n}
+- For α ∈ freeVarsCtx Γ: from precondition, n ≤ α. But we need n+1 ≤ α. This requires n < α, i.e., STRICT inequality.
+
+So the precondition `n ≤ α` is not strong enough. We need `n < α`... but that's wrong too because in the initial call, the context might have free vars equal to some value.
+
+Hmm wait. Actually, in a well-formed HM setup, the initial context's free variables should all be below the initial counter. So the precondition should be `α < n` (free vars are BELOW n), not `n ≤ α`.
+
+Let me reconsider. If the precondition is `∀ α ∈ Scheme.freeVarsCtx Γ, α < n`:
+- Abs case: context becomes `Γ ++ [(x, mono (Ty.var n))]`, counter becomes `n+1`
+- Need: `∀ α ∈ Scheme.freeVarsCtx (Γ ++ [(x, mono (Ty.var n))]), α < n+1`
+- For α ∈ freeVarsCtx Γ: α < n < n+1. ✓
+- For α = n: n < n+1. ✓
+
+And the conclusion would be `∀ α ∈ ae.tyOf.freeVars, α < n'` where n' is the output counter? No, that doesn't match the original statement.
+
+Actually, I think the right formulation might be:
+```
+theorem W_tyVarsBounded (hfresh : ∀ α ∈ Scheme.freeVarsCtx Γ, α < n) 
+    (h : W Γ e n = .ok (S, ae, n')) :
+    ∀ α ∈ ae.tyOf.freeVars, α < n' 
+```
+
+This says: if context free vars are < n, then output type free vars are < n'. Since W_mono gives n ≤ n', this is a reasonable bound.
+
+But wait, `W_rangeDisjoint` needs to know that `α < n → α ∉ ae.tyOf.freeVars`. With the revised statement `∀ α ∈ ae.tyOf.freeVars, α < n'`, we can't directly conclude `α ∉ ae.tyOf.freeVars` for `α < n`.
+
+Hmm. Let me think about what's actually true. In the fvar case:
+- W looks up x in Γ, gets scheme σ
+- Instantiates σ with fresh vars starting at n
+- Returns (Subst.id, ae with tyOf = σ.instantiate n, n + σ.vars.length)
+
+The free vars of `σ.instantiate n` include:
+- Free vars of σ.body that aren't in σ.vars (these are from Γ, so < n by precondition)
+- Fresh vars n, n+1, ..., n+|σ.vars|-1 (these are ≥ n)
+
+So the output type CAN have free vars < n (from the context). The statement `∀ α ∈ ae.tyOf.freeVars, n ≤ α` is indeed false.
+
+The correct bound might be: `∀ α ∈ ae.tyOf.freeVars, α < n ∨ (n ≤ α ∧ α < n')`. Or more simply: `∀ α ∈ ae.tyOf.freeVars, α < n'`.
+
+But for `W_rangeDisjoint`, what we actually need is: if `α < n` and `α ∉ Scheme.freeVarsCtx Γ`, then `α ∉ ae.tyOf.freeVars`. This would be:
+```
+theorem W_tyVarsBounded' (h : W Γ e n = .ok (S, ae, n')) :
+    ∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ
+```
+
+Then in `W_rangeDisjoint` with precondition `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α`:
+- For `α < n`, if `α ∈ ae.tyOf.freeVars`, then `n ≤ α` (contradiction) or `α ∈ Scheme.freeVarsCtx Γ` (but then `n ≤ α`, contradiction). So `α ∉ ae.tyOf.freeVars`. ✓
+
+This formulation doesn't need a precondition on `W_tyVarsBounded` itself! It just says: output type free vars are either fresh (≥ n) or from the context.
+
+Let me check the abs case:
+- `W (Γ ++ [(x, mono (Ty.var n))]) body (n+1) = .ok (S₁, ae₁, n₁)`
+- By induction: `∀ α ∈ ae₁.tyOf.freeVars, n+1 ≤ α ∨ α ∈ Scheme.freeVarsCtx (Γ ++ [(x, mono (Ty.var n))])`
+- ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf
+- Free vars of ae.tyOf = free vars of S₁.apply (Ty.var n) ∪ free vars of ae₁.tyOf
+
+For ae₁.tyOf: by induction, each free var α satisfies `n+1 ≤ α ∨ α ∈ freeVarsCtx (Γ ++ [(x, mono (Ty.var n))])`. Since `freeVarsCtx (Γ ++ [...]) ⊇ freeVarsCtx Γ`, we have `n+1 ≤ α ∨ α ∈ freeVarsCtx Γ ∨ α = n`. In all cases, `n ≤ α ∨ α ∈ freeVarsCtx Γ`. ✓
+
+For S₁.apply (Ty.var n): if S₁.find? n = some t, then free vars of t. These are in the range of S₁. By... hmm, we'd need to know about S₁'s range. This is getting circular again.
+
+Actually, for S₁.apply (Ty.var n): the free vars come from S₁'s range (if n is in S₁'s domain) or just {n} (if not). If n is not in S₁'s domain, then free var is n, and n ≤ n ∨ n ∈ freeVarsCtx Γ — the first disjunct holds. If n is in S₁'s domain, the free vars of S₁(n) are in S₁'s range. We'd need a property about W's substitution range.
+
+This is getting complicated. Let me step back and think about what the critic should recommend.
+
+The key issue is: `W_tyVarsBounded` is false as stated and needs revision. The plan already identifies this. The question is what the right revision is.
+
+Given the complexity of figuring out the exact right statement, I think the critic should:
+1. Issue a REVISE for `W_tyVarsBounded` with a suggested alternative formulation
+2. Note that `W_rangeDisjoint` may also need revision since it depends on `W_tyVarsBounded`
+
+The most promising formulation seems to be:
+```
+∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ
+```
+This doesn't need a precondition and is likely true. It says output type vars are either fresh or from the context.
+
+Alternatively, with a freshness precondition on Γ (which `W_ctxCompat` already has), the original statement becomes true:
+```
+(hfresh : ∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α) → ∀ α ∈ ae.tyOf.freeVars, n ≤ α
+```
+
+But as I showed, this doesn't propagate through the abs case because the extended context has free var n and the new counter is n+1, and n+1 ≤ n is false.
+
+Wait, actually: the precondition is `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α`. For the abs case, the extended context is `Γ ++ [(x, mono (Ty.var n))]` with counter `n+1`. We need `∀ α ∈ Scheme.freeVarsCtx (Γ ++ [(x, mono (Ty.var n))]), n+1 ≤ α`. The free vars include those of Γ (all ≥ n by precondition, but we need ≥ n+1) and {n} (need n+1 ≤ n, false).
+
+So this doesn't work. The precondition-based approach fails for the abs case.
+
+The disjunctive formulation `n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ` seems better. Let me verify the abs case:
+- By induction on the recursive call: `∀ α ∈ ae₁.tyOf.freeVars, n+1 ≤ α ∨ α ∈ Scheme.freeVarsCtx (Γ ++ [(x, mono (Ty.var n))])`
+- For ae₁.tyOf free vars: `n+1 ≤ α ∨ α ∈ freeVarsCtx Γ ∨ α = n`
+  - If `n+1 ≤ α`: then `n ≤ α`. ✓
+  - If `α ∈ freeVarsCtx Γ`: ✓
+  - If `α = n`: then `n ≤ α`. ✓
+- For S₁.apply (Ty.var n) free vars: need to show each is ≥ n or in freeVarsCtx Γ.
+  - If S₁.find? n = none: free var is n, and n ≤ n. ✓
+  - If S₁.find? n = some t: free vars of t are in S₁'s range. Need a lemma about W's substitution range.
+
+For the substitution range, we'd need something like: `∀ α ∈ substFreeVars S₁, n+1 ≤ α ∨ α ∈ Scheme.freeVarsCtx (Γ ++ [(x, mono (Ty.var n))])`. This would be a companion lemma `W_rangeBounded`.
+
+This is getting into a deep rabbit hole. As the critic, I should flag the issue and suggest the most promising direction without trying to fully solve it.
+
+Let me also check: does `W_rangeDisjoint` actually need `W_tyVarsBounded` in all cases, or just in the app/ite/eq cases? Looking at the code:
+
+- case5 (app): uses `W_tyVarsBounded` for both sub-expressions
+- case6 (ite): uses `W_tyVarsBounded` for all three sub-expressions
+- case7 (eq): uses `W_tyVarsBounded` for both sub-expressions
+- case8 (quant): uses `W_tyVarsBounded` for the sub-expression
+
+So it's used everywhere there's a unify call. The pattern is: to show `α ∉ substFreeVars (unify s t)`, we need `α ∉ s.freeVars` and `α ∉ t.freeVars`. The types s and t come from W's output, so we need to know their free vars are ≥ n.
+
+Given the complexity, I think the best critic action is REVISE for `W_tyVarsBounded`, suggesting the disjunctive formulation, and noting that `W_rangeDisjoint` will need a corresponding freshness precondition.
+
+Actually, wait. Let me reconsider the simpler approach: just add `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α` as a precondition to `W_tyVarsBounded`. The abs case issue is that the extended context has free var n with counter n+1.
+
+But what if we use a STRICT inequality? `∀ α ∈ Scheme.freeVarsCtx Γ, n < α`? No, that's even worse — the initial context might have free vars equal to 0 with n = 0.
+
+OK, I think the disjunctive formulation is the way to go:
+```
+theorem W_tyVarsBounded (h : W Γ e n = .ok (S, ae, n')) :
+    ∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ
+```
+
+And then `W_rangeDisjoint` gets a precondition `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α`, which combined with the disjunctive bound gives `n ≤ α` for all free vars of ae.tyOf.
+
+But we also need to handle the S₁.apply case in the abs case of `W_tyVarsBounded`. For that, we'd need a companion:
+```
+theorem W_rangeBounded (h : W Γ e n = .ok (S, ae, n')) :
+    ∀ α ∈ substFreeVars S, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ
+```
+
+Hmm, this is getting complex. But actually, `W_rangeDisjoint` already proves `α < n → α ∉ substFreeVars S` (with the freshness precondition). That's equivalent to `α ∈ substFreeVars S → n ≤ α` (given the freshness precondition). So `W_rangeDisjoint` IS the range-bounded lemma, just stated contrapositively.
+
+OK let me just focus on what the critic should say. The key insight is:
+
+1. `W_tyVarsBounded` is false as stated (confirmed, [C] in plan)
+2. The most natural fix is the disjunctive formulation: `n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ`
+3. `W_rangeDisjoint` needs a freshness precondition `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α` (which `W_ctxCompat` already has via `hfreshVars`/`hfreshOps`)
+4. With both changes, the proofs should go through
+
+Actually, I realize I should also check whether `W_rangeDisjoint` is currently marked as done [x] in the plan. Yes it is. But it depends on the sorry'd `W_tyVarsBounded`. So it compiles but is not actually sound.
+
+Let me also check: does `W_ctxCompat` have a freshness precondition that covers free vars of Γ? The plan mentions `hfreshVars`/`hfreshOps` which are about BOUND vars (vars in schemes). Free vars are different.
+
+Let me look at the actual `W_ctxCompat` signature.
+
+[38;5;244m - Completed in 0.55s[0m
+[38;5;12m[1m [1.1][0m[0m
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mtheorem W_ctxCompat[0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m1278[0m to [38;5;141m1310[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1427 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: OK so `W_ctxCompat` has preconditions about BOUND vars (`σ.vars`) being < n, not about FREE vars. These are different things.
+
+Now let me look at the sorry sites in cases 6, 7, 8 to understand what's actually needed there.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m1470[0m to [38;5;141m1550[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m5436 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I can see the sorry sites clearly. Let me also look at case 5 (app) which is already done, to understand the pattern:
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m1340[0m to [38;5;141m1470[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m7878 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I have a clear picture. Let me look at the key issue:
+
+1. `W_tyVarsBounded` is sorry'd and marked [C] (false as stated). It's used by `W_rangeDisjoint` which is "proved" but depends on this sorry.
+
+2. The sorry sites in cases 6, 7, 8 follow the exact same pattern as case 5 (which is complete). They need `W_domDisjoint` and `W_rangeDisjoint` to supply disjointness arguments.
+
+3. `W_domDisjoint` is already proved (no sorry dependency).
+
+4. `W_rangeDisjoint` is structurally proved but depends on `W_tyVarsBounded` (sorry'd).
+
+5. `Ty.freeVars_arrow` is a trivial sorry.
+
+So the critical path is:
+1. Fix `W_tyVarsBounded` statement → proves `W_rangeDisjoint` soundly → unblocks cases 6, 7, 8
+2. Prove `Ty.freeVars_arrow` (trivial)
+3. Fill in cases 6, 7, 8 (mechanical, following case 5 pattern)
+
+The question is: what's the right statement for `W_tyVarsBounded`?
+
+Looking at how it's used in `W_rangeDisjoint`:
+```
+have htyBound₁ := W_tyVarsBounded hv₁  -- gives: ∀ α ∈ ae₁.tyOf.freeVars, n ≤ α
+```
+Then used as:
+```
+exact absurd (htyBound₁ α h) (Nat.not_le.mpr hα)  -- α < n contradicts n ≤ α
+```
+
+So `W_rangeDisjoint` uses `W_tyVarsBounded` to show: if `α < n`, then `α ∉ ae.tyOf.freeVars`.
+
+If we change `W_tyVarsBounded` to have a precondition, `W_rangeDisjoint` needs the same precondition.
+
+And `W_rangeDisjoint` is used in `W_ctxCompat` case 5 as:
+```
+have hW₁_range := W_rangeDisjoint hv₁
+have hW₂_range := W_rangeDisjoint hv₂
+```
+
+If `W_rangeDisjoint` gets a freshness precondition on Γ, then `W_ctxCompat` needs to supply it. But `W_ctxCompat` only has `hfreshVars`/`hfreshOps` about BOUND vars, not free vars.
+
+Hmm, this is a problem. Adding a free-vars precondition to `W_tyVarsBounded` would cascade through `W_rangeDisjoint` to `W_ctxCompat`, requiring a new precondition on `W_ctxCompat` about free vars of Γ.
+
+But wait — does `W_ctxCompat` actually need `W_rangeDisjoint` directly? Let me check case 5 again. Yes, it uses `W_rangeDisjoint hv₁` and `W_rangeDisjoint hv₂`.
+
+So if `W_rangeDisjoint` gets a precondition `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α`, then `W_ctxCompat` needs this too. This would be a new precondition on `W_ctxCompat`.
+
+And then `W_sound_alt` (which calls `W_ctxCompat`) would need to supply it. The plan says `W_sound_alt` is done, so this would break it.
+
+This is a significant cascading change. Let me think about whether there's a way to avoid it.
+
+Alternative: prove `W_tyVarsBounded` with the disjunctive conclusion `n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ` (no precondition needed). Then in `W_rangeDisjoint`, add the precondition `∀ α ∈ Scheme.freeVarsCtx Γ, n ≤ α` to eliminate the disjunction.
+
+This way:
+- `W_tyVarsBounded` has NO precondition (just the disjunctive conclusion)
+- `W_rangeDisjoint` gets a precondition about free vars of Γ
+- `W_ctxCompat` gets a precondition about free vars of Γ
+- `W_sound_alt` needs to supply it
+
+But `W_sound_alt` is marked done. Let me check if it would be easy to add.
+
+Actually, let me look at `W_sound_alt` to see what it looks like.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mW_sound_alt[0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m1630[0m to [38;5;141m1680[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m541 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: OK so `W_sound_alt` currently only has `hfreshVars` and `hfreshOps` about bound vars. If `W_ctxCompat` gets a new precondition about free vars, `W_sound_alt` would need it too.
+
+But wait — let me reconsider. Maybe there's a way to avoid adding the free-vars precondition to `W_rangeDisjoint` and `W_ctxCompat`.
+
+The key question: in `W_rangeDisjoint`, is `W_tyVarsBounded` actually needed? Let me look at the proof structure more carefully.
+
+In `W_rangeDisjoint` case5 (app), `W_tyVarsBounded` is used to show that the inputs to `unify` have free vars ≥ n, so that `unify_rangeDisjoint` can conclude `α ∉ substFreeVars S₃` for `α < n`.
+
+The unify inputs are:
+- `S₂.apply ae₁.tyOf` — free vars come from ae₁.tyOf (via S₂) and S₂'s range
+- `Ty.arrow (Ty.var n₂) ae₂.tyOf` — free vars are {n₂} ∪ ae₂.tyOf.freeVars
+
+For the second input, `n₂` comes from `W_mono` (n₂ ≥ n₁ ≥ n), and ae₂.tyOf.freeVars need to be ≥ n₁ (by `W_tyVarsBounded` on the second call).
+
+So `W_tyVarsBounded` IS needed. Without it, we can't show the unify inputs don't contain vars < n.
+
+But what if `W_tyVarsBounded` has the disjunctive form `n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ`? Then in `W_rangeDisjoint`, for the second W call `W (S₁.applyCtx Γ) e₂ n₁`, the context is `S₁.applyCtx Γ`. The disjunction gives `n₁ ≤ α ∨ α ∈ Scheme.freeVarsCtx (S₁.applyCtx Γ)`.
+
+To eliminate the second disjunct, we'd need `α ∉ Scheme.freeVarsCtx (S₁.applyCtx Γ)` for `α < n`. This requires knowing that applying S₁ to Γ doesn't introduce vars < n into the free vars. But S₁ comes from W, and its range has vars ≥ n (by `W_rangeDisjoint` on the first call). And Γ's free vars... well, we don't know about them without a precondition.
+
+Hmm, so we DO need a precondition about Γ's free vars for `W_rangeDisjoint`. There's no way around it.
+
+Let me check: does `W_ctxCompat` already have what we need, or would we need to add a new precondition?
+
+`W_ctxCompat` has:
+- `hfreshVars : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n` (bound vars < n)
+- `hfreshOps : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, α < n` (bound vars < n)
+
+We'd need to add:
+- `hfreeVars : ∀ α ∈ Scheme.freeVarsCtx Γ, α < n` (free vars < n)
+
+Wait, but `Scheme.freeVarsCtx` — what does this include? Let me check.
+
+Actually, I realize I should look at what `Scheme.freeVarsCtx` is defined as, or if it even exists.
+
+[38;5;244m - Completed in 0.55s[0m
+[38;5;12m[1m [1.2][0m[0m
+[?25l[0m[?25l[0m[0mSearching for symbols matching: [38;5;141m"freeVarsCtx"[0m[38;5;244m (using tool: code)[0m
+
+⠋ Loading...
+⠙ Loading...
+⠹ Loading...[2K[1G[1A[?25l
+No symbols found
+[38;5;244m - Completed in 0.169s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mfreeVarsCtx[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m2 matches[0m in [38;5;244m2 files[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.49s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean[0m, from line [38;5;141m25[0m to [38;5;141m35[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m347 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`

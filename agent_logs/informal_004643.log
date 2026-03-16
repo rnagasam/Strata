@@ -1,0 +1,1697 @@
+[32mAll tools are now trusted ([0m[31m![0m[32m). Kiro will execute tools without asking for confirmation.[0m
+Agents can sometimes do unexpected things so understand the risks.
+
+Learn more at [38;5;141mhttps://kiro.dev/docs/cli/chat/security/#using-tools-trust-all-safely[0m
+
+
+[38;5;12m[1m📷 Checkpoints are enabled! (took 0.33s)
+
+[0m
+[38;5;252m[0m[?25l[38;5;141m> [0m[0m[0m
+[0m[0m
+I need to prove the [38;5;10mcase1[0m (fvar) case of [38;5;10mW_ctxCompat[0m. Let me start by understanding the relevant definitions and the goal state.[0m[0m
+[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Let me understand the task. I need to prove the `case1` (fvar) case of `W_ctxCompat`. The theorem states that if `W Γ e n = .ok (S, ae, n')`, then `ae.ctxCompat (S.applyCtx Γ)`.
+
+For the fvar case, `e` is a free variable `Expr.fvar x`. I need to understand what `W` does on an fvar, what `ctxCompat` means for the resulting `ae`, and what lemmas like `Scheme.instantiate_isInstanceOf` and `Subst.applyCtx_id` do.
+
+Let me look at the relevant definitions.
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[?25l[?25l[?25l[0m[0mSearching for symbols matching: [38;5;141m"W"[0m [[38;5;12mtype=function[0m] in [38;5;244m/local/home/rnagasam/Strata-HM[0m[38;5;244m (using tool: code)[0mSearching for symbols matching: [38;5;141m"ctxCompat"[0m in [38;5;244m/local/home/rnagasam/Strata-HM[0m[38;5;244m (using tool: code)[0mSearching for symbols matching: [38;5;141m"instantiate_isInstanceOf"[0m in [38;5;244m/local/home/rnagasam/Strata-HM[0m[38;5;244m (using tool: code)[0mSearching for symbols matching: [38;5;141m"applyCtx_id"[0m in [38;5;244m/local/home/rnagasam/Strata-HM[0m[38;5;244m (using tool: code)[0m
+
+⠋ Loading...
+⠙ Loading...
+⠹ Loading...[2K[1G[1A[?25l
+  1. [38;5;12mMethod[0m [38;5;141mWriteVariableTypes[0m at [38;5;141mTools/BoogieToStrata/Source/StrataGenerator.cs[0m:[38;5;244m1410:5
+[0m  2. [38;5;12mMethod[0m [38;5;141mWriteText[0m at [38;5;141mTools/BoogieToStrata/Source/StrataGenerator.cs[0m:[38;5;244m277:5
+[0m  3. [38;5;12mMethod[0m [38;5;141mWriteFormals[0m at [38;5;141mTools/BoogieToStrata/Source/StrataGenerator.cs[0m:[38;5;244m1397:5
+[0m  4. [38;5;12mMethod[0m [38;5;141mWriteLine[0m at [38;5;141mTools/BoogieToStrata/Source/StrataGenerator.cs[0m:[38;5;244m285:5
+[0m  5. [38;5;12mMethod[0m [38;5;141mWriteList[0m at [38;5;141mTools/BoogieToStrata/Source/StrataGenerator.cs[0m:[38;5;244m337:5
+[0m  [38;5;244m(15 more items found)
+[0m[38;5;244m - Completed in 0.168s[0m
+
+
+
+⠋ Loading...
+⠙ Loading...[2K[1G[1A[?25l
+No symbols found (scoped to: /local/home/rnagasam/Strata-HM)
+[38;5;244m - Completed in 0.88s[0m
+
+
+
+⠋ Loading...
+⠙ Loading...[2K[1G[1A[?25l
+No symbols found (scoped to: /local/home/rnagasam/Strata-HM)
+[38;5;244m - Completed in 0.88s[0m
+
+
+
+⠋ Loading...
+⠙ Loading...[2K[1G[1A[?25l
+  1. [38;5;12mFunction[0m [38;5;141mapply_fixes[0m at [38;5;141mTools/fix_guard_msgs.py[0m:[38;5;244m131:1
+[0m[38;5;244m - Completed in 0.88s[0m
+
+[?25l[0m[?25l[?25l[?25l[?25l[0m[0mSearching for: [38;5;141mdef W [0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0mSearching for: [38;5;141mctxCompat[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0mSearching for: [38;5;141minstantiate_isInstanceOf[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0mSearching for: [38;5;141mapplyCtx_id[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.46s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m42 matches[0m in [38;5;244m2 files[0m under /local/home/rnagasam/Strata-HM (result is truncated)
+[38;5;244m - Completed in 0.44s[0m
+
+
+[38;5;9m ❗ [0mNo matches found for pattern: [38;5;244minstantiate_isInstanceOf[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.45s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.44s[0m
+
+[?25l[0m[?25l[0m[0mBatch fs_read operation with [38;5;141m3[0m operations[38;5;244m (using tool: read)[0m
+
+↱ Operation 1: Reading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Erasure.lean[0m, from line [38;5;141m20[0m to [38;5;141m40[0m
+↱ Operation 2: Reading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/AlgorithmW.lean[0m, from line [38;5;141m1[0m to [38;5;141m80[0m
+↱ Operation 3: Reading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/SoundnessLemmas.lean[0m, from line [38;5;141m225[0m to [38;5;141m260[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1034 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Erasure.lean
+
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m3068 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/AlgorithmW.lean
+
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1038 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/SoundnessLemmas.lean
+
+ ⋮ 
+
+[38;5;244m- [0mSummary: 3 operations processed, 3 successful, 0 failed
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141misInstanceOf[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m21 matches[0m in [38;5;244m7 files[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.45s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Ty.lean[0m, from line [38;5;141m185[0m to [38;5;141m200[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m463 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Ty.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me look at [38;5;10mScheme.instantiate[0m more carefully and find any lemma connecting [38;5;10minstantiate[0m to [38;5;10misInstanceOf[0m:[0m[0m
+[?25l[0m[0m
+[?25l[0m[0mSearching for: [38;5;141minstantiate.*isInstanceOf|isInstanceOf.*instantiate[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0mSearching for: [38;5;141mtheorem Scheme.instantiate[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;9m ❗ [0mNo matches found for pattern: [38;5;244minstantiate.*isInstanceOf|isInstanceOf.*instantiate[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.47s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.45s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: The hint says the lemma needs `Scheme.instantiate_isInstanceOf` and `Subst.applyCtx_id`, but `instantiate_isInstanceOf` doesn't exist yet. I need to create it as a helper lemma. Let me understand what it should say:
+
+For the fvar case of W:
+```
+| .fvar x => do
+    let σ ← Γ.vars.find? x |>.elim (.error s!"unbound variable: {x}") .ok
+    let (τ, n₁) := σ.instantiate n
+    .ok (Subst.id, .fvar τ x, n₁)
+```
+
+So `S = Subst.id`, `ae = .fvar τ x`, `n' = n₁`.
+
+The goal is `ae.ctxCompat (S.applyCtx Γ)`, which is:
+`(AExpr.fvar τ x).ctxCompat (Subst.id.applyCtx Γ)`
+
+By `Subst.applyCtx_id`, this simplifies to:
+`(AExpr.fvar τ x).ctxCompat Γ`
+
+Which unfolds to:
+`∃ σ, Γ.vars.find? x = some σ ∧ σ.isInstanceOf τ`
+
+We know from the W computation that `Γ.vars.find? x = some σ` and `(τ, n₁) = σ.instantiate n`.
+
+So we need: `σ.isInstanceOf τ` where `τ = (σ.instantiate n).1`.
+
+This is what `Scheme.instantiate_isInstanceOf` should state: if `(τ, n₁) = σ.instantiate n`, then `σ.isInstanceOf τ`.
+
+Let me look at the definitions more carefully to prove this.
+
+`Scheme.instantiate` creates a substitution mapping each bound var to a fresh type variable, applies it to the body, and returns the result. `isInstanceOf` says there exists a list of (Nat × Ty) pairs such that `openAll` on those pairs yields `Scheme.mono τ`.
+
+So `instantiate_isInstanceOf` should say: for any scheme σ and counter n, `σ.isInstanceOf (σ.instantiate n).1`.
+
+Let me look at `Scheme.open` and `openAll` to understand the relationship.
+
+Actually, let me look at the SoundnessLemmas file for more context, and also check what other lemmas exist.
+
+[38;5;244m - Completed in 0.50s[0m
+[38;5;12m[1m [1.1][0m[0m
+[?25l[0m[?25l[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/SoundnessLemmas.lean[0m, from line [38;5;141m1[0m to [38;5;141m50[0m[38;5;244m (using tool: read)[0mSearching for: [38;5;141mdef Scheme.open [0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m2546 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/SoundnessLemmas.lean
+[38;5;244m - Completed in 0.8s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata-HM
+[38;5;244m - Completed in 0.46s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Ty.lean[0m, from line [38;5;141m160[0m to [38;5;141m200[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1159 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Ty.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I understand the structure. Let me look at `Scheme.instantiate` again:
+
+```lean
+def Scheme.instantiate (σ : Scheme) (n : Nat) : Ty × Nat :=
+  let S : Subst := σ.vars.mapIdx fun i α => (α, Ty.var (n + i))
+  (S.apply σ.body, n + σ.vars.length)
+```
+
+So `instantiate` creates a substitution that maps each bound variable `α` in `σ.vars` to a fresh type variable `Ty.var (n + i)`, then applies that substitution to the body.
+
+For `isInstanceOf`, we need to show there exists a `subst` such that `σ.openAll subst = Scheme.mono τ` where `τ = (σ.instantiate n).1`.
+
+The key insight: if we open each bound variable `α` in `σ.vars` with the corresponding fresh type variable `Ty.var (n + i)`, we should get `Scheme.mono τ`.
+
+`Scheme.open α τ σ` removes `α` from `σ.vars` and substitutes `α` with `τ` in the body. So if we open all variables in order, we should end up with an empty vars list and the body with all substitutions applied.
+
+This is exactly what `instantiate` does - it creates the substitution `[(α₀, Ty.var n), (α₁, Ty.var (n+1)), ...]` and applies it to the body.
+
+So `Scheme.instantiate_isInstanceOf` should state:
+```
+theorem Scheme.instantiate_isInstanceOf (σ : Scheme) (n : Nat) :
+    σ.isInstanceOf (σ.instantiate n).1
+```
+
+Now, for the actual case1 proof in W_ctxCompat:
+
+Looking at the W definition for fvar:
+```lean
+| .fvar x => do
+    let σ ← Γ.vars.find? x |>.elim (.error s!"unbound variable: {x}") .ok
+    let (τ, n₁) := σ.instantiate n
+    .ok (Subst.id, .fvar τ x, n₁)
+```
+
+So from `h : W Γ (.fvar x) n = .ok (S, ae, n')`, we get:
+- `S = Subst.id`
+- `ae = .fvar τ x` where `(τ, n₁) = σ.instantiate n`
+- `Γ.vars.find? x = some σ`
+
+The goal is `ae.ctxCompat (S.applyCtx Γ)`, which is:
+`(AExpr.fvar τ x).ctxCompat (Subst.id.applyCtx Γ)`
+
+Using `Subst.applyCtx_id`, this becomes:
+`(AExpr.fvar τ x).ctxCompat Γ`
+
+Which unfolds to:
+`∃ σ', Γ.vars.find? x = some σ' ∧ σ'.isInstanceOf τ`
+
+We have `Γ.vars.find? x = some σ`, so we need `σ.isInstanceOf τ` where `τ = (σ.instantiate n).1`.
+
+This is exactly `Scheme.instantiate_isInstanceOf`.
+
+Now I need to:
+1. Create the `Scheme.instantiate_isInstanceOf` lemma (probably in SoundnessLemmas.lean or in the Soundness file itself)
+2. Fill in the case1 proof
+
+Let me first check if there's a good place to add the helper, and then write the proof.
+
+Actually, looking at the instructions more carefully: "Do not modify files outside the target file unless adding a helper lemma." The target file is the Soundness file. The hint says the lemma needs `Scheme.instantiate_isInstanceOf`. Since it doesn't exist, I need to add it.
+
+Let me think about where to add it. The Soundness file already imports SoundnessLemmas indirectly (through WellTyped). Let me check the imports.
+
+Actually, looking at the Soundness file imports:
+```
+import Strata.Experiment.HM.AlgorithmW
+import Strata.Experiment.HM.Erasure
+import Strata.Experiment.HM.WellTyped
+```
+
+Let me check what WellTyped imports.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/WellTyped.lean[0m, from line [38;5;141m1[0m to [38;5;141m10[0m[38;5;244m (using tool: read)[0mSearching for: [38;5;141m^import[0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m258 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/WellTyped.lean
+[38;5;244m - Completed in 0.8s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m24 matches[0m in [38;5;244m12 files[0m under /local/home/rnagasam/Strata-HM/Strata/Experiment/HM
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Good. The Soundness file imports WellTyped which imports SoundnessLemmas. So I can add `Scheme.instantiate_isInstanceOf` to SoundnessLemmas.lean.
+
+Now let me think about how to prove `Scheme.instantiate_isInstanceOf`. 
+
+`Scheme.instantiate σ n` creates:
+- `S = σ.vars.mapIdx fun i α => (α, Ty.var (n + i))`
+- Returns `(S.apply σ.body, n + σ.vars.length)`
+
+`Scheme.isInstanceOf σ τ` means:
+- `∃ subst, σ.openAll subst = Scheme.mono τ`
+
+`Scheme.openAll subst σ = subst.foldl (fun acc (α, τ) => acc.open α τ) σ`
+
+`Scheme.open α τ σ = if α ∈ σ.vars then ⟨σ.vars.removeAll [α], σ.body.substVar α τ⟩ else σ`
+
+So if we use `subst = σ.vars.mapIdx fun i α => (α, Ty.var (n + i))` as the witness, we need to show that opening each variable in sequence yields `Scheme.mono (S.apply σ.body)`.
+
+This is a non-trivial proof. Let me think about the approach...
+
+Actually, the key insight is that `Scheme.instantiate` and `Scheme.openAll` with the same substitution should produce the same result. Both substitute each bound variable with the corresponding type. The difference is:
+- `instantiate` applies all substitutions at once via `S.apply`
+- `openAll` applies them one at a time via `Scheme.open`
+
+For this to work, we need the variables in `σ.vars` to be distinct (or at least that the sequential application gives the same result as the parallel one).
+
+Hmm, this could be complex. Let me look at what tools are available and see if there's a simpler approach.
+
+Actually, let me look at the existing `isInstanceOf_mono` lemma:
+```
+theorem Scheme.isInstanceOf_mono (τ : Ty) : (Scheme.mono τ).isInstanceOf τ
+```
+
+This handles the case where the scheme has no bound variables. For the general case, I need to show that instantiating a scheme produces a type that is an instance of the scheme.
+
+Let me think about this differently. Maybe I can prove it by induction on `σ.vars`.
+
+Actually, let me first try to write the case1 proof assuming `instantiate_isInstanceOf` exists, and then figure out how to prove the helper.
+
+For case1:
+```lean
+| case1 Γ n x => -- fvar
+    simp only [bind, Except.bind] at h
+    split at h <;> try contradiction
+    rename_i σ hσ
+    simp only [Except.ok.injEq] at h
+    obtain ⟨rfl, rfl, rfl⟩ := h
+    simp [AExpr.ctxCompat, Subst.applyCtx_id]
+    exact ⟨σ, hσ, Scheme.instantiate_isInstanceOf σ n⟩
+```
+
+Wait, let me look at the W definition for fvar more carefully:
+
+```lean
+| .fvar x => do
+    let σ ← Γ.vars.find? x |>.elim (.error s!"unbound variable: {x}") .ok
+    let (τ, n₁) := σ.instantiate n
+    .ok (Subst.id, .fvar τ x, n₁)
+```
+
+The `do` notation with `←` means it's using `Except.bind`. So:
+```
+W Γ (.fvar x) n = 
+  (Γ.vars.find? x |>.elim (.error ...) .ok) >>= fun σ =>
+    let (τ, n₁) := σ.instantiate n
+    .ok (Subst.id, .fvar τ x, n₁)
+```
+
+After simplifying `h`, we get:
+- `Γ.vars.find? x = some σ` for some σ
+- `S = Subst.id`
+- `ae = .fvar (σ.instantiate n).1 x`
+- `n' = (σ.instantiate n).2`
+
+The goal becomes:
+`(AExpr.fvar (σ.instantiate n).1 x).ctxCompat (Subst.id.applyCtx Γ)`
+
+Which simplifies to:
+`∃ σ', Γ.vars.find? x = some σ' ∧ σ'.isInstanceOf (σ.instantiate n).1`
+
+We have `σ` with `Γ.vars.find? x = some σ`, and we need `σ.isInstanceOf (σ.instantiate n).1`.
+
+Now let me think about proving `Scheme.instantiate_isInstanceOf`. 
+
+The witness for `isInstanceOf` is the substitution `σ.vars.mapIdx fun i α => (α, Ty.var (n + i))`.
+
+We need: `σ.openAll (σ.vars.mapIdx fun i α => (α, Ty.var (n + i))) = Scheme.mono (σ.instantiate n).1`
+
+This means: after opening all bound variables with fresh type variables, we get a scheme with empty vars and body equal to the substituted body.
+
+Let me think about this more carefully. `openAll` applies opens sequentially. Each `open α τ` removes `α` from vars and substitutes `α → τ` in the body. If vars are `[α₀, α₁, α₂]`, then:
+1. Open α₀ with Ty.var n: vars becomes [α₁, α₂], body becomes body[α₀ := Ty.var n]
+2. Open α₁ with Ty.var (n+1): vars becomes [α₂], body becomes body[α₀ := Ty.var n][α₁ := Ty.var (n+1)]
+3. Open α₂ with Ty.var (n+2): vars becomes [], body becomes body[α₀ := Ty.var n][α₁ := Ty.var (n+1)][α₂ := Ty.var (n+2)]
+
+Meanwhile, `instantiate` applies all substitutions at once:
+`S.apply σ.body` where `S = [(α₀, Ty.var n), (α₁, Ty.var (n+1)), (α₂, Ty.var (n+2))]`
+
+For these to be equal, we need the sequential substitution to equal the parallel substitution. This is true when the fresh type variables (Ty.var n, Ty.var (n+1), etc.) don't contain any of the bound variables α₀, α₁, α₂. Since the fresh variables are new, they shouldn't appear in the bound variable list.
+
+Actually wait, `substVar` substitutes a single variable, and the fresh types are `Ty.var (n+i)` which are just type variables. The key question is whether `substVar α₁ (Ty.var (n+1))` affects `Ty.var n` - it doesn't, because `Ty.var n` is a different variable.
+
+But actually, the issue is more subtle. When we do sequential substitution:
+`body.substVar α₀ (Ty.var n) |>.substVar α₁ (Ty.var (n+1))`
+
+vs parallel substitution:
+`S.apply body` where `S = [(α₀, Ty.var n), (α₁, Ty.var (n+1))]`
+
+These are the same when:
+1. The bound variables α₀, α₁ are distinct
+2. The replacement types don't contain any of the bound variables
+
+Hmm, this is getting complex. Let me look at what's available and try a different approach.
+
+Actually, maybe I should just try to prove it directly and see what Lean needs. Let me look at what `substVar` does and whether there are existing lemmas about sequential vs parallel substitution.
+
+Actually, let me take a step back. Maybe I can prove `instantiate_isInstanceOf` more directly by induction on `σ.vars`.
+
+Or maybe I should just try `sorry` for now and see if the case1 proof structure works, then figure out the helper.
+
+Actually, let me just try to write the proof and add the helper. Let me look at what `Subst.apply` does vs `substVar`.
+
+[38;5;244m - Completed in 0.51s[0m
+[38;5;12m[1m [1.2][0m[0m
+[?25l[0m[?25l[?25l[0m[0mSearching for: [38;5;141mdef Subst.apply [0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0mSearching for: [38;5;141mdef Ty.substVar[0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata-HM/Strata/Experiment/HM
+[38;5;244m - Completed in 0.10s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata-HM/Strata/Experiment/HM
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mBatch fs_read operation with [38;5;141m2[0m operations[38;5;244m (using tool: read)[0m
+
+↱ Operation 1: Reading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Ty.lean[0m, from line [38;5;141m110[0m to [38;5;141m145[0m
+↱ Operation 2: Reading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean[0m, from line [38;5;141m20[0m to [38;5;141m70[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1272 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Ty.lean
+
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1899 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean
+
+ ⋮ 
+
+[38;5;244m- [0mSummary: 2 operations processed, 2 successful, 0 failed
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I have a good understanding. Let me plan the proof of `Scheme.instantiate_isInstanceOf`.
+
+The statement should be:
+```
+theorem Scheme.instantiate_isInstanceOf (σ : Scheme) (n : Nat) :
+    σ.isInstanceOf (σ.instantiate n).1
+```
+
+The witness for `isInstanceOf` is `σ.vars.mapIdx fun i α => (α, Ty.var (n + i))`.
+
+We need to show:
+`σ.openAll (σ.vars.mapIdx fun i α => (α, Ty.var (n + i))) = Scheme.mono (σ.instantiate n).1`
+
+Where `(σ.instantiate n).1 = (σ.vars.mapIdx fun i α => (α, Ty.var (n + i))).apply σ.body`.
+
+So we need:
+`σ.openAll (σ.vars.mapIdx fun i α => (α, Ty.var (n + i))) = Scheme.mono ((σ.vars.mapIdx fun i α => (α, Ty.var (n + i))).apply σ.body)`
+
+This means after opening all bound variables, we get `⟨[], S.apply σ.body⟩`.
+
+This is a non-trivial proof. Let me think about whether there's a simpler approach.
+
+Actually, maybe I should try a different approach. Instead of proving this general lemma, maybe I can prove it more directly for the specific case.
+
+Hmm, but the hint says the lemma needs `Scheme.instantiate_isInstanceOf`. Let me try to prove it.
+
+The proof would go by induction on `σ.vars`. 
+
+Base case: `σ.vars = []`. Then `instantiate` returns `(Subst.id.apply σ.body, n)` which is `(σ.body, n)` (since `[].mapIdx ... = []` and `Subst.id.apply = id`). And `openAll [] σ = σ`. But `σ = ⟨[], σ.body⟩ = Scheme.mono σ.body`. So `isInstanceOf` holds with `subst = []`.
+
+Wait, but `σ.vars = []` doesn't mean `σ = Scheme.mono σ.body`. `Scheme.mono τ = ⟨[], τ⟩`. If `σ.vars = []`, then `σ = ⟨[], σ.body⟩ = Scheme.mono σ.body`. Yes.
+
+Inductive case: `σ.vars = α :: rest`. Then:
+- `instantiate` creates `S = (α :: rest).mapIdx fun i v => (v, Ty.var (n + i))` = `(α, Ty.var n) :: rest.mapIdx fun i v => (v, Ty.var (n + 1 + i))`
+- Returns `(S.apply σ.body, n + (α :: rest).length)`
+
+And `openAll S σ`:
+- First opens `α` with `Ty.var n`: `⟨(α :: rest).removeAll [α], σ.body.substVar α (Ty.var n)⟩`
+- Then continues with the rest of the substitution on this new scheme.
+
+This is getting complex. Let me try a different approach - maybe I can prove it using `sorry` first to get the structure right, then fill in the helper.
+
+Actually, let me try yet another approach. Maybe I can avoid needing `instantiate_isInstanceOf` as a separate lemma and prove the case1 directly by unfolding definitions.
+
+Let me look at how the W_erase proof handles case1:
+```lean
+| case1 Γ n x => -- fvar
+    simp only [bind, Except.bind] at h
+    split at h <;> try contradiction
+    simp only [Except.ok.injEq] at h; obtain ⟨rfl, rfl, rfl⟩ := h; rfl
+```
+
+So the pattern is: simplify the bind, split on the Option, extract equalities.
+
+For case1 of W_ctxCompat, after the same simplification, I need to show ctxCompat. Let me try:
+
+```lean
+| case1 Γ n x => -- fvar
+    simp only [bind, Except.bind] at h
+    split at h <;> try contradiction
+    rename_i σ hσ  -- σ is the scheme, hσ : Γ.vars.find? x = some σ
+    simp only [Except.ok.injEq] at h
+    obtain ⟨rfl, rfl, rfl⟩ := h
+    simp [AExpr.ctxCompat, Subst.applyCtx_id]
+    exact ⟨σ, hσ, Scheme.instantiate_isInstanceOf σ n⟩
+```
+
+Wait, after `obtain ⟨rfl, rfl, rfl⟩ := h`, we have:
+- `S = Subst.id`
+- `ae = AExpr.fvar (σ.instantiate n).1 x`
+- `n' = (σ.instantiate n).2`
+
+The goal is: `(AExpr.fvar (σ.instantiate n).1 x).ctxCompat (Subst.id.applyCtx Γ)`
+
+After `simp [AExpr.ctxCompat, Subst.applyCtx_id]`, the goal should be:
+`∃ σ', Γ.vars.find? x = some σ' ∧ σ'.isInstanceOf (σ.instantiate n).1`
+
+Then `exact ⟨σ, hσ, Scheme.instantiate_isInstanceOf σ n⟩` should close it.
+
+But wait, `hσ` might have a different form. Let me check. The `split at h` splits on `Γ.vars.find? x`. If it's `some σ`, we continue. The hypothesis would be something like `Γ.vars.find? x = some σ` or it might be named differently.
+
+Actually, looking at the W definition:
+```lean
+let σ ← Γ.vars.find? x |>.elim (.error s!"unbound variable: {x}") .ok
+```
+
+This is `Option.elim` followed by `Except.bind`. Let me think about how this unfolds...
+
+`Γ.vars.find? x |>.elim (.error ...) .ok` is:
+- If `Γ.vars.find? x = some σ`, then `.ok σ`
+- If `Γ.vars.find? x = none`, then `.error ...`
+
+Then `← ` binds this, so:
+- If `.ok σ`, continues with `σ`
+- If `.error ...`, propagates error
+
+So after `simp only [bind, Except.bind] at h` and `split at h`, we split on the `Option.elim`. The `some` case gives us the scheme.
+
+Actually, I realize the exact form depends on how Lean unfolds things. Let me just try writing the proof and see what happens.
+
+Let me also think about `Scheme.instantiate_isInstanceOf`. Maybe I can prove it with a simpler approach.
+
+Actually, let me look at `List.mapIdx`:
+```
+[a, b, c].mapIdx f = [f 0 a, f 1 b, f 2 c]
+```
+
+So `σ.vars.mapIdx fun i α => (α, Ty.var (n + i))` creates pairs mapping each bound var to a fresh type var.
+
+For `openAll`, we fold over this list, applying `open` for each pair.
+
+Key insight: after opening all variables in `σ.vars`, the vars list should be empty (assuming all vars are distinct, or at least that `removeAll` removes them).
+
+Actually, even if vars are not distinct, `removeAll` removes all occurrences. So after opening `α`, all occurrences of `α` are removed from vars. But `substVar` only substitutes in the body.
+
+Hmm, let me think about this differently. Maybe I should try to prove it by showing that `openAll` with the right substitution produces a scheme with empty vars and the right body.
+
+Actually, let me just try to write the code and see if Lean can handle it with some automation. Let me start with the case1 proof and the helper lemma.
+
+Let me try a simpler approach for `instantiate_isInstanceOf`. I'll unfold `isInstanceOf` and provide the witness directly.
+
+```lean
+theorem Scheme.instantiate_isInstanceOf (σ : Scheme) (n : Nat) :
+    σ.isInstanceOf (σ.instantiate n).1 := by
+  unfold isInstanceOf
+  use σ.vars.mapIdx fun i α => (α, Ty.var (n + i))
+  -- Need: σ.openAll (σ.vars.mapIdx ...) = Scheme.mono (σ.instantiate n).1
+  sorry
+```
+
+This is the hard part. Let me think about whether there's a way to prove this by induction on `σ.vars`.
+
+Actually, let me look at what `mapIdx` produces and how `openAll` processes it.
+
+For `σ = ⟨[α₀, α₁], body⟩` and `n`:
+- `mapIdx` produces `[(α₀, Ty.var n), (α₁, Ty.var (n+1))]`
+- `openAll [(α₀, Ty.var n), (α₁, Ty.var (n+1))] ⟨[α₀, α₁], body⟩`
+  = `foldl ... ⟨[α₀, α₁], body⟩ [(α₀, Ty.var n), (α₁, Ty.var (n+1))]`
+  = Step 1: `open α₀ (Ty.var n) ⟨[α₀, α₁], body⟩`
+    Since `α₀ ∈ [α₀, α₁]`, this gives `⟨[α₀, α₁].removeAll [α₀], body.substVar α₀ (Ty.var n)⟩`
+    = `⟨[α₁], body.substVar α₀ (Ty.var n)⟩` (assuming α₀ ≠ α₁)
+  = Step 2: `open α₁ (Ty.var (n+1)) ⟨[α₁], body.substVar α₀ (Ty.var n)⟩`
+    Since `α₁ ∈ [α₁]`, this gives `⟨[].removeAll [α₁], (body.substVar α₀ (Ty.var n)).substVar α₁ (Ty.var (n+1))⟩`
+    = `⟨[], (body.substVar α₀ (Ty.var n)).substVar α₁ (Ty.var (n+1))⟩`
+
+Meanwhile, `instantiate`:
+- `S = [(α₀, Ty.var n), (α₁, Ty.var (n+1))]`
+- Result: `S.apply body`
+
+So we need: `(body.substVar α₀ (Ty.var n)).substVar α₁ (Ty.var (n+1)) = S.apply body`
+
+From the helper in the Soundness file:
+```
+private theorem substVar_eq_apply_singleton (α : Nat) (τ : Ty) (t : Ty) :
+    t.substVar α τ = Subst.apply [(α, τ)] t
+```
+
+So sequential `substVar` = sequential `Subst.apply` with singletons. And we need this to equal `Subst.apply S body` where `S` is the combined substitution.
+
+This would follow from a lemma like: `Subst.apply S₂ (Subst.apply S₁ t) = Subst.apply (S₁ ++ S₂) t` when the domains are disjoint and the ranges don't overlap with the domains.
+
+Actually, `Subst.apply` looks up each variable in the substitution list. For `S = [(α₀, τ₀), (α₁, τ₁)]`:
+- `S.apply (Ty.var α₀)` = `Map.find? α₀ S` = `some τ₀` → `τ₀`
+- `S.apply (Ty.var α₁)` = `Map.find? α₁ S` = ... depends on Map.find? implementation
+
+Let me check what `Map` is.
+
+[38;5;244m - Completed in 0.56s[0m
+[38;5;12m[1m [1.3][0m[0m
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mdef Map|abbrev Map[0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/DL/Util[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m38 matches[0m in [38;5;244m3 files[0m under /local/home/rnagasam/Strata-HM/Strata/DL/Util (result is truncated)
+[38;5;244m - Completed in 0.10s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/DL/Util/Map.lean[0m, from line [38;5;141m20[0m to [38;5;141m100[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m2281 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/DL/Util/Map.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: OK so `Map` is just `List (α × β)` and `Map.find?` does a linear scan, returning the first match. So `Subst.apply` on `Ty.var n` looks up `n` in the list and returns the first match.
+
+For `S = [(α₀, Ty.var n), (α₁, Ty.var (n+1))]`:
+- `S.apply (Ty.var α₀)` = `Map.find? S α₀` = looks at `(α₀, Ty.var n)`, `α₀ = α₀`, returns `some (Ty.var n)` → `Ty.var n`
+- `S.apply (Ty.var α₁)` = `Map.find? S α₁` = looks at `(α₀, Ty.var n)`, `α₀ ≠ α₁` (assuming), then `(α₁, Ty.var (n+1))`, `α₁ = α₁`, returns `some (Ty.var (n+1))` → `Ty.var (n+1)`
+
+So `Subst.apply` with the full list does the right thing.
+
+Now, `substVar α₀ (Ty.var n)` on `Ty.var α₁` (where α₀ ≠ α₁) gives `Ty.var α₁`. Then `substVar α₁ (Ty.var (n+1))` on `Ty.var α₁` gives `Ty.var (n+1)`. Same result.
+
+And `substVar α₀ (Ty.var n)` on `Ty.var α₀` gives `Ty.var n`. Then `substVar α₁ (Ty.var (n+1))` on `Ty.var n` gives `Ty.var n` (assuming n ≠ α₁). Same result.
+
+So the sequential and parallel substitutions agree when the fresh variables don't collide with the bound variables. But we don't have that assumption in general...
+
+Hmm, actually, we don't need that assumption for the `isInstanceOf` proof. We just need to show that `openAll` with the right substitution produces `Scheme.mono τ` where `τ` is the result of `instantiate`. The `openAll` does sequential substitution, and `instantiate` does parallel substitution. They might produce different results, but we just need to show that `openAll` produces `Scheme.mono` of *something*, and that something is the instantiate result.
+
+Wait no, we need them to produce the same type. Let me re-read...
+
+`isInstanceOf σ τ` = `∃ subst, σ.openAll subst = Scheme.mono τ`
+
+We need `σ.isInstanceOf (σ.instantiate n).1`, i.e., `∃ subst, σ.openAll subst = Scheme.mono (σ.instantiate n).1`.
+
+So we need to find *some* subst (not necessarily the same one used in instantiate) such that openAll produces `Scheme.mono` of the instantiate result.
+
+The natural witness is the same substitution used in instantiate. But if sequential and parallel substitution differ, we'd need a different witness.
+
+Actually, let me think about this more carefully. The issue is:
+- `openAll` does sequential `substVar` (one variable at a time)
+- `instantiate` does parallel `Subst.apply` (all variables at once)
+
+These can differ when a bound variable appears in the replacement type of another bound variable. But in our case, the replacement types are `Ty.var (n + i)` - fresh type variables. The question is whether these fresh variables could be among the bound variables.
+
+We don't have a freshness assumption. So in principle, if `σ.vars = [5, 3]` and `n = 3`, then:
+- `mapIdx` produces `[(5, Ty.var 3), (3, Ty.var 4)]`
+- Sequential: first substVar 5 with Ty.var 3 in body, then substVar 3 with Ty.var 4
+  - But substVar 3 with Ty.var 4 would also affect the Ty.var 3 that was just introduced!
+- Parallel: Subst.apply [(5, Ty.var 3), (3, Ty.var 4)] to body
+  - This replaces var 5 with Ty.var 3 and var 3 with Ty.var 4 simultaneously
+
+These would give different results if body contains var 5: sequential gives Ty.var 4 (first sub to Ty.var 3, then sub 3 to Ty.var 4), parallel gives Ty.var 3.
+
+So `instantiate_isInstanceOf` might not hold in general without a freshness condition!
+
+Hmm, but the hint says the lemma needs it. Let me reconsider...
+
+Maybe the approach is different. Maybe we don't use the same substitution as the witness. Instead, we can use ANY substitution that opens all bound variables. The result just needs to be `Scheme.mono` of the instantiate result.
+
+Or maybe the lemma statement is different from what I'm assuming. Let me re-read the hint:
+
+"Lemma to prove: W_ctxCompat/case1 (fvar) — needs `Scheme.instantiate_isInstanceOf`, `Subst.applyCtx_id`"
+
+So the case1 proof needs these two lemmas. `Subst.applyCtx_id` already exists. `Scheme.instantiate_isInstanceOf` needs to be created.
+
+Let me think about what statement would make the case1 proof work...
+
+For case1, after simplification, we need:
+`∃ σ', Γ.vars.find? x = some σ' ∧ σ'.isInstanceOf (σ.instantiate n).1`
+
+We have `Γ.vars.find? x = some σ`, so we need `σ.isInstanceOf (σ.instantiate n).1`.
+
+Expanding: `∃ subst, σ.openAll subst = Scheme.mono (σ.instantiate n).1`
+
+Where `(σ.instantiate n).1 = (σ.vars.mapIdx fun i α => (α, Ty.var (n + i))).apply σ.body`.
+
+Hmm, maybe the approach is to define `instantiate_isInstanceOf` as:
+
+```
+theorem Scheme.instantiate_isInstanceOf (σ : Scheme) (n : Nat) :
+    σ.isInstanceOf (σ.instantiate n).1
+```
+
+And prove it by showing that `openAll` with the mapIdx substitution produces the right result. Even if sequential and parallel substitution differ in general, maybe there's a way to make it work.
+
+Actually wait - let me reconsider. Maybe the `isInstanceOf` definition is more flexible than I think. Let me re-read:
+
+```
+def Scheme.isInstanceOf (σ : Scheme) (τ : Ty) : Prop :=
+  ∃ subst : List (Nat × Ty),
+    σ.openAll subst = Scheme.mono τ
+```
+
+We need to find ANY subst that works. We don't have to use the same substitution as instantiate. We could use a different substitution that accounts for the sequential nature of openAll.
+
+For example, if `σ.vars = [5, 3]` and `n = 3`:
+- `instantiate` produces `τ = [(5, Ty.var 3), (3, Ty.var 4)].apply σ.body`
+- For `openAll`, we could use `[(5, Ty.var 3), (3, Ty.var 4)]` but this gives sequential substitution which differs
+- Instead, we could use `[(5, Ty.var 4), (3, Ty.var 4)]` or some other substitution
+
+Hmm, this is getting complicated. Let me try a completely different approach.
+
+Maybe I should look at what `Scheme.instantiate` actually does more carefully and see if there's a simpler relationship.
+
+Actually, let me reconsider the problem. In practice, `W` is called with a counter `n` that's always fresh enough. The bound variables in schemes in the context would typically be smaller than `n`. So the freshness condition would hold in practice.
+
+But for the formal proof, we might need to either:
+1. Add a freshness assumption
+2. Prove it without the assumption (which might not be true in general)
+3. Use a different witness for `isInstanceOf`
+
+Let me think about option 3 more carefully. 
+
+For `σ = ⟨vars, body⟩`, `openAll subst σ` applies opens sequentially. Each open removes a variable from vars and substitutes in the body. The key is that `open` only substitutes if the variable is in `vars`.
+
+So for `openAll [(α₀, τ₀), (α₁, τ₁)] ⟨[α₀, α₁], body⟩`:
+1. `open α₀ τ₀ ⟨[α₀, α₁], body⟩` = `⟨[α₁], body.substVar α₀ τ₀⟩` (since α₀ ∈ [α₀, α₁], and removeAll [α₀] from [α₀, α₁] = [α₁] assuming α₀ ≠ α₁)
+2. `open α₁ τ₁ ⟨[α₁], body.substVar α₀ τ₀⟩` = `⟨[], (body.substVar α₀ τ₀).substVar α₁ τ₁⟩`
+
+Result: `⟨[], (body.substVar α₀ τ₀).substVar α₁ τ₁⟩ = Scheme.mono ((body.substVar α₀ τ₀).substVar α₁ τ₁)`
+
+So `isInstanceOf` with this subst gives us `(body.substVar α₀ τ₀).substVar α₁ τ₁`.
+
+Meanwhile, `instantiate` gives us `[(α₀, τ₀), (α₁, τ₁)].apply body`.
+
+These are the same when the substitution is "non-capturing" - i.e., τ₀ doesn't contain α₁.
+
+For the specific case of `instantiate`, τ₀ = Ty.var n and τ₁ = Ty.var (n+1). So τ₀ contains variable n. If α₁ = n, then substVar α₁ τ₁ would affect τ₀.
+
+OK so this is genuinely a problem. Let me think about whether the lemma is actually true without freshness...
+
+Actually, wait. Let me reconsider. For `isInstanceOf`, we just need to find SOME subst that works. We don't have to use the same types as instantiate. We could use completely different types!
+
+The question is: does there exist ANY subst such that `σ.openAll subst = Scheme.mono τ` where `τ = (σ.instantiate n).1`?
+
+Hmm, but `τ` is fixed (it's the result of instantiate). So we need to find a subst that produces exactly that `τ` via sequential substitution.
+
+One approach: use the sequential substitution directly. Define the witness as the substitution that, when applied sequentially, produces the same result as the parallel substitution.
+
+For `σ.vars = [α₀, α₁]` and parallel subst `S = [(α₀, Ty.var n), (α₁, Ty.var (n+1))]`:
+- We want sequential subst to produce `S.apply body`
+- Use `subst = [(α₀, S.apply (Ty.var α₀)), (α₁, ...)]`
+
+Wait, this is circular. Let me think differently.
+
+Actually, for the sequential substitution to produce the same result as parallel:
+- First substVar α₀ with τ₀': `body.substVar α₀ τ₀'`
+- Then substVar α₁ with τ₁': `(body.substVar α₀ τ₀').substVar α₁ τ₁'`
+
+We want this to equal `S.apply body` where `S = [(α₀, Ty.var n), (α₁, Ty.var (n+1))]`.
+
+If we choose τ₁' = Ty.var (n+1) (same as parallel), then the second substVar replaces α₁ with Ty.var (n+1) in the result of the first substVar.
+
+If we choose τ₀' such that after the second substVar, we get the right result... 
+
+Actually, let me think about this from the other direction. We can choose τ₀' = Ty.var n and τ₁' = Ty.var (n+1). Then:
+
+Sequential: `(body.substVar α₀ (Ty.var n)).substVar α₁ (Ty.var (n+1))`
+Parallel: `S.apply body` where `S = [(α₀, Ty.var n), (α₁, Ty.var (n+1))]`
+
+The difference is that in sequential, the second substVar also affects the Ty.var n introduced by the first substVar. If α₁ = n, then `substVar α₁ (Ty.var (n+1))` would change `Ty.var n` to `Ty.var (n+1)`.
+
+But in parallel, `S.apply (Ty.var α₀)` = `Ty.var n` (not affected by α₁ mapping).
+
+So if α₁ = n, sequential gives a different result than parallel.
+
+Hmm, so `instantiate_isInstanceOf` might not be provable in general. Unless there's something I'm missing about the definitions.
+
+Wait, let me re-read `Scheme.open`:
+```
+def Scheme.open (α : Nat) (τ : Ty) (σ : Scheme) : Scheme :=
+  if α ∈ σ.vars then
+    ⟨σ.vars.removeAll [α], σ.body.substVar α τ⟩
+  else σ
+```
+
+Note that `substVar` is called with `σ.body`, not with the full type. And `substVar α τ` substitutes variable `α` with `τ` in the body. The body is a `Ty`, and `substVar` on `Ty.var n` checks if `n = α`.
+
+So the sequential substitution is:
+1. `body.substVar α₀ τ₀` - replaces all occurrences of `Ty.var α₀` in body with `τ₀`
+2. `(body.substVar α₀ τ₀).substVar α₁ τ₁` - replaces all occurrences of `Ty.var α₁` in the result with `τ₁`
+
+If `τ₀` contains `Ty.var α₁`, then step 2 would also substitute within `τ₀`.
+
+For the parallel substitution `S.apply body`:
+- Each `Ty.var n` in body is looked up in S
+- If found, replaced with the corresponding type
+- The replacement types are NOT further substituted
+
+So parallel substitution doesn't have the "capture" issue.
+
+OK so the lemma might not hold in general. But maybe the project expects us to prove it anyway (perhaps with an additional assumption), or maybe there's a different formulation.
+
+Let me look more carefully at the project to see if there are any assumptions about freshness or distinctness of scheme variables.
+
+Actually, wait. Let me reconsider. For `isInstanceOf`, we need to find ANY subst. We're not forced to use the same types as instantiate. 
+
+What if we use a different witness? For example, we could first open all variables to get a mono scheme, and then the result would be some type that's the sequential substitution. Then we'd need to show that this type equals the instantiate result.
+
+But that's the same problem - we need sequential = parallel.
+
+Alternatively, what if we use a witness that compensates for the capture? For example:
+- For `σ.vars = [α₀, α₁]` with α₁ = n:
+  - Use `subst = [(α₀, Ty.var (n+1)), (α₁, Ty.var (n+1))]`
+  - Wait, that doesn't help either.
+
+Hmm, let me think about this differently. Maybe the lemma IS true but requires a more clever proof.
+
+Actually, I just realized something. The `isInstanceOf` definition says:
+```
+∃ subst : List (Nat × Ty), σ.openAll subst = Scheme.mono τ
+```
+
+The `subst` here is a list of pairs, and `openAll` applies them sequentially. We need to find a subst that, when applied sequentially via `open`, produces `Scheme.mono τ`.
+
+The key insight: we can choose the types in the subst to be ANYTHING. We just need the final result to be `Scheme.mono τ`.
+
+So for the last variable opened, we can choose its replacement to be whatever makes the final body equal to `τ`. Working backwards:
+
+For `σ = ⟨[α₀, α₁], body⟩` and target `τ = S.apply body`:
+- After opening α₀ with some `t₀`: `⟨[α₁], body.substVar α₀ t₀⟩`
+- After opening α₁ with some `t₁`: `⟨[], (body.substVar α₀ t₀).substVar α₁ t₁⟩`
+- We need: `(body.substVar α₀ t₀).substVar α₁ t₁ = S.apply body`
+
+If we choose `t₁ = Ty.var (n+1)` (same as parallel), then we need:
+`(body.substVar α₀ t₀).substVar α₁ (Ty.var (n+1)) = S.apply body`
+
+And we can choose `t₀` to make this work. But what `t₀` would work?
+
+If α₁ doesn't appear in `Ty.var n` (i.e., α₁ ≠ n), then `t₀ = Ty.var n` works.
+If α₁ = n, then we need `t₀` such that `(body.substVar α₀ t₀).substVar n (Ty.var (n+1)) = S.apply body`.
+
+For a variable `Ty.var α₀` in body:
+- LHS: `substVar α₀ t₀` gives `t₀`, then `substVar n (Ty.var (n+1))` gives `t₀.substVar n (Ty.var (n+1))`
+- RHS: `S.apply (Ty.var α₀)` = `Ty.var n` (from the substitution)
+
+So we need `t₀.substVar n (Ty.var (n+1)) = Ty.var n`. If `t₀ = Ty.var n`, then `(Ty.var n).substVar n (Ty.var (n+1)) = Ty.var (n+1) ≠ Ty.var n`. So `t₀ = Ty.var n` doesn't work.
+
+What if `t₀` is some type that doesn't contain `n`? Then `t₀.substVar n (Ty.var (n+1)) = t₀`. We need `t₀ = Ty.var n`. But `Ty.var n` contains `n`. Contradiction.
+
+So there's no `t₀` that works when α₁ = n and body contains `Ty.var α₀`!
+
+This means `instantiate_isInstanceOf` is NOT true in general.
+
+But wait, maybe in the context of W, the counter `n` is always fresh enough that this doesn't happen. Let me look at how W is called and whether there's a freshness invariant.
+
+Actually, let me reconsider the problem. Maybe the lemma statement should include a freshness condition. Or maybe the project has a different definition of `isInstanceOf` that I'm not seeing.
+
+Let me look at the `isInstanceOf_mono` lemma:
+```
+theorem Scheme.isInstanceOf_mono (τ : Ty) : (Scheme.mono τ).isInstanceOf τ
+```
+
+This is trivial: `openAll [] (Scheme.mono τ) = Scheme.mono τ`.
+
+Hmm, let me look at how `isInstanceOf` is used in the `HasTypeA_implies_HasType` proof to understand what's expected.
+
+Actually, let me look at the Erasure file more carefully, specifically the `HasTypeA_implies_HasType` theorem and how it uses `ctxCompat`.
+
+[38;5;244m - Completed in 0.53s[0m
+[38;5;12m[1m [1.4][0m[0m
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Erasure.lean[0m, from line [38;5;141m75[0m to [38;5;141m100[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1079 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Erasure.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Let me look at the WellTyped file to see how `instantiate` is used there and if there's a relevant lemma.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/WellTyped.lean[0m, from line [38;5;141m50[0m to [38;5;141m120[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m3063 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/WellTyped.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Let me look at the WellTyped file for the fvar case of W_well_typed to see how instantiate is handled there.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mW_well_typed[0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m6 matches[0m in [38;5;244m2 files[0m under /local/home/rnagasam/Strata-HM/Strata/Experiment/HM
+[38;5;244m - Completed in 0.10s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/WellTyped.lean[0m, from line [38;5;141m494[0m to [38;5;141m520[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m947 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/WellTyped.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: OK so in the W_well_typed proof for case1, after extracting the equalities, the proof is just `simp [AExpr.tyOf]; exact .fvar`. The HasTypeA.fvar constructor doesn't need any ctxCompat or isInstanceOf.
+
+For W_ctxCompat case1, I need to show `ae.ctxCompat (S.applyCtx Γ)` where `S = Subst.id` and `ae = .fvar τ x` with `τ = (σ.instantiate n).1`.
+
+After simplification with `Subst.applyCtx_id`, the goal is:
+`∃ σ', Γ.vars.find? x = some σ' ∧ σ'.isInstanceOf τ`
+
+We have `Γ.vars.find? x = some σ` and `τ = (σ.instantiate n).1`.
+
+So we need `σ.isInstanceOf (σ.instantiate n).1`.
+
+This is `Scheme.instantiate_isInstanceOf`. Let me think about whether this is actually true...
+
+Actually, let me reconsider. Maybe I was wrong about the sequential vs parallel issue. Let me look at `Scheme.open` more carefully.
+
+```
+def Scheme.open (α : Nat) (τ : Ty) (σ : Scheme) : Scheme :=
+  if α ∈ σ.vars then
+    ⟨σ.vars.removeAll [α], σ.body.substVar α τ⟩
+  else σ
+```
+
+Wait, `σ.body.substVar α τ` - this substitutes `α` with `τ` in `σ.body`. But after the first open, the "body" of the resulting scheme has already been substituted. So the second open substitutes in the already-substituted body.
+
+Let me trace through more carefully with `σ = ⟨[5, 3], body⟩` and `n = 3`:
+- `mapIdx` produces `[(5, Ty.var 3), (3, Ty.var 4)]`
+- `openAll [(5, Ty.var 3), (3, Ty.var 4)] ⟨[5, 3], body⟩`:
+  1. `open 5 (Ty.var 3) ⟨[5, 3], body⟩`:
+     - 5 ∈ [5, 3]? Yes
+     - Result: `⟨[3], body.substVar 5 (Ty.var 3)⟩`
+  2. `open 3 (Ty.var 4) ⟨[3], body.substVar 5 (Ty.var 3)⟩`:
+     - 3 ∈ [3]? Yes
+     - Result: `⟨[], (body.substVar 5 (Ty.var 3)).substVar 3 (Ty.var 4)⟩`
+
+So the result is `Scheme.mono ((body.substVar 5 (Ty.var 3)).substVar 3 (Ty.var 4))`.
+
+Meanwhile, `instantiate`:
+- `S = [(5, Ty.var 3), (3, Ty.var 4)]`
+- Result: `S.apply body`
+
+For `body = Ty.var 5`:
+- Sequential: `(Ty.var 5).substVar 5 (Ty.var 3) = Ty.var 3`, then `(Ty.var 3).substVar 3 (Ty.var 4) = Ty.var 4`
+- Parallel: `S.apply (Ty.var 5)` = `Map.find? [(5, Ty.var 3), (3, Ty.var 4)] 5` = `some (Ty.var 3)` → `Ty.var 3`
+
+So sequential gives `Ty.var 4` but parallel gives `Ty.var 3`. They're different!
+
+This confirms that `Scheme.instantiate_isInstanceOf` is NOT true in general with the natural witness.
+
+But we need to find ANY witness. Is there a different substitution that works?
+
+For `σ = ⟨[5, 3], Ty.var 5⟩` and `n = 3`:
+- `instantiate` gives `τ = Ty.var 3`
+- We need `∃ subst, σ.openAll subst = Scheme.mono (Ty.var 3)`
+- Using `subst = [(5, Ty.var 3)]`:
+  - `open 5 (Ty.var 3) ⟨[5, 3], Ty.var 5⟩` = `⟨[3], Ty.var 3⟩`
+  - Then we need to open 3 somehow. But our subst only has one element.
+  - After processing `(5, Ty.var 3)`, we have `⟨[3], Ty.var 3⟩`. No more elements in subst.
+  - Result: `⟨[3], Ty.var 3⟩` ≠ `Scheme.mono (Ty.var 3)` because vars is [3], not [].
+
+- Using `subst = [(5, Ty.var 3), (3, Ty.var 3)]`:
+  - Step 1: `open 5 (Ty.var 3) ⟨[5, 3], Ty.var 5⟩` = `⟨[3], Ty.var 3⟩`
+  - Step 2: `open 3 (Ty.var 3) ⟨[3], Ty.var 3⟩` = `⟨[], (Ty.var 3).substVar 3 (Ty.var 3)⟩` = `⟨[], Ty.var 3⟩`
+  - Result: `Scheme.mono (Ty.var 3)` ✓
+
+So with `subst = [(5, Ty.var 3), (3, Ty.var 3)]`, it works!
+
+The key insight: we don't have to use the same replacement types as `instantiate`. We can adjust them to account for the sequential nature of `openAll`.
+
+So the witness for `isInstanceOf` is NOT `σ.vars.mapIdx fun i α => (α, Ty.var (n + i))` but rather a modified version that accounts for the sequential substitution.
+
+Actually, let me think about this more generally. Given `τ = S.apply body` where `S = σ.vars.mapIdx fun i α => (α, Ty.var (n + i))`, we need to find a `subst` such that `σ.openAll subst = Scheme.mono τ`.
+
+The approach: process the variables in reverse order. For the last variable `αₖ`, we need to open it with `S.apply (Ty.var αₖ)` = the type that `αₖ` maps to in the parallel substitution. But wait, that's what we already tried.
+
+Actually, let me think about it differently. We need to find types `t₀, t₁, ...` such that:
+`body.substVar α₀ t₀ |>.substVar α₁ t₁ |> ... = S.apply body`
+
+Working backwards from the last substitution:
+- After all substitutions, we have `S.apply body`
+- Before the last substitution (substVar αₖ tₖ), we had some intermediate type `τ'` such that `τ'.substVar αₖ tₖ = S.apply body`
+
+This is getting complex. Let me try a different approach entirely.
+
+Maybe I should just prove `instantiate_isInstanceOf` by induction on `σ.vars`, using a more careful construction of the witness.
+
+Actually, let me try yet another approach. Instead of trying to relate `openAll` to `instantiate` directly, maybe I can prove `instantiate_isInstanceOf` by constructing the witness step by step.
+
+For `σ = ⟨vars, body⟩`:
+- If `vars = []`: `instantiate` returns `(body, n)` (after applying empty subst). `isInstanceOf` with `subst = []` gives `openAll [] ⟨[], body⟩ = ⟨[], body⟩ = Scheme.mono body`. ✓
+- If `vars = α :: rest`: 
+  - `instantiate ⟨α :: rest, body⟩ n` creates `S = (α, Ty.var n) :: rest.mapIdx fun i β => (β, Ty.var (n + 1 + i))` and returns `(S.apply body, n + 1 + rest.length)`.
+  - We need `⟨α :: rest, body⟩.isInstanceOf (S.apply body)`.
+  - By IH on `⟨rest, body.substVar α (Ty.var n)⟩` (the scheme after opening α):
+    - `⟨rest, body.substVar α (Ty.var n)⟩.isInstanceOf (⟨rest, body.substVar α (Ty.var n)⟩.instantiate (n + 1)).1`
+    
+  Hmm, but `(⟨rest, body.substVar α (Ty.var n)⟩.instantiate (n + 1)).1` is:
+  - `S' = rest.mapIdx fun i β => (β, Ty.var (n + 1 + i))`
+  - Result: `S'.apply (body.substVar α (Ty.var n))`
+  
+  And we need `S.apply body` where `S = (α, Ty.var n) :: S'`.
+  
+  These are NOT the same in general (as we showed above).
+
+OK, I think the fundamental issue is that `instantiate` does parallel substitution while `openAll` does sequential substitution, and these differ when bound variables appear in replacement types.
+
+Let me look at this from a completely different angle. Maybe the project expects `instantiate_isInstanceOf` to be stated differently, or maybe there's a way to prove it that I'm not seeing.
+
+Actually, wait. Let me re-read the problem statement:
+
+"Lemma to prove: W_ctxCompat/case1 (fvar) — needs `Scheme.instantiate_isInstanceOf`, `Subst.applyCtx_id`"
+
+Maybe `Scheme.instantiate_isInstanceOf` is meant to be a lemma that I need to state and prove, and the name is just a hint about what it should say. Let me think about what statement would actually be true and useful.
+
+What if `instantiate_isInstanceOf` is stated as:
+```
+theorem Scheme.instantiate_isInstanceOf (σ : Scheme) (n : Nat) :
+    σ.isInstanceOf (σ.instantiate n).1
+```
+
+And the proof works because `isInstanceOf` allows ANY substitution, not just the one from `instantiate`?
+
+Let me think about this more carefully. For ANY scheme `σ = ⟨vars, body⟩`, can we always find a substitution that opens all variables and produces `Scheme.mono τ` for `τ = (σ.instantiate n).1`?
+
+The answer is yes! Here's why:
+
+We can open the variables one at a time, and for each variable, we choose the replacement type to be whatever makes the final result correct. Specifically:
+
+For `vars = [α₀, α₁, ..., αₖ]`:
+1. Open α₀ with `t₀` (to be determined)
+2. Open α₁ with `t₁` (to be determined)
+...
+k+1. Open αₖ with `tₖ` (to be determined)
+
+After all opens, we get `⟨[], body.substVar α₀ t₀ |>.substVar α₁ t₁ |> ... |>.substVar αₖ tₖ⟩`.
+
+We need this to equal `Scheme.mono τ` where `τ = S.apply body`.
+
+The question is: can we always find `t₀, ..., tₖ` such that the sequential substitution equals the parallel substitution?
+
+Actually, I realize there's a simpler approach. We can use the SAME substitution as `instantiate` but applied in a specific order. The key insight is:
+
+If we process the variables in REVERSE order (last to first), then each substitution doesn't affect the previous ones because the replacement types (Ty.var (n+i)) for later variables have higher indices.
+
+Wait, but `openAll` processes in the order given by the list. And `mapIdx` produces them in the same order as `vars`.
+
+Hmm, let me think about this differently.
+
+Actually, I think the simplest approach is:
+
+For `σ = ⟨vars, body⟩`, define the witness as `vars.mapIdx fun i α => (α, (σ.instantiate n).1.substVar ...)`. No, this is circular.
+
+Let me try yet another approach. What if we use `openAll` with a substitution where each variable maps to the FINAL type it should have (i.e., the type from the parallel substitution), but we process them in an order that avoids capture?
+
+Actually, I just realized something. The `open` function checks `if α ∈ σ.vars`. After opening α₀, the vars become `vars.removeAll [α₀]`. So when we open α₁, it checks `α₁ ∈ vars.removeAll [α₀]`. If α₁ was in the original vars and α₁ ≠ α₀, then α₁ is still there.
+
+The issue is with the body substitution, not the vars check.
+
+OK let me try to think about this problem from the perspective of what's actually needed for the proof. Maybe I'm overcomplicating this.
+
+For the fvar case, we have:
+- `σ` is a scheme from the context
+- `τ = (σ.instantiate n).1`
+- We need `σ.isInstanceOf τ`
+
+What if I prove a weaker version: for any scheme σ and any n, there exists SOME type τ' such that `σ.isInstanceOf τ'`? That's trivially true (just open all variables with anything). But we need the specific τ from instantiate.
+
+Hmm, let me look at this from yet another angle. What if the `isInstanceOf` definition is actually designed to work with sequential substitution, and `instantiate` is designed to match? Let me check if there's a `NoDup` or `Nodup` condition on scheme variables.
+
+Actually, let me look at how schemes are created in the codebase.
+
+[38;5;244m - Completed in 0.54s[0m
+[38;5;12m[1m [1.5][0m[0m
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mScheme.close|generalize.*Scheme|\.close [0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m2 matches[0m in [38;5;244m2 files[0m under /local/home/rnagasam/Strata-HM/Strata/Experiment/HM
+[38;5;244m - Completed in 0.12s[0m
+
+[?25l[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Let me reconsider the problem. I think the key insight I'm missing is that `isInstanceOf` uses `openAll` which does sequential substitution, and `instantiate` does parallel substitution. These CAN differ. But `isInstanceOf` just needs SOME witness - it doesn't have to be the same substitution as instantiate.
+
+The question is: given `τ = S.apply body` (parallel), can we find `subst` such that `openAll subst ⟨vars, body⟩ = Scheme.mono τ`?
+
+Yes! Here's the construction:
+
+Process variables from last to first. For the last variable αₖ, open it with `S.apply (Ty.var αₖ)`. For the second-to-last variable αₖ₋₁, open it with a type that accounts for the fact that αₖ has already been opened.
+
+Actually, this is still complex. Let me try a completely different approach.
+
+What if we use the substitution `vars.map fun α => (α, S.apply (Ty.var α))`? This maps each bound variable to its image under the parallel substitution.
+
+For `σ = ⟨[5, 3], body⟩`, `S = [(5, Ty.var 3), (3, Ty.var 4)]`:
+- `S.apply (Ty.var 5) = Ty.var 3`
+- `S.apply (Ty.var 3) = Ty.var 4`
+- Witness: `[(5, Ty.var 3), (3, Ty.var 4)]` (same as S)
+
+openAll:
+1. `open 5 (Ty.var 3) ⟨[5, 3], body⟩` = `⟨[3], body.substVar 5 (Ty.var 3)⟩`
+2. `open 3 (Ty.var 4) ⟨[3], body.substVar 5 (Ty.var 3)⟩` = `⟨[], (body.substVar 5 (Ty.var 3)).substVar 3 (Ty.var 4)⟩`
+
+We need: `(body.substVar 5 (Ty.var 3)).substVar 3 (Ty.var 4) = S.apply body`
+
+For `body = Ty.var 5`:
+- LHS: `(Ty.var 3).substVar 3 (Ty.var 4) = Ty.var 4`
+- RHS: `S.apply (Ty.var 5) = Ty.var 3`
+- LHS ≠ RHS!
+
+So this witness doesn't work either.
+
+OK, what if we use a DIFFERENT witness? For the first variable, we use a type that, after all subsequent substitutions, gives the right result.
+
+For `body = Ty.var 5`, `S = [(5, Ty.var 3), (3, Ty.var 4)]`:
+- Target: `S.apply (Ty.var 5) = Ty.var 3`
+- After opening 5 with `t₀` and then 3 with `t₁`:
+  - `(Ty.var 5).substVar 5 t₀ = t₀`
+  - `t₀.substVar 3 t₁`
+  - We need `t₀.substVar 3 t₁ = Ty.var 3`
+  - If `t₁ = Ty.var 4` and we need `t₀.substVar 3 (Ty.var 4) = Ty.var 3`
+  - If `t₀ = Ty.var 3`, then `(Ty.var 3).substVar 3 (Ty.var 4) = Ty.var 4 ≠ Ty.var 3`
+  - If `t₀ = Ty.var 7` (some fresh var), then `(Ty.var 7).substVar 3 (Ty.var 4) = Ty.var 7 ≠ Ty.var 3`
+  - We need `t₀` such that `t₀.substVar 3 (Ty.var 4) = Ty.var 3`. But `substVar 3 (Ty.var 4)` replaces all occurrences of `Ty.var 3` with `Ty.var 4`. So if `t₀` contains `Ty.var 3`, it gets replaced. We need the result to be `Ty.var 3`, which means `t₀` must not contain `Ty.var 3` and must equal `Ty.var 3`. Contradiction!
+
+Wait, unless `t₀` is a more complex type. What if `t₀ = Ty.con "pair" [Ty.var 3, ...]`? No, that doesn't help because we need the result to be `Ty.var 3`.
+
+Actually, `substVar 3 (Ty.var 4)` on `Ty.var 3` gives `Ty.var 4`. On any other `Ty.var k` (k ≠ 3), it gives `Ty.var k`. So for the result to be `Ty.var 3`, we need `t₀ = Ty.var 3` and `3 ≠ 3`, which is impossible.
+
+Wait, that's not right. `substVar 3 (Ty.var 4)` on `Ty.var k`:
+- If k = 3: returns Ty.var 4
+- If k ≠ 3: returns Ty.var k
+
+For the result to be `Ty.var 3`, we need `t₀` to be `Ty.var 3` and `3 ≠ 3` (impossible), or `t₀` to be `Ty.var k` with `k ≠ 3` and `k = 3` (impossible).
+
+So there's NO `t₀` such that `t₀.substVar 3 (Ty.var 4) = Ty.var 3` when `t₀` is a type variable!
+
+What about compound types? `substVar` on `Ty.con name args` gives `Ty.con name (args.map (substVar 3 (Ty.var 4)))`. This is always a `Ty.con`, never a `Ty.var`. So the result can't be `Ty.var 3`.
+
+Therefore, there is NO substitution `subst` such that `openAll subst ⟨[5, 3], Ty.var 5⟩ = Scheme.mono (Ty.var 3)` when the target is `Ty.var 3`!
+
+This means `Scheme.instantiate_isInstanceOf` is FALSE for `σ = ⟨[5, 3], Ty.var 5⟩` and `n = 3`!
+
+So either:
+1. The lemma has additional assumptions (like freshness of n)
+2. The definition of `isInstanceOf` or `instantiate` is different from what I think
+3. The project expects a different approach
+
+Let me re-examine the definitions one more time...
+
+Actually wait, let me re-read `Scheme.instantiate`:
+```
+def Scheme.instantiate (σ : Scheme) (n : Nat) : Ty × Nat :=
+  let S : Subst := σ.vars.mapIdx fun i α => (α, Ty.var (n + i))
+  (S.apply σ.body, n + σ.vars.length)
+```
+
+And `Map.find?`:
+```
+def Map.find? [DecidableEq α] (m : Map α β) (a' : α) : Option β :=
+  match m with
+  | [] => none
+  | (a, b) :: m => if a = a' then some b else find? m a'
+```
+
+So `Map.find?` returns the FIRST match. For `S = [(5, Ty.var 3), (3, Ty.var 4)]`:
+- `S.find? 5` = first element is (5, Ty.var 3), 5 = 5, returns `some (Ty.var 3)` ✓
+- `S.find? 3` = first element is (5, Ty.var 3), 5 ≠ 3, next is (3, Ty.var 4), 3 = 3, returns `some (Ty.var 4)` ✓
+
+So `S.apply (Ty.var 5) = Ty.var 3` and `S.apply (Ty.var 3) = Ty.var 4`.
+
+For `body = Ty.var 5`: `S.apply body = Ty.var 3`.
+
+And I showed above that there's no subst for `openAll` that produces `Scheme.mono (Ty.var 3)` from `⟨[5, 3], Ty.var 5⟩`.
+
+So `instantiate_isInstanceOf` is indeed false in general!
+
+This means the proof must include a freshness assumption. Let me think about what assumption would be natural...
+
+In the context of W, the counter `n` is always at least as large as any type variable in the context. So the fresh variables `Ty.var n, Ty.var (n+1), ...` don't appear in the scheme's bound variables.
+
+The assumption would be something like: `∀ α ∈ σ.vars, ∀ i < σ.vars.length, n + i ≠ α`. Or more simply: `∀ α ∈ σ.vars, α < n`.
+
+With this assumption, the fresh variables `n, n+1, ...` are all ≥ n > α for any bound variable α. So `substVar α τ` on `Ty.var (n + i)` (where n + i ≥ n > α) gives `Ty.var (n + i)` unchanged. This means sequential and parallel substitution agree.
+
+But wait, we also need the bound variables to not appear in the replacement types of OTHER bound variables. Since the replacement types are `Ty.var (n + i)` and the bound variables are all < n, this is satisfied.
+
+Actually, the condition we need is simpler: the fresh variables (n + i) should not be among the bound variables. Since all bound variables α satisfy α < n (or more generally, α ∉ {n, n+1, ..., n + vars.length - 1}), this works.
+
+But actually, we don't even need α < n. We just need that for each bound variable αⱼ (j > 0), αⱼ ∉ {n + i : i < j}. That is, the fresh variable introduced for an earlier bound variable is not equal to a later bound variable.
+
+Hmm, this is getting complicated. Let me think about what the simplest sufficient condition is.
+
+The simplest condition: `∀ α ∈ σ.vars, α ∉ Finset.range (n + σ.vars.length) \ Finset.range n`. In other words, no bound variable equals any of the fresh variables.
+
+Or even simpler: `∀ α ∈ σ.vars, n ≤ α → False` (all bound vars are < n). But this might be too strong.
+
+Actually, the condition we need for sequential = parallel is:
+For each i, `Ty.var (n + i)` should not contain any bound variable αⱼ for j > i. Since `Ty.var (n + i)` only contains variable `n + i`, we need `n + i ≠ αⱼ` for all j > i.
+
+Hmm, let me just try a different approach. Maybe I should state the lemma with a freshness condition and see if it works.
+
+Actually, let me look at the problem from the W perspective. In W, when we call `σ.instantiate n`, the counter `n` is supposed to be fresh. The schemes in the context have bound variables that were created earlier, so they should all be < n.
+
+But we don't have this as a formal invariant in the W_ctxCompat theorem. The theorem just says `W Γ e n = .ok (S, ae, n')` without any freshness condition on `n`.
+
+Hmm, but maybe the theorem is still true because W would fail (return error) if the freshness condition is violated? No, W doesn't check freshness - it just uses the counter.
+
+Actually, wait. Let me re-read the W definition for fvar:
+```
+| .fvar x => do
+    let σ ← Γ.vars.find? x |>.elim (.error s!"unbound variable: {x}") .ok
+    let (τ, n₁) := σ.instantiate n
+    .ok (Subst.id, .fvar τ x, n₁)
+```
+
+W always succeeds for fvar (as long as the variable is in the context). It doesn't check freshness. So the theorem `W_ctxCompat` must hold for ANY `n`, even if `n` is small.
+
+But as I showed, `instantiate_isInstanceOf` is false for some choices of `σ` and `n`. So either:
+1. The theorem `W_ctxCompat` is actually false (unlikely, since the project expects it)
+2. There's something I'm missing about the definitions
+3. The approach needs to be different
+
+Let me re-examine `isInstanceOf` one more time...
+
+```
+def Scheme.isInstanceOf (σ : Scheme) (τ : Ty) : Prop :=
+  ∃ subst : List (Nat × Ty),
+    σ.openAll subst = Scheme.mono τ
+```
+
+And `openAll`:
+```
+def Scheme.openAll (subst : List (Nat × Ty)) (σ : Scheme) : Scheme :=
+  subst.foldl (fun acc (α, τ) => acc.open α τ) σ
+```
+
+And `open`:
+```
+def Scheme.open (α : Nat) (τ : Ty) (σ : Scheme) : Scheme :=
+  if α ∈ σ.vars then
+    ⟨σ.vars.removeAll [α], σ.body.substVar α τ⟩
+  else σ
+```
+
+Wait, I just noticed something. `open` checks `α ∈ σ.vars` and uses `σ.vars.removeAll [α]`. But `removeAll` removes ALL occurrences of α. And `substVar` substitutes ALL occurrences of α in the body.
+
+But what if vars has duplicates? E.g., `vars = [3, 3]`. Then `open 3 τ ⟨[3, 3], body⟩` = `⟨[].removeAll [3], body.substVar 3 τ⟩` wait no, `[3, 3].removeAll [3] = []`. So opening 3 once removes ALL occurrences from vars.
+
+OK so for the counterexample `σ = ⟨[5, 3], Ty.var 5⟩` and `n = 3`:
+- `instantiate` gives `τ = Ty.var 3`
+- We need `∃ subst, openAll subst ⟨[5, 3], Ty.var 5⟩ = Scheme.mono (Ty.var 3)`
+
+I showed this is impossible. So `instantiate_isInstanceOf` without freshness is false.
+
+But the W_ctxCompat theorem should still be true... Let me think about why.
+
+Oh wait, maybe the issue is that in practice, the schemes in the context Γ always have their bound variables be "reasonable" (e.g., distinct and within some range). But the theorem doesn't assume this.
+
+Hmm, but the theorem says "for all Γ, e, n, S, ae, n', if W Γ e n = .ok (S, ae, n'), then ae.ctxCompat (S.applyCtx Γ)". This should hold for ANY Γ, including ones with "bad" schemes.
+
+Let me check: for `Γ` with `vars.find? x = some ⟨[5, 3], Ty.var 5⟩` and `n = 3`:
+- W returns `(Subst.id, .fvar (Ty.var 3) x, 5)`
+- ctxCompat requires `∃ σ', Γ.vars.find? x = some σ' ∧ σ'.isInstanceOf (Ty.var 3)`
+- We have `σ' = ⟨[5, 3], Ty.var 5⟩`
+- Need `⟨[5, 3], Ty.var 5⟩.isInstanceOf (Ty.var 3)`
+- This is `∃ subst, openAll subst ⟨[5, 3], Ty.var 5⟩ = Scheme.mono (Ty.var 3)`
+
+And I showed this is impossible. So W_ctxCompat is actually FALSE for this input!
+
+Wait, let me double-check. Is `⟨[5, 3], Ty.var 5⟩` a valid scheme? The body `Ty.var 5` refers to bound variable 5, which is in vars. And bound variable 3 is also in vars but not in the body. This seems like a valid (if unusual) scheme.
+
+And `instantiate ⟨[5, 3], Ty.var 5⟩ 3`:
+- `S = [(5, Ty.var 3), (3, Ty.var 4)]`
+- `S.apply (Ty.var 5)` = `Ty.var 3`
+- Returns `(Ty.var 3, 5)`
+
+So `W` with this context and `n = 3` returns `(Subst.id, .fvar (Ty.var 3) x, 5)`.
+
+And `ctxCompat` requires `⟨[5, 3], Ty.var 5⟩.isInstanceOf (Ty.var 3)`, which is false.
+
+So W_ctxCompat IS false for this input! This means either:
+1. The theorem has an implicit freshness assumption that's not stated
+2. The definitions are different from what I think
+3. There's a bug in the project
+
+Hmm, but the project has `W_sound_alt` which uses `W_ctxCompat`, and it's supposed to compile (except for the sorry's). So maybe the project is aware that some cases need sorry and the goal is to fill them in.
+
+Actually, looking at the code again, ALL cases of W_ctxCompat have `sorry`. The project is asking me to fill in case1. Maybe the theorem IS true with some additional invariant that I'm not seeing, or maybe the project expects me to add a freshness assumption.
+
+Let me look at the TARGET.md file to understand what's expected.
+
+[38;5;244m - Completed in 0.163s[0m
+[38;5;12m[1m [1.6][0m[0m
+[?25l[0m[?25l[0m[0mSearching for files: [38;5;141m**/TARGET.md[0m[38;5;244m (using tool: glob)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 files[0m under current directory
+[38;5;244m - Completed in 0.32s[0m
+
+[?25l[0m[38;5;11m
+WARNING: [0mRetry #2, retrying within 10.0s..
+[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/TARGET.md[0m, all lines[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m197 bytes[0m from /local/home/rnagasam/Strata-HM/TARGET.md
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/README.md[0m, all lines[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m3481 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/README.md
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Key insight from the README:
+
+"There will likely be an additional condition we need on `W_ctxCompat` (something about the input context)."
+
+So the README acknowledges that `W_ctxCompat` as currently stated might need additional hypotheses! This aligns with my analysis that `instantiate_isInstanceOf` is not true in general without freshness.
+
+The README also says: "It also almost certainly requires results about freshness (e.g. the fact that Algorithm W produces fresh type variables), which so far has not been needed in any proofs."
+
+So the approach should be:
+1. Add a freshness condition to `W_ctxCompat` (or to `instantiate_isInstanceOf`)
+2. Prove the lemma with this condition
+
+The freshness condition would be something like: all type variables in the context Γ are < n (the counter). This ensures that `instantiate` produces fresh variables that don't collide with bound variables.
+
+Let me think about what the right freshness condition is.
+
+For `Scheme.instantiate_isInstanceOf` to hold, we need: the fresh variables `n, n+1, ..., n + vars.length - 1` should not appear among the bound variables of the scheme. More precisely, for each bound variable αⱼ (at position j in vars), we need αⱼ ∉ {n + i : i < j}. This ensures that when we do sequential substitution, the replacement type for an earlier variable doesn't get affected by a later substitution.
+
+Actually, the simplest sufficient condition is: `∀ α ∈ σ.vars, n ≤ α → False`, i.e., all bound variables are < n. Since the fresh variables are all ≥ n, they can't be bound variables.
+
+But actually, we need a slightly different condition. We need that for each j, `n + j` is not equal to any `αᵢ` for `i > j`. This is because when we open `αⱼ` with `Ty.var (n + j)`, the subsequent opens for `αᵢ` (i > j) will substitute `αᵢ` in the body, and if `αᵢ = n + j`, it would also substitute the `Ty.var (n + j)` we just introduced.
+
+The condition `∀ α ∈ σ.vars, α < n` is sufficient because then all bound variables are < n, and all fresh variables are ≥ n, so no fresh variable equals any bound variable.
+
+Let me define the freshness condition and prove `instantiate_isInstanceOf` with it.
+
+Actually, let me think about what condition to add to `W_ctxCompat`. The README says "something about the input context". A natural condition is:
+
+"All type variables in Γ (both free and bound) are < n"
+
+Or more specifically for the fvar case:
+"For the scheme σ found in Γ, all bound variables in σ are < n"
+
+Let me define this as a predicate and add it to `W_ctxCompat`.
+
+Actually, wait. Let me re-read the task description:
+
+"Lemma to prove: W_ctxCompat/case1 (fvar) — needs `Scheme.instantiate_isInstanceOf`, `Subst.applyCtx_id`"
+
+The task is specifically about case1. Maybe I should:
+1. State `Scheme.instantiate_isInstanceOf` with a freshness condition
+2. Prove it
+3. Add the freshness condition to `W_ctxCompat`
+4. Prove case1
+
+But modifying `W_ctxCompat`'s statement would affect all other cases too. The README says this is expected ("There will likely be an additional condition").
+
+Let me think about what freshness condition to add. A common one in HM formalization is:
+
+```
+def Ctx.freshCounter (Γ : Ctx) (n : Nat) : Prop :=
+  ∀ σ ∈ Γ.vars.values, ∀ α ∈ σ.vars, α < n
+```
+
+Or more broadly, all type variables (free and bound) in the context are < n.
+
+Actually, for the fvar case, we specifically need the bound variables of the looked-up scheme to be < n. For other cases (like app), we'd need the condition to be preserved through recursive calls.
+
+Let me look at what condition would work for all cases. The natural invariant for W is:
+
+"n is fresh: all type variables appearing anywhere in Γ are < n"
+
+This would be preserved by W because W only introduces variables ≥ n and increments the counter.
+
+Let me define this and add it to W_ctxCompat.
+
+Actually, let me first check if there's already a freshness predicate defined somewhere.
+
+[38;5;244m - Completed in 0.57s[0m
+[38;5;12m[1m [1.7][0m[0m
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mfresh|Fresh[0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m81 matches[0m in [38;5;244m8 files[0m under /local/home/rnagasam/Strata-HM/Strata/Experiment/HM (result is truncated)
+[38;5;244m - Completed in 0.19s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Ty.lean[0m, from line [38;5;141m149[0m to [38;5;141m165[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m530 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Ty.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: OK so there's `Ty.maxVar` defined. Let me think about the right freshness condition.
+
+For `Scheme.instantiate_isInstanceOf` to hold, I need: the fresh type variables introduced by `instantiate` don't collide with the bound variables of the scheme.
+
+The condition: `∀ α ∈ σ.vars, α < n` would suffice. Or equivalently, `σ.vars.maximum < n` (if vars is nonempty).
+
+But actually, I realize I need to think about this more carefully. The issue is:
+
+When we do `openAll [(α₀, Ty.var n), (α₁, Ty.var (n+1))] ⟨[α₀, α₁], body⟩`:
+1. `open α₀ (Ty.var n)` → `⟨[α₁], body.substVar α₀ (Ty.var n)⟩`
+2. `open α₁ (Ty.var (n+1))` → `⟨[], (body.substVar α₀ (Ty.var n)).substVar α₁ (Ty.var (n+1))⟩`
+
+For this to equal `Scheme.mono (S.apply body)` where `S = [(α₀, Ty.var n), (α₁, Ty.var (n+1))]`:
+
+We need: `(body.substVar α₀ (Ty.var n)).substVar α₁ (Ty.var (n+1)) = S.apply body`
+
+The issue is that `substVar α₁ (Ty.var (n+1))` in step 2 also affects the `Ty.var n` introduced in step 1. If `α₁ = n`, then `Ty.var n` gets replaced by `Ty.var (n+1)`.
+
+So the condition we need is: `n ∉ σ.vars` (and more generally, `n + i ∉ σ.vars` for all i < vars.length, but actually we need something more specific).
+
+Wait, let me think again. After step 1, the body contains `Ty.var n` (from the substitution of α₀). In step 2, we substitute α₁. If α₁ = n, then `Ty.var n` gets replaced. But in the parallel substitution, `Ty.var α₀` maps to `Ty.var n` and `Ty.var n` (= `Ty.var α₁`) maps to `Ty.var (n+1)`. So:
+
+For `body = Ty.var α₀`:
+- Sequential: `substVar α₀ (Ty.var n)` → `Ty.var n`, then `substVar α₁ (Ty.var (n+1))` → if α₁ = n, `Ty.var (n+1)`, else `Ty.var n`
+- Parallel: `S.apply (Ty.var α₀)` = `Ty.var n`
+
+If α₁ = n: sequential gives `Ty.var (n+1)`, parallel gives `Ty.var n`. Different!
+
+For `body = Ty.var α₁` (= `Ty.var n`):
+- Sequential: `substVar α₀ (Ty.var n)` → if α₀ = n, `Ty.var n`, else `Ty.var n` (since α₁ = n, body = Ty.var n, and substVar α₀ on Ty.var n: if α₀ = n then Ty.var n (wait, α₀ ≠ α₁ = n, so α₀ ≠ n), so Ty.var n). Then `substVar n (Ty.var (n+1))` → `Ty.var (n+1)`.
+- Parallel: `S.apply (Ty.var n)` = `Map.find? [(α₀, Ty.var n), (n, Ty.var (n+1))] n`. Since α₀ ≠ n, first element doesn't match. Second element: n = n, returns `Ty.var (n+1)`.
+- Both give `Ty.var (n+1)`. Same!
+
+So the issue is specifically when body contains `Ty.var α₀` and α₁ = n. The sequential substitution "captures" the fresh variable.
+
+The condition `∀ α ∈ σ.vars, α < n` prevents this because all bound variables are < n, so no bound variable equals n or n+1 or any fresh variable.
+
+But wait, we also need to worry about the case where a later bound variable equals an earlier fresh variable. E.g., if vars = [α₀, α₁, α₂] and α₂ = n (the fresh var for α₀). The condition `∀ α ∈ σ.vars, α < n` prevents this.
+
+What about the case where a later bound variable equals a later fresh variable? E.g., α₂ = n + 1 (the fresh var for α₁). The condition `∀ α ∈ σ.vars, α < n` also prevents this since n + 1 ≥ n > α₂.
+
+So `∀ α ∈ σ.vars, α < n` is sufficient.
+
+Now, for the W_ctxCompat theorem, I need to add a freshness condition. The natural one is:
+
+```
+def Ctx.allVarsBelow (Γ : Ctx) (n : Nat) : Prop :=
+  ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n
+```
+
+Or maybe also include free variables and ops. But for case1, we only need the bound variables of the looked-up scheme to be < n.
+
+Actually, for the full theorem (all cases), we'd need a more comprehensive freshness condition. But the task only asks for case1.
+
+Let me think about the minimal change needed. I'll:
+1. Add `Scheme.instantiate_isInstanceOf` with a freshness condition to SoundnessLemmas.lean
+2. Add a freshness hypothesis to `W_ctxCompat` in Soundness.lean
+3. Prove case1
+
+For the freshness condition on `W_ctxCompat`, I'll add something like:
+```
+theorem W_ctxCompat (hfresh : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n)
+    (h : W Γ e n = .ok (S, ae, n')):
+    ae.ctxCompat (S.applyCtx Γ) := by
+```
+
+Wait, but this would also need freshness for ops. Let me think...
+
+For case1 (fvar), we look up in `Γ.vars`. For case2 (op), we look up in `Γ.ops`. For other cases, we recurse with modified contexts and counters.
+
+A comprehensive freshness condition would be:
+```
+def Ctx.fresh (Γ : Ctx) (n : Nat) : Prop :=
+  (∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n) ∧
+  (∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.body.freeVars, α < n) ∧
+  (∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, α < n) ∧
+  (∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.body.freeVars, α < n)
+```
+
+But this might be more than needed. For `instantiate_isInstanceOf`, we only need the bound variables condition.
+
+Let me keep it simple and just add the condition needed for case1. I can define:
+
+```
+theorem Scheme.instantiate_isInstanceOf (σ : Scheme) (n : Nat)
+    (hfresh : ∀ α ∈ σ.vars, α < n) :
+    σ.isInstanceOf (σ.instantiate n).1
+```
+
+And for `W_ctxCompat`, add a freshness hypothesis. But I need to be careful about what the other cases need.
+
+Actually, let me just focus on what's asked: case1. I'll add the freshness condition to `W_ctxCompat` and prove case1. The other cases still have `sorry`.
+
+Let me also think about whether I need to modify `W_sound_alt` (which uses `W_ctxCompat`). Since I'm adding a hypothesis to `W_ctxCompat`, `W_sound_alt` would need to provide that hypothesis. But the task says "Do not modify files outside the target file unless adding a helper lemma." And the target file is Soundness.lean. So I can modify Soundness.lean.
+
+Actually, `W_sound_alt` is in Soundness.lean too. So I can modify it.
+
+Let me plan:
+1. Add `Scheme.instantiate_isInstanceOf` to SoundnessLemmas.lean (with freshness condition)
+2. Modify `W_ctxCompat` in Soundness.lean to add freshness hypothesis
+3. Prove case1
+4. Update `W_sound_alt` to pass the freshness hypothesis
+
+Wait, but the task says I should only prove case1. The other cases still have sorry. And W_sound_alt uses W_ctxCompat. If I add a hypothesis to W_ctxCompat, W_sound_alt needs to provide it. But W_sound_alt might not have the freshness info.
+
+Hmm, let me think about this differently. Maybe I should add the freshness condition to W_sound_alt too (as a hypothesis). That way everything compiles (with sorry's for the other cases).
+
+Actually, let me just focus on what's needed:
+1. Add `Scheme.instantiate_isInstanceOf` helper
+2. Prove case1 of `W_ctxCompat`
+
+For (2), I need to modify the statement of `W_ctxCompat` to add a freshness hypothesis. This will break `W_sound_alt`, so I need to update that too.
+
+Let me define a simple freshness predicate. Looking at the codebase, there's already `Ty.maxVar`. Maybe I can use that.
+
+Actually, let me keep it really simple. I'll define the freshness condition inline or as a simple predicate.
+
+Let me think about the exact form. For `W_ctxCompat`, the freshness condition should say that the counter `n` is fresh for the context `Γ`. The simplest form:
+
+```
+def Scheme.varsFresh (σ : Scheme) (n : Nat) : Prop := ∀ α ∈ σ.vars, α < n
+```
+
+And for the context:
+```
+def Ctx.varsFresh (Γ : Ctx) (n : Nat) : Prop :=
+  (∀ σ ∈ Γ.vars.values, σ.varsFresh n) ∧ (∀ σ ∈ Γ.ops.values, σ.varsFresh n)
+```
+
+But I want to keep changes minimal. Let me just add the hypothesis directly to `W_ctxCompat`:
+
+```
+theorem W_ctxCompat 
+    (hfresh : ∀ σ ∈ Γ.vars.values ++ Γ.ops.values, ∀ α ∈ σ.vars, α < n)
+    (h : W Γ e n = .ok (S, ae, n')):
+    ae.ctxCompat (S.applyCtx Γ) := by
+```
+
+Hmm, but for the recursive cases, we'd need to show that the freshness condition is preserved. This is complex and not what's asked.
+
+Let me take a step back. The task asks me to:
+1. Generate an informal proof for the case1 lemma
+2. Write it to the hint file
+
+Let me re-read the instructions:
+"You generate informal mathematical proofs for Lean lemmas."
+
+So I should write an informal proof, not the actual Lean code! Let me re-read the output format:
+
+```
+INFORMAL PROOF:
+
+Goal: <restate what we're proving in plain English>
+
+Approach: <high-level strategy>
+
+Steps:
+1. <first step>
+2. <second step>
+...
+
+Key tactics likely needed: <suggest Lean tactics>
+```
+
+OK so I need to write an informal proof and save it to the hint file. Let me also check if I should actually implement the proof or just write the informal proof.
+
+Re-reading: "On Success: The prompt includes a `Hint file:` line with the path for this lemma. Write the informal proof to that file (overwriting any previous content), then print `DONE: <lemma name>`."
+
+So I write the informal proof to the hint file. Let me do that.
+
+But I should also note the issue about freshness. The informal proof should explain what's needed.
+
+Let me write a comprehensive informal proof that:
+1. Explains the goal
+2. Notes the freshness issue
+3. Describes the proof strategy assuming freshness
+4. Lists the key lemmas needed
+
+[38;5;244m - Completed in 0.58s[0m
+[38;5;12m[1m [1.8][0m[0m
+[?25l[0m[38;5;141m> [0mNow let me verify my understanding by checking the exact goal state. Let me look at the Lean MCP tools:[0m[0m
+[?25l[0m[0mQuerying available agents for task delegation[38;5;244m (using tool: subagent)[0m[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: There are specialized Lean prover agents. Let me check if any of them have the lean MCP tools. But actually, I should just try to use the lean tools directly since they might be available as MCP tools.
+
+Actually, looking at the instructions again, the tools mentioned (lean_goal, lean_hover_info, etc.) are MCP tools. Let me check if they're available to me. Looking at my tool list, I don't see them. So I should use a subagent that has them, or just proceed with my analysis.
+
+Actually, let me just proceed with writing the informal proof based on my analysis. I have a thorough understanding of the problem.
+
+Let me now write the informal proof to the hint file.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mLet me verify the exact structure of the W fvar case one more time and check what [38;5;10mList.mapIdx[0m looks like:[0m[0m
+[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/AlgorithmW.lean[0m, from line [38;5;141m12[0m to [38;5;141m35[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1042 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/AlgorithmW.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me also check the [38;5;10mMap.values[0m and related definitions to understand the freshness condition better:[0m[0m
+[?25l[0m[0mSearching for: [38;5;141mdef Map.values|def Map.fmap[0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/DL/Util/Map.lean[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m2 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata-HM/Strata/DL/Util/Map.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mNow I have a thorough understanding. Let me write the informal proof:[0m[0m
+[?25l[0m[0m[38;5;11mTODO:
+[39m[0m[ ] Analyze the goal and write the informal proof
+[0m[ ] Write the informal proof to the hint file
+[0m[ ] Verify the file was written correctly[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Let me now compose the informal proof. Here's my analysis:
+
+**Goal**: In the fvar case of `W_ctxCompat`, we have `W Γ (.fvar x) n = .ok (S, ae, n')` and need to show `ae.ctxCompat (S.applyCtx Γ)`.
+
+**What W does for fvar**:
+1. Looks up `x` in `Γ.vars` to get scheme `σ`
+2. Instantiates `σ` with counter `n` to get `(τ, n₁)`
+3. Returns `(Subst.id, .fvar τ x, n₁)`
+
+So `S = Subst.id`, `ae = .fvar τ x`, `n' = n₁`.
+
+**What ctxCompat requires for fvar**:
+`(AExpr.fvar τ x).ctxCompat (Subst.id.applyCtx Γ)` = `∃ σ', (Subst.id.applyCtx Γ).vars.find? x = some σ' ∧ σ'.isInstanceOf τ`
+
+Using `Subst.applyCtx_id`: `Subst.id.applyCtx Γ = Γ`, so this becomes:
+`∃ σ', Γ.vars.find? x = some σ' ∧ σ'.isInstanceOf τ`
+
+We have `Γ.vars.find? x = some σ` and `τ = (σ.instantiate n).1`.
+
+So we need `σ.isInstanceOf (σ.instantiate n).1`.
+
+**The freshness issue**:
+As I analyzed, `Scheme.instantiate_isInstanceOf` is NOT true in general. It requires a freshness condition: the bound variables of `σ` must not collide with the fresh type variables introduced by `instantiate`. The sufficient condition is `∀ α ∈ σ.vars, α < n`.
+
+**Proof strategy**:
+1. Simplify `h` to extract `S = Subst.id`, `ae = .fvar τ x`, and `Γ.vars.find? x = some σ`
+2. Simplify the goal using `Subst.applyCtx_id`
+3. Provide witness `σ` with `Γ.vars.find? x = some σ`
+4. Apply `Scheme.instantiate_isInstanceOf` (with freshness) to get `σ.isInstanceOf τ`
+
+**For `Scheme.instantiate_isInstanceOf`**:
+Given `∀ α ∈ σ.vars, α < n`, prove `σ.isInstanceOf (σ.instantiate n).1`.
+
+The witness for `isInstanceOf` is `σ.vars.mapIdx fun i α => (α, Ty.var (n + i))` (same substitution as `instantiate`).
+
+We need: `σ.openAll (σ.vars.mapIdx fun i α => (α, Ty.var (n + i))) = Scheme.mono (σ.instantiate n).1`
+
+This requires showing that sequential `substVar` (via `openAll`) equals parallel `Subst.apply` (via `instantiate`) under the freshness condition.
+
+The key insight: under the freshness condition `∀ α ∈ σ.vars, α < n`, the fresh type variables `Ty.var (n + i)` are all ≥ n, hence different from any bound variable. This means when we do sequential substitution, a later `substVar αⱼ` cannot affect a `Ty.var (n + i)` introduced by an earlier substitution (because `αⱼ < n ≤ n + i`).
+
+The proof goes by induction on `σ.vars`:
+- Base case (`vars = []`): Both `openAll` and `instantiate` are identity on the body.
+- Inductive case (`vars = α :: rest`): 
+  - `openAll` first opens `α` with `Ty.var n`, giving `⟨rest', body.substVar α (Ty.var n)⟩`
+  - Then continues with the rest of the substitution
+  - By IH on the resulting scheme (with counter `n + 1`), the rest of the opens produce the right result
+  - The freshness condition ensures `substVar` for later variables doesn't affect `Ty.var n`
+
+This also needs a lemma about `substVar` commuting: if `α < n` and `β < n` with `α ≠ β`, then `(t.substVar α (Ty.var n)).substVar β τ = (t.substVar β τ).substVar α (Ty.var n)` when `n` doesn't appear in `τ`. Or more directly, that sequential substVar with non-capturing replacements equals parallel Subst.apply.
+
+Actually, the cleaner approach might be to prove directly that `openAll` with the mapIdx substitution produces the same result as `instantiate`, by induction on vars, using the freshness condition to show that each step commutes properly.
+
+Let me write this up as the informal proof.
+
+[38;5;244m - Completed in 0.56s[0m
+[38;5;12m[1m [1.9][0m[0m
+[?25l[0m[?25l[0m[0m[38;5;11mTODO:
+[39m[38;5;10m[x] [3m[38;5;244mAnalyze the goal and write the informal proof[23m
+[0m[ ] Write the informal proof to the hint file[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me write the informal proof to the hint file:[0m[0m
+[?25l[0m[0mI will run the following command: [38;5;141mmkdir -p hints[0m[38;5;244m (using tool: shell)[0m
+
+[38;5;244m - Completed in 0.18s[0m
+
+[?25l[0m[?25l[0m[0mI'll create the following file: [38;5;141m/local/home/rnagasam/Strata-HM/hints/W_ctxCompat_case1__fvar____needs__Scheme_instantiate_isInstanceOf____Subst_applyCtx_id_.md[0m[38;5;244m (using tool: write)[0m
+
+[49m[38;5;10m+     1[0m:[38;5;10m[49m INFORMAL PROOF:
+[0m[49m[38;5;10m+     2[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     3[0m:[38;5;10m[49m Goal: In the fvar case of `W_ctxCompat`, given `W Γ (.fvar x) n = .ok (S, ae, n')`,
+[0m[49m[38;5;10m+     4[0m:[38;5;10m[49m show `ae.ctxCompat (S.applyCtx Γ)`.
+[0m[49m[38;5;10m+     5[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     6[0m:[38;5;10m[49m Approach: Simplify the W computation to extract `S = Subst.id` and `ae = .fvar τ x`
+[0m[49m[38;5;10m+     7[0m:[38;5;10m[49m where `τ = (σ.instantiate n).1` for the looked-up scheme `σ`. Then use `Subst.applyCtx_id`
+[0m[49m[38;5;10m+     8[0m:[38;5;10m[49m to reduce the goal to `σ.isInstanceOf τ`, which follows from a new helper lemma
+[0m[49m[38;5;10m+     9[0m:[38;5;10m[49m `Scheme.instantiate_isInstanceOf` (requires a freshness hypothesis on `W_ctxCompat`).
+[0m[49m[38;5;10m+    10[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    11[0m:[38;5;10m[49m IMPORTANT — W_ctxCompat needs an additional freshness hypothesis:
+[0m[49m[38;5;10m+    12[0m:[38;5;10m[49m   `hfresh : ∀ σ ∈ Γ.vars.values ++ Γ.ops.values, ∀ α ∈ σ.vars, α < n`
+[0m[49m[38;5;10m+    13[0m:[38;5;10m[49m (or an equivalent formulation). The README confirms this: "There will likely be an
+[0m[49m[38;5;10m+    14[0m:[38;5;10m[49m additional condition we need on W_ctxCompat (something about the input context)."
+[0m[49m[38;5;10m+    15[0m:[38;5;10m[49m Without freshness, `Scheme.instantiate_isInstanceOf` is false (counterexample:
+[0m[49m[38;5;10m+    16[0m:[38;5;10m[49m σ = ⟨[5, 3], Ty.var 5⟩, n = 3 — parallel instantiate gives Ty.var 3 but no
+[0m[49m[38;5;10m+    17[0m:[38;5;10m[49m sequential openAll can produce Scheme.mono (Ty.var 3) from this scheme).
+[0m[49m[38;5;10m+    18[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    19[0m:[38;5;10m[49m Steps:
+[0m[49m[38;5;10m+    20[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    21[0m:[38;5;10m[49m 1. **Simplify the W computation.** Unfold `W` on `.fvar x`:
+[0m[49m[38;5;10m+    22[0m:[38;5;10m[49m    ```
+[0m[49m[38;5;10m+    23[0m:[38;5;10m[49m    simp only [bind, Except.bind] at h
+[0m[49m[38;5;10m+    24[0m:[38;5;10m[49m    split at h <;> try contradiction
+[0m[49m[38;5;10m+    25[0m:[38;5;10m[49m    rename_i σ hσ   -- hσ : Γ.vars.find? x = some σ (from Option.elim)
+[0m[49m[38;5;10m+    26[0m:[38;5;10m[49m    simp only [Except.ok.injEq] at h
+[0m[49m[38;5;10m+    27[0m:[38;5;10m[49m    obtain ⟨rfl, rfl, rfl⟩ := h
+[0m[49m[38;5;10m+    28[0m:[38;5;10m[49m    ```
+[0m[49m[38;5;10m+    29[0m:[38;5;10m[49m    After this, `S = Subst.id`, `ae = .fvar (σ.instantiate n).1 x`, `n' = (σ.instantiate n).2`.
+[0m[49m[38;5;10m+    30[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    31[0m:[38;5;10m[49m 2. **Simplify the goal.** The goal is:
+[0m[49m[38;5;10m+    32[0m:[38;5;10m[49m    `(AExpr.fvar (σ.instantiate n).1 x).ctxCompat (Subst.id.applyCtx Γ)`
+[0m[49m[38;5;10m+    33[0m:[38;5;10m[49m    Apply `Subst.applyCtx_id` to rewrite `Subst.id.applyCtx Γ` to `Γ`.
+[0m[49m[38;5;10m+    34[0m:[38;5;10m[49m    Unfold `ctxCompat` for `fvar` to get:
+[0m[49m[38;5;10m+    35[0m:[38;5;10m[49m    `∃ σ', Γ.vars.find? x = some σ' ∧ σ'.isInstanceOf (σ.instantiate n).1`
+[0m[49m[38;5;10m+    36[0m:[38;5;10m[49m    ```
+[0m[49m[38;5;10m+    37[0m:[38;5;10m[49m    simp [AExpr.ctxCompat, Subst.applyCtx_id]
+[0m[49m[38;5;10m+    38[0m:[38;5;10m[49m    ```
+[0m[49m[38;5;10m+    39[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    40[0m:[38;5;10m[49m 3. **Provide the witness.** Use `σ` itself as the witness, with `hσ` for the lookup:
+[0m[49m[38;5;10m+    41[0m:[38;5;10m[49m    ```
+[0m[49m[38;5;10m+    42[0m:[38;5;10m[49m    exact ⟨σ, hσ, Scheme.instantiate_isInstanceOf σ n hfresh_σ⟩
+[0m[49m[38;5;10m+    43[0m:[38;5;10m[49m    ```
+[0m[49m[38;5;10m+    44[0m:[38;5;10m[49m    where `hfresh_σ : ∀ α ∈ σ.vars, α < n` is obtained from the freshness hypothesis
+[0m[49m[38;5;10m+    45[0m:[38;5;10m[49m    on `W_ctxCompat` applied to `σ` (which is in `Γ.vars.values` by `hσ`).
+[0m[49m[38;5;10m+    46[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    47[0m:[38;5;10m[49m Helper lemma needed (add to SoundnessLemmas.lean):
+[0m[49m[38;5;10m+    48[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    49[0m:[38;5;10m[49m ```
+[0m[49m[38;5;10m+    50[0m:[38;5;10m[49m theorem Scheme.instantiate_isInstanceOf (σ : Scheme) (n : Nat)
+[0m[49m[38;5;10m+    51[0m:[38;5;10m[49m     (hfresh : ∀ α ∈ σ.vars, α < n) :
+[0m[49m[38;5;10m+    52[0m:[38;5;10m[49m     σ.isInstanceOf (σ.instantiate n).1
+[0m[49m[38;5;10m+    53[0m:[38;5;10m[49m ```
+[0m[49m[38;5;10m+    54[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    55[0m:[38;5;10m[49m Proof sketch for `instantiate_isInstanceOf`:
+[0m[49m[38;5;10m+    56[0m:[38;5;10m[49m - Witness: `σ.vars.mapIdx fun i α => (α, Ty.var (n + i))` (same subst as `instantiate`).
+[0m[49m[38;5;10m+    57[0m:[38;5;10m[49m - Need: `σ.openAll witness = Scheme.mono (σ.instantiate n).1`, i.e., sequential
+[0m[49m[38;5;10m+    58[0m:[38;5;10m[49m   `substVar` via `openAll` equals parallel `Subst.apply` via `instantiate`.
+[0m[49m[38;5;10m+    59[0m:[38;5;10m[49m - By induction on `σ.vars`:
+[0m[49m[38;5;10m+    60[0m:[38;5;10m[49m   - **Base** (`vars = []`): Both sides are `Scheme.mono σ.body`. Trivial.
+[0m[49m[38;5;10m+    61[0m:[38;5;10m[49m   - **Step** (`vars = α :: rest`): `openAll` first does `Scheme.open α (Ty.var n)`,
+[0m[49m[38;5;10m+    62[0m:[38;5;10m[49m     giving `⟨rest', body.substVar α (Ty.var n)⟩`. Then applies remaining opens.
+[0m[49m[38;5;10m+    63[0m:[38;5;10m[49m     By IH (with counter `n + 1` and freshness for `rest`), the remaining opens
+[0m[49m[38;5;10m+    64[0m:[38;5;10m[49m     produce the right result. The freshness condition `α < n` (and `∀ β ∈ rest, β < n`,
+[0m[49m[38;5;10m+    65[0m:[38;5;10m[49m     hence `β < n ≤ n + i` for all fresh vars) ensures that later `substVar β` operations
+[0m[49m[38;5;10m+    66[0m:[38;5;10m[49m     do not affect `Ty.var (n + i)` terms introduced by earlier opens, so sequential
+[0m[49m[38;5;10m+    67[0m:[38;5;10m[49m     substitution agrees with parallel `Subst.apply`.
+[0m[49m[38;5;10m+    68[0m:[38;5;10m[49m - The core sub-lemma needed: `substVar β τ (Ty.var k) = Ty.var k` when `β ≠ k`,
+[0m[49m[38;5;10m+    69[0m:[38;5;10m[49m   which holds by definition of `substVar`. Since `β < n ≤ n + i = k`, we have `β ≠ k`.
+[0m[49m[38;5;10m+    70[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    71[0m:[38;5;10m[49m Key tactics likely needed: simp, split, rename_i, obtain, exact, induction on List,
+[0m[49m[38;5;10m+    72[0m:[38;5;10m[49m   unfold Scheme.instantiate/openAll/open/isInstanceOf, Subst.applyCtx_id
+[0m[K
+Creating: [38;5;141m/local/home/rnagasam/Strata-HM/hints/W_ctxCompat_case1__fvar____needs__Scheme_instantiate_isInstanceOf____Subst_applyCtx_id_.md[0m
+[38;5;244m - Completed in 0.60s[0m
+[38;5;12m[1m [1.10][0m[0m
+[?25l[0m[?25l[0m[0m[38;5;11mTODO:
+[39m[38;5;10m[x] [3m[38;5;244mWrite the informal proof to the hint file[23m
+[0m[ ] Verify the file was written correctly[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/hints/W_ctxCompat_case1__fvar____needs__Scheme_instantiate_isInstanceOf____Subst_applyCtx_id_.md[0m, all lines[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m3670 bytes[0m from /local/home/rnagasam/Strata-HM/hints/W_ctxCompat_case1__fvar____needs__Scheme_instantiate_isInstanceOf____Subst_applyCtx_id_.md
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;11mTODO:
+[39m[38;5;10m[x] [3m[38;5;244mAnalyze the goal and write the informal proof[23m
+[38;5;10m[x] [3m[38;5;244mWrite the informal proof to the hint file[23m
+[38;5;10m[x] [3m[38;5;244mVerify the file was written correctly[23m[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mDONE: W_ctxCompat/case1[0m[0m[38;5;12m[1m✓ Created checkpoint 1
+
+[0m[0m
+[38;5;8m
+ ▸ Credits: 37.68 • Time: 25m 28s
+
+[0m[1G[0m[0m[?25h
+Exit code: 0

@@ -1,0 +1,799 @@
+[32mAll tools are now trusted ([0m[31m![0m[32m). Kiro will execute tools without asking for confirmation.[0m
+Agents can sometimes do unexpected things so understand the risks.
+
+Learn more at [38;5;141mhttps://kiro.dev/docs/cli/chat/security/#using-tools-trust-all-safely[0m
+
+
+[38;5;12m[1m📷 Checkpoints are enabled! (took 0.85s)
+
+[0m
+[38;5;252m[0m[?25l[38;5;141m> [0m[0m[0m
+[0m[0m
+I'll start by reading the current state of the fix plan and the target Lean file to assess progress.[0m[0m
+[?25l[0m[0mBatch fs_read operation with [38;5;141m2[0m operations[38;5;244m (using tool: read)[0m
+
+↱ Operation 1: Reading file: [38;5;141m/local/home/rnagasam/Strata-HM/fix_plan.md[0m, all lines
+↱ Operation 2: Reading file: [38;5;141m/local/home/rnagasam/Strata-HM/TARGET.md[0m, all lines
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m4571 bytes[0m from /local/home/rnagasam/Strata-HM/fix_plan.md
+
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m197 bytes[0m from /local/home/rnagasam/Strata-HM/TARGET.md
+
+ ⋮ 
+
+[38;5;244m- [0mSummary: 2 operations processed, 2 successful, 0 failed
+[38;5;244m - Completed in 0.12s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Let me read the current state of the Soundness.lean file to see what's been done and what remains.
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mInvoking [38;5;141m2[0m subagents in parallel[38;5;244m (using tool: subagent)[0m
+ ⋮ 
+[1m[38;5;9m ● Execution failed after 0.23s:
+[0m[38;5;9munable to find agent with name: lean-mcp[0m
+
+[?25l[0m[?25l[0m[0mQuerying available agents for task delegation[38;5;244m (using tool: subagent)[0m[38;5;244m - Completed in 0.35s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m, all lines[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m25028 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now let me check the diagnostic messages to see the current compilation state. Let me use the lean-mcp tools.
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mInvoking subagent: [38;5;141mstrata-agent[0m with query: [38;5;141mRun lean_diagnostic_messages on the file Strata/Experiment/HM/Soundness.lean and report all errors and warnings.[0m[38;5;244m (using tool: subagent)[0m[38;5;244m - Completed in 202.706s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Let me assess the current state:
+
+**What's been proved (checked off in plan):**
+- Step 0: CexReach block removed ✓
+- Scheme.instantiate_isInstanceOf with freshness precondition ✓
+- W_ctxCompat signature revised ✓
+- case1 (fvar) ✓
+- case2 (op) ✓
+- case3 (const) ✓
+- case4 (abs) ✓
+- case8 (quant) ✓
+- W_sound_alt ✓
+
+**What's still sorry:**
+1. `Subst.applyCtx_compose` — helper lemma, sorry
+2. `AExpr.ctxCompat_applyAExpr` — helper lemma, sorry
+3. `W_ctxCompat` cases 5, 6, 7 (app, ite, eq) — sorry
+
+**What's stuck (from the plan):**
+- case5 (app) — needs W monotonicity (`n' ≥ n`) and `applyCtx` preserves vars
+- case6 (ite) — most complex: 3 recursive calls, 2 unifications, needs freshness threading
+- case7 (eq) — similar to app
+
+**Dependencies:**
+The remaining cases (5, 6, 7) all need:
+1. W counter monotonicity: `W Γ e n = .ok (S, ae, n') → n ≤ n'`
+2. `Subst.applyScheme_vars`: `(S.applyScheme σ).vars = σ.vars` — to show `applyCtx` preserves freshness
+3. `Subst.applyCtx_compose` — used in case8 already (with sorry), and will be needed in cases 5, 6, 7
+4. `AExpr.ctxCompat_applyAExpr` — used in case8 already (with sorry), and will be needed in cases 5, 6, 7
+
+The plan notes that `Subst.applyCtx_compose` is "false in general" due to variable capture in `applyScheme`, and may need a freshness precondition. Similarly, `ctxCompat_applyAExpr` needs `isInstanceOf_applySubst` which may also need freshness.
+
+Let me think about what action to take:
+
+The remaining cases 5, 6, 7 all follow a similar pattern:
+- Parse the W computation (multiple recursive calls + unification)
+- Use IH₁ to get ctxCompat for the first sub-expression
+- Use IH₂ to get ctxCompat for the second sub-expression (in the context modified by S₁)
+- Combine using `ctxCompat_applyAExpr` and `applyCtx_compose`
+
+But the key blockers are the two sorry'd helpers: `applyCtx_compose` and `ctxCompat_applyAExpr`. Without these, cases 5, 6, 7 can't be completed.
+
+Additionally, the freshness threading requires:
+- W monotonicity (n ≤ n')
+- applyScheme preserves vars (so applyCtx preserves the freshness predicate)
+
+These are missing helpers listed in the plan.
+
+Let me think about what the right critic action is:
+
+The plan already identifies the dependencies correctly. The remaining work is:
+1. Prove or add sorry'd versions of the missing helpers (W_mono, applyScheme_vars)
+2. Use those + the existing sorry'd helpers to complete cases 5, 6, 7
+
+Progress IS being made — cases 1-4 and 8 are done, and the file compiles cleanly (only sorry warnings). The remaining cases are blocked on missing helpers, not on being stuck.
+
+I think the right action is DECOMPOSE: cases 5, 6, 7 need the missing helpers to be added first. The plan already lists them but they're not in the "execution order" — they should be added as explicit steps before cases 5, 6, 7.
+
+Actually, looking more carefully: the plan already lists the missing helpers at the bottom. The issue is that the worker needs to tackle them in the right order. Let me check if the worker is actually stuck or just hasn't gotten to these yet.
+
+The stuck info says: "Scheme.instantiate_isInstanceOf — BLOCKED" but that's already been resolved (it's checked off). The current stuck items are cases 5, 6, 7.
+
+I think the right action is DECOMPOSE: break down case5 (app) into its prerequisite helpers, since it's the simplest of the remaining cases and will establish the pattern for cases 6 and 7.
+
+The helpers needed are:
+1. `W_mono`: W Γ e n = .ok (S, ae, n') → n ≤ n' 
+2. `Subst.applyScheme_vars`: (S.applyScheme σ).vars = σ.vars
+3. A freshness preservation lemma: if all vars in Γ are < n, and W Γ e n = .ok (S, ae, n'), then all vars in S.applyCtx Γ are < n' (or at least < n, since applyScheme preserves vars)
+
+Actually, let me think more carefully about what case5 (app) needs:
+
+```
+W Γ (app e₁ e₂) n:
+  (S₁, ae₁, n₁) ← W Γ e₁ n
+  (S₂, ae₂, n₂) ← W (S₁.applyCtx Γ) e₂ n₁
+  S₃ ← unify (S₂.apply ae₁.tyOf) (Ty.arr ae₂.tyOf (Ty.var n₂))
+  return (S₃.compose S₂ |>.compose S₁, ..., n₂ + 1)
+```
+
+For IH₁: need freshness of Γ at n → ctxCompat ae₁ (S₁.applyCtx Γ) ✓ (direct from IH)
+For IH₂: need freshness of (S₁.applyCtx Γ) at n₁ → ctxCompat ae₂ (S₂.applyCtx (S₁.applyCtx Γ))
+  - This requires: ∀ x σ, (S₁.applyCtx Γ).vars.find? x = some σ → ∀ α ∈ σ.vars, α < n₁
+  - Which requires: applyScheme preserves vars AND n ≤ n₁ (W_mono)
+
+Then combining:
+- ae₁.ctxCompat (S₁.applyCtx Γ) → (S₂.applyAExpr ae₁).ctxCompat (S₂.applyCtx (S₁.applyCtx Γ)) [ctxCompat_applyAExpr]
+- ae₂.ctxCompat (S₂.applyCtx (S₁.applyCtx Γ)) [from IH₂]
+- Then apply S₃ to both...
+- And use applyCtx_compose to rewrite contexts
+
+So the decomposition for case5 is:
+1. W_mono (counter monotonicity)
+2. Subst.applyScheme_vars (applyScheme preserves vars)
+3. A freshness-through-applyCtx lemma
+4. Then case5 itself
+
+Let me DECOMPOSE case5 into these helpers.
+
+[38;5;244m - Completed in 0.12s[0m
+
+[?25l[0m[38;5;141m> [0mLet me also check the definitions of [38;5;10mapplyScheme[0m and [38;5;10mapplyCtx[0m to verify the helper lemma statements are correct:[0m[0m
+[?25l[0m[0mSearching for symbols matching: [38;5;141m"applyScheme"[0m in [38;5;244m/local/home/rnagasam/Strata-HM[0m[38;5;244m (using tool: code)[0m
+
+⠋ Loading...
+⠙ Loading...
+⠹ Loading...
+⠸ Loading...
+⠼ Loading...[2K[1G[1A[?25l
+No symbols found (scoped to: /local/home/rnagasam/Strata-HM)
+[38;5;244m - Completed in 0.426s[0m
+[38;5;12m[1m [1.1][0m[0m
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mdef applyScheme|def applyCtx|def compose[0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM[0m[38;5;244m (using tool: grep)[0m
+[38;5;9m ❗ [0mNo matches found for pattern: [38;5;244mdef applyScheme|def applyCtx|def compose[0m under /local/home/rnagasam/Strata-HM/Strata/Experiment/HM
+[38;5;244m - Completed in 0.23s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mapplyScheme|applyCtx[0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m56 matches[0m in [38;5;244m5 files[0m under /local/home/rnagasam/Strata-HM/Strata/Experiment/HM (result is truncated)
+[38;5;244m - Completed in 0.11s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean[0m, from line [38;5;141m50[0m to [38;5;141m65[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m651 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Subst.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I can see the key definition:
+
+```lean
+def Subst.applyScheme (S : Subst) (σ : Scheme) : Scheme :=
+  let S' : Subst := S.filter (fun (v, _) => v ∉ σ.vars)
+  ⟨σ.vars, S'.apply σ.body⟩
+```
+
+So `applyScheme` preserves `σ.vars` — the vars field is unchanged! This means `(S.applyScheme σ).vars = σ.vars` is literally true by definition. That's great — it should be provable by `rfl` or `simp [Subst.applyScheme]`.
+
+Now let me check the SoundnessLemmas file for what's already available:
+
+[38;5;244m - Completed in 0.11s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/SoundnessLemmas.lean[0m, all lines[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m9747 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/SoundnessLemmas.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I have a clear picture. Let me assess:
+
+**Current state:**
+- File compiles with 3 sorry warnings (applyCtx_compose, ctxCompat_applyAExpr, and W_ctxCompat cases 5/6/7)
+- Steps 0-4 and 8 are done
+- Remaining: cases 5 (app), 6 (ite), 7 (eq)
+
+**Key observation about `applyScheme`:**
+```lean
+def Subst.applyScheme (S : Subst) (σ : Scheme) : Scheme :=
+  let S' : Subst := S.filter (fun (v, _) => v ∉ σ.vars)
+  ⟨σ.vars, S'.apply σ.body⟩
+```
+
+So `(S.applyScheme σ).vars = σ.vars` is literally definitional — the vars are preserved. This means the freshness predicate `∀ α ∈ σ.vars, α < n` is preserved through `applyCtx`.
+
+**What cases 5, 6, 7 need:**
+
+For case5 (app), the W algorithm does:
+```
+(S₁, ae₁, n₁) ← W Γ e₁ n
+(S₂, ae₂, n₂) ← W (S₁.applyCtx Γ) e₂ n₁
+S₃ ← unify ...
+```
+
+To call IH₂, we need freshness of `S₁.applyCtx Γ` at `n₁`. This requires:
+1. `W_mono`: n ≤ n₁ (so vars < n implies vars < n₁)
+2. `applyScheme_vars`: `(S.applyScheme σ).vars = σ.vars` (so applyCtx preserves the freshness predicate)
+
+Then after getting ctxCompat from both IHs, we need:
+3. `ctxCompat_applyAExpr`: to lift ae₁'s ctxCompat through S₂ and S₃
+4. `applyCtx_compose`: to rewrite the composed contexts
+
+The plan already notes these as missing helpers. The right action is DECOMPOSE: add the specific helper lemmas that cases 5, 6, 7 need, in the right order.
+
+Let me formulate the decomposition:
+
+1. `Subst.applyScheme_vars`: `(S.applyScheme σ).vars = σ.vars` — trivial by definition
+2. `W_mono`: `W Γ e n = .ok (S, ae, n') → n ≤ n'` — structural induction on W
+3. Freshness preservation through applyCtx: if `∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n` and `n ≤ m`, then `∀ x σ, (S.applyCtx Γ).vars.find? x = some σ → ∀ α ∈ σ.vars, α < m` — follows from applyScheme_vars + applyCtx_vars_find? (which already exists in WellTyped.lean)
+
+These are the prerequisites. Once they're available, cases 5, 6, 7 can be tackled.
+
+Also, `applyCtx_compose` and `ctxCompat_applyAExpr` are still sorry'd. Let me think about whether they're actually provable.
+
+`applyCtx_compose`: `S₂.applyCtx (S₁.applyCtx Γ) = (S₂.compose S₁).applyCtx Γ`
+
+This requires: `S₂.applyScheme (S₁.applyScheme σ) = (S₂.compose S₁).applyScheme σ`
+
+Let's expand:
+- LHS: `S₂.applyScheme ⟨σ.vars, S₁'.apply σ.body⟩` where `S₁' = S₁.filter (v ∉ σ.vars)`
+  = `⟨σ.vars, S₂'.apply (S₁'.apply σ.body)⟩` where `S₂' = S₂.filter (v ∉ σ.vars)`
+- RHS: `(S₂.compose S₁).applyScheme σ`
+  = `⟨σ.vars, C'.apply σ.body⟩` where `C' = (S₂.compose S₁).filter (v ∉ σ.vars)`
+
+So we need: `S₂'.apply (S₁'.apply σ.body) = C'.apply σ.body`
+
+This is `(S₂'.compose S₁').apply σ.body = C'.apply σ.body`
+
+And we need `S₂'.compose S₁' = C'` where:
+- `S₂' = S₂.filter (v ∉ σ.vars)`
+- `S₁' = S₁.filter (v ∉ σ.vars)`
+- `C' = (S₂.compose S₁).filter (v ∉ σ.vars)`
+
+`S₂.compose S₁ = (S₁.fmap (S₂.apply ·)) ++ S₂`
+
+Hmm, this is getting complicated. The filter doesn't distribute cleanly over compose because `S₂.apply` in the fmap might introduce variables that are in `σ.vars`. So `applyCtx_compose` might indeed be false in general.
+
+Actually wait — the filter removes entries whose *keys* are in `σ.vars`, not whose *values* contain vars in `σ.vars`. Let me re-read:
+
+```lean
+def Subst.applyScheme (S : Subst) (σ : Scheme) : Scheme :=
+  let S' : Subst := S.filter (fun (v, _) => v ∉ σ.vars)
+  ⟨σ.vars, S'.apply σ.body⟩
+```
+
+So `S'` filters out entries where the key `v` is in `σ.vars`. This means:
+- `S₁' = S₁.filter (key ∉ σ.vars)` — removes substitutions for bound variables
+- `S₂' = S₂.filter (key ∉ σ.vars)` — same
+
+For the compose:
+- `S₂.compose S₁ = (S₁.fmap (S₂.apply ·)) ++ S₂`
+- `C' = ((S₁.fmap (S₂.apply ·)) ++ S₂).filter (key ∉ σ.vars)`
+  = `(S₁.fmap (S₂.apply ·)).filter (key ∉ σ.vars) ++ S₂.filter (key ∉ σ.vars)`
+  = `(S₁.filter (key ∉ σ.vars)).fmap (S₂.apply ·) ++ S₂'`
+  = `S₁'.fmap (S₂.apply ·) ++ S₂'`
+
+And `S₂'.compose S₁' = S₁'.fmap (S₂'.apply ·) ++ S₂'`
+
+So we need: `S₁'.fmap (S₂.apply ·) = S₁'.fmap (S₂'.apply ·)`
+
+This means: for every `(k, v) ∈ S₁'`, `S₂.apply v = S₂'.apply v`.
+
+The difference between `S₂` and `S₂'` is that `S₂'` has entries with keys in `σ.vars` removed. So `S₂.apply v ≠ S₂'.apply v` when `v` contains free variables that are in `σ.vars` and `S₂` has entries for those variables.
+
+This CAN happen! If `σ.body` has a free variable `α` that's NOT in `σ.vars`, and `S₁` maps `α` to some type containing a variable `β` that IS in `σ.vars`, and `S₂` maps `β` to something, then:
+- LHS: `S₂'.apply (S₁'.apply σ.body)` — S₁' maps α to something with β, then S₂' does NOT substitute β (because β ∈ σ.vars)
+- RHS: `C'.apply σ.body` — C' maps α to `S₂.apply (S₁' maps α to ...)` which DOES substitute β
+
+So `applyCtx_compose` IS false in general. The plan already notes this.
+
+However, for the specific use in W_ctxCompat, we might not need the full generality. We could instead work directly with the ctxCompat property rather than rewriting contexts.
+
+Actually, let me look at how case8 (quant) uses these helpers — it's already "done" but relies on sorry'd helpers:
+
+```lean
+have lifted := AExpr.ctxCompat_applyAExpr S₂ ae₁ _ ih_result
+rw [Subst.applyCtx_addVar, Subst.applyScheme_mono,
+    Subst.applyCtx_compose, ← Subst.apply_compose] at lifted
+```
+
+So case8 uses `applyCtx_compose` as a rewrite. If `applyCtx_compose` is false, then case8's proof is also wrong.
+
+Hmm, but maybe in the specific context of W, the freshness conditions ensure that the problematic case doesn't arise? If all bound variables in schemes are < n, and the substitutions produced by W only involve variables ≥ n, then the filtering in applyScheme wouldn't interact badly with compose.
+
+This is getting complex. Let me think about what the critic should do.
+
+The key issue is:
+1. `applyCtx_compose` is likely false in general (plan notes this)
+2. `ctxCompat_applyAExpr` may also need freshness
+3. Cases 5, 6, 7 AND case 8 all depend on these
+
+The plan already identifies these issues. The worker has been making progress (8 out of 12 items checked off). The remaining items are blocked on the sorry'd helpers.
+
+I think the right action is REVISE for `Subst.applyCtx_compose` — it needs a freshness precondition. And DECOMPOSE for cases 5, 6, 7 to add the prerequisite helpers (W_mono, applyScheme_vars, freshness preservation).
+
+Actually, I can only choose ONE action. Let me think about what's most impactful.
+
+The most impactful action is DECOMPOSE for cases 5, 6, 7. The worker needs:
+1. `Subst.applyScheme_vars` (trivial)
+2. `W_mono` (structural induction)
+3. A freshness-through-applyCtx lemma
+4. Fix `applyCtx_compose` with freshness precondition (or find alternative approach)
+
+Wait, but `applyCtx_compose` being potentially false is a bigger issue that could invalidate case8 too. Let me check if case8 actually needs the full generality or if there's a way around it.
+
+Looking at case8 again:
+```lean
+have lifted := AExpr.ctxCompat_applyAExpr S₂ ae₁ _ ih_result
+rw [Subst.applyCtx_addVar, Subst.applyScheme_mono,
+    Subst.applyCtx_compose, ← Subst.apply_compose] at lifted
+```
+
+The context here is `S₂.applyCtx (S₁.applyCtx (Γ.addVar x (.mono (Ty.var n))))`. After `applyCtx_addVar` and `applyScheme_mono`, it becomes something like `S₂.applyCtx ((S₁.applyCtx Γ).addVar x (.mono (S₁.apply (Ty.var n))))`. Then `applyCtx_compose` rewrites `S₂.applyCtx (S₁.applyCtx Γ)` to `(S₂.compose S₁).applyCtx Γ`.
+
+The issue is whether `S₂.applyScheme (S₁.applyScheme σ) = (S₂.compose S₁).applyScheme σ` for the schemes in Γ. With the freshness precondition (all bound vars in σ are < n, and W produces substitutions for vars ≥ n), the filtering in applyScheme would be the same for S₂, S₂', and the compose, because the bound vars don't overlap with the substitution domain.
+
+Actually, I think the right approach is:
+
+REVISE `Subst.applyCtx_compose` — it needs a freshness precondition. Something like: if all schemes in Γ have vars disjoint from the domain of S₁ and S₂, then compose distributes. Or more precisely, if for all σ in Γ, the free variables of `S₁.applyScheme σ` don't include any bound variables of σ (which is guaranteed by the freshness condition).
+
+Actually, let me think about this differently. The simplest sufficient condition for `applyCtx_compose` is:
+
+For all σ in Γ: `∀ α ∈ σ.vars, S₂.find? α = none`
+
+i.e., S₂ doesn't substitute any bound variable of any scheme in Γ. Under this condition, `S₂' = S₂` restricted to keys not in σ.vars, and since S₂ already has no entries for those keys, `S₂' = S₂` on the relevant domain.
+
+Wait, that's not quite right either. Let me re-examine.
+
+The issue is: `S₁'.fmap (S₂.apply ·) vs S₁'.fmap (S₂'.apply ·)` where `S₂' = S₂.filter (key ∉ σ.vars)`.
+
+For these to be equal, we need: for all `(k, v) ∈ S₁'`, `S₂.apply v = S₂'.apply v`.
+
+`S₂.apply v` and `S₂'.apply v` differ only if `v` contains a free variable `β ∈ σ.vars` and `S₂` has an entry for `β`.
+
+So the condition is: for all `(k, v) ∈ S₁` with `k ∉ σ.vars`, the free variables of `v` that are in `σ.vars` are not in the domain of `S₂`.
+
+This is hard to state cleanly. A simpler sufficient condition: `σ.vars` are disjoint from the domain of `S₂`. Or even simpler: all vars in σ.vars are < n, and S₂ only maps vars ≥ n.
+
+Hmm, this is getting really complex for a critic assessment. Let me just focus on the most actionable recommendation.
+
+I think the right action is DECOMPOSE for case5 (app), adding the prerequisite helpers. The key insight is that `applyScheme_vars` is trivial (definitional), and with that + W_mono, we can thread freshness. For `applyCtx_compose`, we should REVISE it to add a freshness precondition.
+
+But I can only choose ONE action. Let me choose DECOMPOSE since it's the most actionable and addresses the immediate blockers for cases 5, 6, 7.
+
+Actually, re-reading the instructions: "Choose ONE action". Let me think about which is most impactful.
+
+The remaining sorry items are:
+1. `Subst.applyCtx_compose` — sorry'd helper, potentially false
+2. `AExpr.ctxCompat_applyAExpr` — sorry'd helper, potentially needs freshness
+3. W_ctxCompat cases 5, 6, 7
+
+The biggest risk is that `applyCtx_compose` is false and case8 (marked done) is actually broken. But case8 compiles (with sorry'd helpers), so it would only break when the helpers are proved with the right preconditions.
+
+I think the most useful action is DECOMPOSE for cases 5/6/7, adding the prerequisite helpers and noting the issue with applyCtx_compose. Let me write this up.
+
+Wait, actually I realize I should also check: is case8 really correct? It uses `applyCtx_compose` which is sorry'd. If we add a freshness precondition to `applyCtx_compose`, case8's proof would need to be updated to provide that precondition. So case8 might need to be revisited.
+
+Let me focus on what's most actionable. The DECOMPOSE action should:
+1. Add `Subst.applyScheme_vars` (trivial helper)
+2. Add `W_mono` (counter monotonicity)
+3. Add a freshness-through-applyCtx lemma
+4. Note that `applyCtx_compose` needs revision
+
+Actually, I think the best action is DECOMPOSE for case5 specifically, since it's the simplest remaining case and will establish the pattern. Let me write the decomposition.
+
+Hmm, but actually looking at the plan more carefully, the plan already lists all these helpers in the "Missing helpers" section. The issue is that the worker hasn't added them yet. Maybe the right action is REORDER — put the missing helpers before cases 5/6/7 in the execution order.
+
+Let me re-read the plan's sorry items:
+```
+- [ ] W_ctxCompat/case5 (app) — uses IH₁, IH₂; must show freshness preserved through `S₁.applyCtx Γ`. Needs W monotonicity (`n' ≥ n`) and `applyCtx` preserves vars.
+- [ ] W_ctxCompat/case6 (ite) — most complex: 3 recursive calls, 2 unifications, needs freshness threading through each composed context
+- [ ] W_ctxCompat/case7 (eq) — similar to app
+```
+
+And missing helpers:
+```
+- `Subst.applyCtx_compose` — added with sorry; false in general
+- `AExpr.ctxCompat_applyAExpr` — added with sorry; needs freshness
+- W counter monotonicity — needed
+- `Subst.applyScheme_vars` — needed
+```
+
+The plan identifies the dependencies but doesn't have the helpers as explicit steps before cases 5/6/7. I should DECOMPOSE to add them.
+
+Let me write the DECOMPOSE action and update fix_plan.md.
+
+[38;5;244m - Completed in 0.67s[0m
+[38;5;12m[1m [1.2][0m[0m
+[?25l[0m[38;5;141m> [0mNow let me verify the key structural fact about [38;5;10mapplyScheme_vars[0m:[0m[0m
+[?25l[0m[0mInvoking subagent: [38;5;141mstrata-agent[0m with query: [38;5;141mIn the file Strata/Experiment/HM/Soundness.lean, use lean_multi_attempt to test these snippets at the end of the file (before `end HM`). Test whether `applyScheme_vars` is trivially provable and whether `W_mono` can be started:
+
+Snippet 1:
+```
+theorem Subst.applyScheme_vars (S : Subst) (σ : Scheme) : (S.applyScheme σ).vars = σ.vars := by simp [Subst.applyScheme]
+```
+
+Snippet 2:
+```
+theorem Subst.applyScheme_vars (S : Subst) (σ : Scheme) : (S.applyScheme σ).vars = σ.vars := rfl
+```[0m[38;5;244m (using tool: subagent)[0m[38;5;244m - Completed in 137.14s[0m
+
+[?25l[0m[38;5;141m> [0mGood — [38;5;10mapplyScheme_vars[0m is definitionally true ([38;5;10mrfl[0m). Now let me check the [38;5;10mapplyCtx_compose[0m situation more carefully and look at what the W algorithm actually does for app/ite/eq:[0m[0m
+[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/AlgorithmW.lean[0m, all lines[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m3539 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/AlgorithmW.lean
+[38;5;244m - Completed in 0.67s[0m
+[38;5;12m[1m [1.3][0m[0m
+[?25l[0m[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[38;5;11m
+WARNING: [0mRetry #2, retrying within 5s..
+[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Let me analyze the app case (case5) to understand what's needed.
+
+For app: W does:
+1. (S1, ae1, n1) <- W Gamma e1 n
+2. (S2, ae2, n2) <- W (S1.applyCtx Gamma) e2 n1
+3. S3 <- unify (S2.apply ae1.tyOf) (arrow ae2.tyOf (var n2))
+4. return (S3.compose (S2.compose S1), app fnTy argTy (S3.applyAExpr (S2.applyAExpr ae1)) (S3.applyAExpr ae2), n2+1)
+
+The ctxCompat goal for the result is:
+(app fnTy argTy (S3.applyAExpr (S2.applyAExpr ae1)) (S3.applyAExpr ae2)).ctxCompat ((S3.compose (S2.compose S1)).applyCtx Gamma)
+
+Which decomposes to:
+- (S3.applyAExpr (S2.applyAExpr ae1)).ctxCompat ((S3.compose (S2.compose S1)).applyCtx Gamma)
+- (S3.applyAExpr ae2).ctxCompat ((S3.compose (S2.compose S1)).applyCtx Gamma)
+
+From IH1: ae1.ctxCompat (S1.applyCtx Gamma)
+From IH2: ae2.ctxCompat (S2.applyCtx (S1.applyCtx Gamma))
+
+For the first component, we need to lift ae1's ctxCompat through S2 and S3:
+ae1.ctxCompat (S1.applyCtx Gamma)
+-> (S2.applyAExpr ae1).ctxCompat (S2.applyCtx (S1.applyCtx Gamma))  [by ctxCompat_applyAExpr]
+-> (S3.applyAExpr (S2.applyAExpr ae1)).ctxCompat (S3.applyCtx (S2.applyCtx (S1.applyCtx Gamma)))  [by ctxCompat_applyAExpr]
+
+Then we need: S3.applyCtx (S2.applyCtx (S1.applyCtx Gamma)) = (S3.compose (S2.compose S1)).applyCtx Gamma [by applyCtx_compose twice]
+
+For the second component:
+ae2.ctxCompat (S2.applyCtx (S1.applyCtx Gamma))
+-> (S3.applyAExpr ae2).ctxCompat (S3.applyCtx (S2.applyCtx (S1.applyCtx Gamma)))  [by ctxCompat_applyAExpr]
+-> same rewrite
+
+So both components need ctxCompat_applyAExpr and applyCtx_compose.
+
+But IH2 needs freshness of (S1.applyCtx Gamma) at n1. This needs:
+- applyScheme_vars (to show vars are preserved)
+- W_mono (to show n <= n1)
+- applyCtx_vars_find? (already exists in WellTyped.lean)
+
+Now, the critical question: is applyCtx_compose provable with a freshness precondition?
+
+The issue is in applyScheme_compose. Let me think about what precondition makes it work.
+
+We need: S2.applyScheme (S1.applyScheme sigma) = (S2.compose S1).applyScheme sigma
+
+LHS = S2.applyScheme (sigma.vars, S1'.apply sigma.body) where S1' = S1.filter(key not in sigma.vars)
+    = (sigma.vars, S2'.apply (S1'.apply sigma.body)) where S2' = S2.filter(key not in sigma.vars)
+
+RHS = ((S2.compose S1).filter(key not in sigma.vars)).apply sigma.body
+    = ((S1.fmap(S2.apply) ++ S2).filter(key not in sigma.vars)).apply sigma.body
+    = (S1.filter(key not in sigma.vars).fmap(S2.apply) ++ S2.filter(key not in sigma.vars)).apply sigma.body
+    = (S1'.fmap(S2.apply) ++ S2').apply sigma.body
+
+So LHS = S2'.apply (S1'.apply sigma.body) = (S2'.compose S1').apply sigma.body = (S1'.fmap(S2'.apply) ++ S2').apply sigma.body
+
+RHS = (S1'.fmap(S2.apply) ++ S2').apply sigma.body
+
+The difference: S1'.fmap(S2'.apply) vs S1'.fmap(S2.apply)
+
+For entry (k, v) in S1' (so k not in sigma.vars):
+- LHS maps v to S2'.apply v (S2 with keys in sigma.vars removed)
+- RHS maps v to S2.apply v (full S2)
+
+These differ when v contains a free variable beta that is in sigma.vars AND S2 has an entry for beta.
+
+So the sufficient condition is: for all (k, v) in S1 with k not in sigma.vars, the free variables of v that are in sigma.vars have no entry in S2.
+
+A simpler sufficient condition: sigma.vars are disjoint from the domain of S2. But that's too strong.
+
+An even simpler condition that works for W: if sigma.vars are all < n, and S1 and S2 only map variables >= n, then S1' = S1 (since no key in S1 is in sigma.vars), and the values in S1 only contain variables >= n (assuming W produces "well-behaved" substitutions). But this requires knowing something about the range of S1, which is hard.
+
+Actually, the simplest approach might be different. Instead of proving applyCtx_compose in general, we could prove a weaker lemma that's sufficient for ctxCompat:
+
+If ae.ctxCompat (S1.applyCtx Gamma), then (S2.applyAExpr ae).ctxCompat (S2.applyCtx (S1.applyCtx Gamma))
+
+And then show that S2.applyCtx (S1.applyCtx Gamma) has the same find? results as (S2.compose S1).applyCtx Gamma for the purposes of ctxCompat.
+
+Actually wait — ctxCompat for fvar checks: exists sigma, Gamma.vars.find? x = some sigma /\ sigma.isInstanceOf ty. So if we can show that (S2.compose S1).applyCtx Gamma and S2.applyCtx (S1.applyCtx Gamma) have the same vars.find? results, that's sufficient.
+
+But that's essentially applyCtx_compose restricted to vars.find?.
+
+Hmm, let me think about this differently. Maybe we should avoid applyCtx_compose entirely and instead prove ctxCompat directly for the composed substitution.
+
+Alternative approach for case5:
+1. From IH1: ae1.ctxCompat (S1.applyCtx Gamma)
+2. Apply ctxCompat_applyAExpr twice to get (S3.applyAExpr (S2.applyAExpr ae1)).ctxCompat (S3.applyCtx (S2.applyCtx (S1.applyCtx Gamma)))
+3. Show that ctxCompat is monotone in the context: if Gamma1 and Gamma2 have the same vars.find? and ops.find? results, then ctxCompat for one implies ctxCompat for the other.
+4. Show that (S3.compose (S2.compose S1)).applyCtx Gamma and S3.applyCtx (S2.applyCtx (S1.applyCtx Gamma)) have the same find? results.
+
+Step 4 is essentially applyCtx_compose at the find? level. Let me check if that's easier.
+
+For vars.find?:
+- LHS: ((S3.compose (S2.compose S1)).applyCtx Gamma).vars.find? x = (Gamma.vars.find? x).map ((S3.compose (S2.compose S1)).applyScheme)
+- RHS: (S3.applyCtx (S2.applyCtx (S1.applyCtx Gamma))).vars.find? x = (Gamma.vars.find? x).map (S3.applyScheme . S2.applyScheme . S1.applyScheme)
+
+So we need: (S3.compose (S2.compose S1)).applyScheme sigma = S3.applyScheme (S2.applyScheme (S1.applyScheme sigma))
+
+Which is applyScheme_compose. Same problem.
+
+OK, I think the fundamental issue is that applyScheme doesn't compose nicely due to the filtering. The plan already identifies this. 
+
+Let me think about what the critic should recommend. The options are:
+
+1. DECOMPOSE: Add W_mono and applyScheme_vars as explicit steps, then tackle cases 5/6/7
+2. REVISE: Note that applyCtx_compose needs a freshness precondition (or alternative approach)
+3. Both (but I can only choose one)
+
+I think DECOMPOSE is the right call. The worker needs concrete helper lemmas to make progress. Let me add:
+- Subst.applyScheme_vars (trivial, rfl)
+- W_mono (structural induction)
+- A freshness-preservation lemma for applyCtx
+- Revise applyCtx_compose to add freshness precondition
+
+And reorder so these come before cases 5/6/7.
+
+Actually, I realize there's a deeper issue. The plan notes applyCtx_compose is "false in general" and case8 already uses it. If we add a freshness precondition, case8 needs to be updated too. But case8 is marked as done.
+
+Let me look at case8 more carefully to see if it actually needs applyCtx_compose or if there's a simpler rewrite.
+
+Looking at case8 (quant):
+```lean
+have lifted := AExpr.ctxCompat_applyAExpr S₂ ae₁ _ ih_result
+rw [Subst.applyCtx_addVar, Subst.applyScheme_mono,
+    Subst.applyCtx_compose, ← Subst.apply_compose] at lifted
+```
+
+The context being rewritten is:
+S₂.applyCtx (S₁.applyCtx (Γ.addVar x (.mono (Ty.var n))))
+
+After applyCtx_addVar: S₂.applyCtx ((S₁.applyCtx Γ).addVar x (.mono (S₁.apply (Ty.var n))))
+After applyCtx_addVar again: (S₂.applyCtx (S₁.applyCtx Γ)).addVar x (.mono (S₂.apply (S₁.apply (Ty.var n))))
+Then applyCtx_compose: ((S₂.compose S₁).applyCtx Γ).addVar x (.mono ((S₂.compose S₁).apply (Ty.var n)))
+
+Wait, the rewrite chain in case8 is:
+1. applyCtx_addVar: rewrites S₂.applyCtx (_.addVar x σ) to (S₂.applyCtx _).addVar x (S₂.applyScheme σ)
+2. applyScheme_mono: rewrites S₂.applyScheme (.mono τ) to .mono (S₂.apply τ)
+3. applyCtx_compose: rewrites S₂.applyCtx (S₁.applyCtx Γ) to (S₂.compose S₁).applyCtx Γ
+4. apply_compose: rewrites (S₂.compose S₁).apply to S₂.apply ∘ S₁.apply (backwards)
+
+So yes, case8 uses applyCtx_compose on the original Γ (not the extended one). If applyCtx_compose needs a freshness precondition, case8 needs to provide it.
+
+The freshness precondition for applyCtx_compose would be something like: for all σ in Γ, the free variables introduced by S₁.apply into σ.body don't overlap with σ.vars. Given the freshness assumption (all vars in σ.vars are < n) and W producing substitutions for vars ≥ n, this should hold... but it's complex to state and prove.
+
+Actually, I just realized something. Let me re-examine the definition:
+
+```lean
+def Subst.applyScheme (S : Subst) (σ : Scheme) : Scheme :=
+  let S' : Subst := S.filter (fun (v, _) => v ∉ σ.vars)
+  ⟨σ.vars, S'.apply σ.body⟩
+```
+
+The filtering removes entries whose KEYS are in σ.vars. So if σ.vars = [0, 1] and S = [(0, var 5), (2, var 0)], then S' = [(2, var 0)] and applyScheme gives ⟨[0, 1], S'.apply σ.body⟩.
+
+Now for compose: S2.applyScheme (S1.applyScheme σ):
+- S1' = S1.filter(key ∉ σ.vars)
+- intermediate = ⟨σ.vars, S1'.apply σ.body⟩
+- S2' = S2.filter(key ∉ σ.vars)  [note: same σ.vars since applyScheme preserves vars]
+- result = ⟨σ.vars, S2'.apply (S1'.apply σ.body)⟩
+
+(S2.compose S1).applyScheme σ:
+- C = S2.compose S1 = S1.fmap(S2.apply) ++ S2
+- C' = C.filter(key ∉ σ.vars) = S1.filter(key ∉ σ.vars).fmap(S2.apply) ++ S2.filter(key ∉ σ.vars) = S1'.fmap(S2.apply) ++ S2'
+- result = ⟨σ.vars, (S1'.fmap(S2.apply) ++ S2').apply σ.body⟩
+
+So we need: S2'.apply (S1'.apply σ.body) = (S1'.fmap(S2.apply) ++ S2').apply σ.body
+
+The RHS is (S2.compose_with S1' using full S2 for fmap, but S2' for the tail).
+
+Hmm wait. Let me think about this more carefully.
+
+(S1'.fmap(S2.apply) ++ S2').apply σ.body
+
+This is like compose but with S2 for the fmap part and S2' for the fallback part. Normally compose would be S1'.fmap(S2.apply) ++ S2, and then apply would give S2.apply (S1'.apply σ.body).
+
+With S2' instead of S2 in the tail, we get something different. Let me think...
+
+For a variable v in σ.body:
+- If v is in domain of S1': S1' maps v to some τ, then the fmap maps v to S2.apply τ. So the result for v is S2.apply (S1'.apply v) = S2.apply τ.
+- If v is NOT in domain of S1': fall through to S2'. If v is in domain of S2': result is S2'.apply v = S2' maps v to some value. If v is NOT in domain of S2': result is v.
+
+For the LHS: S2'.apply (S1'.apply σ.body)
+- If v is in domain of S1': S1' maps v to τ, then S2'.apply τ.
+- If v is NOT in domain of S1': S2'.apply v.
+
+So the difference is: when v IS in domain of S1', the RHS gives S2.apply τ while the LHS gives S2'.apply τ.
+
+S2.apply τ vs S2'.apply τ: these differ when τ contains a variable β ∈ σ.vars and S2 has an entry for β.
+
+So the condition for equality is: for all (k, τ) in S1' (i.e., k ∉ σ.vars), the free variables of τ that are in σ.vars are not mapped by S2.
+
+A sufficient condition: σ.vars ∩ dom(S2) = ∅. But that's too strong.
+
+Another sufficient condition: for all (k, τ) in S1, freeVars(τ) ∩ σ.vars = ∅. This means S1 doesn't introduce any bound variables of σ into its range.
+
+If all vars in σ.vars are < n, and S1 is produced by W starting from n (so S1 only introduces vars ≥ n), then S1's range only contains vars ≥ n, which are disjoint from σ.vars. This would work!
+
+But proving "S1's range only contains vars ≥ n" requires a separate lemma about W's output substitutions. This is getting complex.
+
+Let me step back and think about what the critic should recommend. The key insight is:
+
+1. applyCtx_compose is false in general
+2. It CAN be made true with a freshness precondition
+3. The freshness precondition requires knowing that W's substitutions don't introduce bound variables
+4. This is a significant additional proof obligation
+
+The most productive critic action is DECOMPOSE: break down the remaining work into concrete helper lemmas that the worker can tackle one at a time. The decomposition should include:
+1. Subst.applyScheme_vars (trivial)
+2. W_mono (counter monotonicity)
+3. Revise applyCtx_compose with freshness precondition
+4. Then cases 5, 6, 7
+
+Let me write this up.
+
+[38;5;244m - Completed in 0.70s[0m
+[38;5;12m[1m [1.4][0m[0m
+[?25l[0m[38;5;141m> [0mNow I have a complete picture. Let me update the fix plan with the decomposition.[0m[0m
+[0m[0m
+DECOMPOSE: W_ctxCompat/case5,6,7 into [38;5;10mSubst.applyScheme_vars[0m, [38;5;10mW_mono[0m, freshness-preservation-through-applyCtx, and revised [38;5;10mapplyCtx_compose[0m/[38;5;10mctxCompat_applyAExpr[0m[0m[0m
+[0m[0m
+Here's my assessment:[0m[0m
+[0m[0m
+[1mProgress so far:[22m 8 of 12 items done. File compiles cleanly (3 sorry warnings). Cases 1–4 and 8 are complete (modulo sorry'd helpers). Good progress.[0m[0m
+[0m[0m
+[1mWhat's blocking cases 5, 6, 7:[22m These all follow the same pattern — multiple recursive W calls, needing to thread freshness through [38;5;10mS.applyCtx Γ[0m and lift [38;5;10mctxCompat[0m through substitution application. They depend on four missing pieces:[0m[0m
+[0m[0m
+1. [38;5;10mSubst.applyScheme_vars[0m — trivial ([38;5;10mrfl[0m), but not yet in the file[0m[0m
+2. [38;5;10mW_mono[0m — [38;5;10mW Γ e n = .ok (S, ae, n') → n ≤ n'[0m — structural induction, straightforward[0m[0m
+3. Freshness preservation through [38;5;10mapplyCtx[0m — combining (1) and (2) with the existing [38;5;10mapplyCtx_vars_find?[0m from WellTyped.lean[0m[0m
+4. [38;5;10mSubst.applyCtx_compose[0m — currently sorry'd and [1mfalse in general[22m (the plan already notes this). The issue: [38;5;10mapplyScheme[0m filters substitution entries by key ∉ σ.vars, but compose's [38;5;10mfmap(S₂.apply ·)[0m uses the full [38;5;10mS₂[0m, while sequential [38;5;10mapplyScheme[0m uses the filtered [38;5;10mS₂'[0m. These disagree when [38;5;10mS₁[0m's range contains variables in [38;5;10mσ.vars[0m that [38;5;10mS₂[0m maps.[0m[0m
+[0m[0m
+[1mCritical risk:[22m Case 8 (marked done) also uses the sorry'd [38;5;10mapplyCtx_compose[0m and [38;5;10mctxCompat_applyAExpr[0m. If these get freshness preconditions, case 8's proof must be updated to supply them.[0m[0m
+[0m[0m
+[1mRecommended decomposition:[22m Add these helpers before cases 5/6/7:[0m[0m
+[?25l[?25l[0m[0mI'll create the following file: [38;5;141mfix_plan.md[0m[38;5;244m (using tool: write)[0m
+
+[49m[39m   1,  1[0m:[39m[49m # Fix Plan for W_ctxCompat
+[0m[49m[39m   2,  2[0m:[39m[49m 
+[0m[49m[39m   3,  3[0m:[39m[49m ## Key design decision: freshness precondition
+[0m[49m[39m   4,  4[0m:[39m[49m 
+[0m[49m[39m   5,  5[0m:[39m[49m `Scheme.instantiate_isInstanceOf` is **false** as stated (verified counterexample in Soundness.lean via `native_decide`). The root cause: `instantiate` does parallel substitution via `Subst.apply`, but `isInstanceOf` uses sequential `openAll` (`foldl` of `Scheme.open` / `substVar`). When fresh vars `n, n+1, …` overlap with bound vars in `σ.vars`, a later `open` captures variables introduced by an earlier one.
+[0m[49m[39m   6,  6[0m:[39m[49m 
+[0m[49m[39m   7,  7[0m:[39m[49m **Fix**: add precondition `∀ α ∈ σ.vars, α < n`. This ensures fresh vars are disjoint from bound vars, making sequential and parallel substitution agree.
+[0m[49m[39m   8,  8[0m:[39m[49m 
+[0m[49m[39m   9,  9[0m:[39m[49m This propagates upward: `W_ctxCompat` needs a freshness precondition on the context (all bound var indices in all schemes in Γ are < n).
+[0m[49m[39m  10, 10[0m:[39m[49m 
+[0m[49m[39m  11, 11[0m:[39m[49m ## Execution order
+[0m[49m[39m  12, 12[0m:[39m[49m 
+[0m[49m[39m  13, 13[0m:[39m[49m ### Step 0: Remove CexReach block (BLOCKING — 6 compilation errors)
+[0m[49m[39m  14, 14[0m:[39m[49m 
+[0m[49m[39m  15, 15[0m:[39m[49m Lines ~109–186 (the `CexReach` inductive, `CexReach.open_step`, `CexReach.openAll_step`, `CexReach.ne_target`, `cex_neg`) have **6 compilation errors** due to `List.removeAll`/`Ty.substVar` normalization issues. These errors prevent checking ANY other proofs in the file. **Remove the entire CexReach block** (from `private inductive CexReach` through `private theorem cex_neg`). The `native_decide` examples (lines ~97–107) already suffice as counterexample verification and compile fine.
+[0m[49m[39m  16, 16[0m:[39m[49m 
+[0m[49m[39m  17, 17[0m:[39m[49m ### Step 1: Revise `Scheme.instantiate_isInstanceOf` signature
+[0m[49m[39m  18, 18[0m:[39m[49m 
+[0m[49m[38;5;9m- 19    [0m:[38;5;9m[49m Replace:
+[0m[49m[38;5;9m- 20    [0m:[38;5;9m[49m ```lean
+[0m[49m[38;5;9m- 21    [0m:[38;5;9m[49m theorem Scheme.instantiate_isInstanceOf (σ : Scheme) (n : Nat) :
+[0m[49m[38;5;9m- 22    [0m:[38;5;9m[49m     σ.isInstanceOf (σ.instantiate n).1 := by
+[0m[49m[38;5;9m- 23    [0m:[38;5;9m[49m   sorry
+[0m[49m[38;5;9m- 24    [0m:[38;5;9m[49m ```
+[0m[49m[38;5;9m- 25    [0m:[38;5;9m[49m With:
+[0m[49m[38;5;9m- 26    [0m:[38;5;9m[49m ```lean
+[0m[49m[38;5;9m- 27    [0m:[38;5;9m[49m theorem Scheme.instantiate_isInstanceOf (σ : Scheme) (n : Nat)
+[0m[49m[38;5;9m- 28    [0m:[38;5;9m[49m     (hfresh : ∀ α ∈ σ.vars, α < n) :
+[0m[49m[38;5;9m- 29    [0m:[38;5;9m[49m     σ.isInstanceOf (σ.instantiate n).1 := by
+[0m[49m[38;5;9m- 30    [0m:[38;5;9m[49m   sorry
+[0m[49m[38;5;9m- 31    [0m:[38;5;9m[49m ```
+[0m[49m[38;5;10m+     19[0m:[38;5;10m[49m Add `hfresh : ∀ α ∈ σ.vars, α < n` precondition. Done.
+[0m[49m[39m  32, 20[0m:[39m[49m 
+[0m[49m[39m  33, 21[0m:[39m[49m ### Step 2: Revise `W_ctxCompat` signature and fix cases 1 & 2
+[0m[49m[39m  34, 22[0m:[39m[49m 
+[0m[49m[38;5;9m- 35    [0m:[38;5;9m[49m Replace:
+[0m[49m[38;5;9m- 36    [0m:[38;5;9m[49m ```lean
+[0m[49m[38;5;9m- 37    [0m:[38;5;9m[49m theorem W_ctxCompat (h : W Γ e n = .ok (S, ae, n')):
+[0m[49m[38;5;9m- 38    [0m:[38;5;9m[49m     ae.ctxCompat (S.applyCtx Γ) := by
+[0m[49m[38;5;9m- 39    [0m:[38;5;9m[49m ```
+[0m[49m[38;5;9m- 40    [0m:[38;5;9m[49m With:
+[0m[49m[38;5;9m- 41    [0m:[38;5;9m[49m ```lean
+[0m[49m[38;5;9m- 42    [0m:[38;5;9m[49m theorem W_ctxCompat
+[0m[49m[38;5;9m- 43    [0m:[38;5;9m[49m     (hfreshVars : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n)
+[0m[49m[38;5;9m- 44    [0m:[38;5;9m[49m     (hfreshOps : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, α < n)
+[0m[49m[38;5;9m- 45    [0m:[38;5;9m[49m     (h : W Γ e n = .ok (S, ae, n')):
+[0m[49m[38;5;9m- 46    [0m:[38;5;9m[49m     ae.ctxCompat (S.applyCtx Γ) := by
+[0m[49m[38;5;9m- 47    [0m:[38;5;9m[49m ```
+[0m[49m[38;5;10m+     23[0m:[38;5;10m[49m Add `hfreshVars`/`hfreshOps` preconditions. Done.
+[0m[49m[39m  48, 24[0m:[39m[49m 
+[0m[49m[38;5;9m- 49    [0m:[38;5;9m[49m Then update case1 (fvar) to pass `hfreshVars` and case2 (op) to pass `hfreshOps` to `instantiate_isInstanceOf`.
+[0m[49m[38;5;10m+     25[0m:[38;5;10m[49m ### Step 3: Prove prerequisite helpers for cases 5/6/7
+[0m[49m[39m  50, 26[0m:[39m[49m 
+[0m[49m[38;5;9m- 51    [0m:[38;5;9m[49m ### Step 3: Update `W_sound_alt` to thread freshness preconditions
+[0m[49m[38;5;10m+     27[0m:[38;5;10m[49m These must be proved BEFORE tackling the remaining W_ctxCompat cases.
+[0m[49m[39m  52, 28[0m:[39m[49m 
+[0m[49m[38;5;10m+     29[0m:[38;5;10m[49m ### Step 4: Update `W_sound_alt` to thread freshness preconditions. Done.
+[0m[49m[38;5;10m+     30[0m:[38;5;10m[49m 
+[0m[49m[39m  53, 31[0m:[39m[49m ## Sorry items (dependency order)
+[0m[49m[39m  54, 32[0m:[39m[49m 
+[0m[49m[39m  55, 33[0m:[39m[49m - [x] **Step 0**: Remove CexReach block (lines ~109–186) — compilation blocker
+[0m[49m[39m  56, 34[0m:[39m[49m - [x] Scheme.instantiate_isInstanceOf — REVISE signature with `hfresh`, then prove
+[0m[49m[39m  57, 35[0m:[39m[49m - [x] W_ctxCompat signature — REVISE with `hfreshVars`/`hfreshOps`
+[0m[49m[38;5;9m- 58    [0m:[38;5;9m[49m - [x] W_ctxCompat/case1 (fvar) — **needs redo**: currently calls `instantiate_isInstanceOf σ n` without freshness arg; must pass `hfreshVars x σ hfind`
+[0m[49m[38;5;9m- 59    [0m:[38;5;9m[49m - [x] W_ctxCompat/case2 (op) — **needs redo**: same issue; must pass `hfreshOps f σ hfind`
+[0m[49m[38;5;9m- 60    [0m:[38;5;9m[49m - [x] W_ctxCompat/case3 (const) — done (trivial, unaffected by revision)
+[0m[49m[38;5;9m- 61    [0m:[38;5;9m[49m - [x] W_ctxCompat/case4 (abs) — uses IH; must show freshness preserved when extending Γ with `addVar x (.mono (Ty.var n))` and incrementing n to n+1. Key: `.mono` has `vars = []`, so vacuously true; existing schemes have vars `< n < n+1`.
+[0m[49m[38;5;9m- 62    [0m:[38;5;9m[49m - [ ] W_ctxCompat/case5 (app) — uses IH₁, IH₂; must show freshness preserved through `S₁.applyCtx Γ`. Needs W monotonicity (`n' ≥ n`) and `applyCtx` preserves vars.
+[0m[49m[38;5;9m- 63    [0m:[38;5;9m[49m - [ ] W_ctxCompat/case6 (ite) — most complex: 3 recursive calls, 2 unifications, needs freshness threading through each composed context
+[0m[49m[38;5;9m- 64    [0m:[38;5;9m[49m - [ ] W_ctxCompat/case7 (eq) — similar to app
+[0m[49m[38;5;9m- 65    [0m:[38;5;9m[49m - [x] W_ctxCompat/case8 (quant) — similar to abs; uses `ctxCompat_applyAExpr` + `applyCtx_compose` + `ctxCompat_varClose_addVar`
+[0m[49m[38;5;9m- 66    [0m:[38;5;9m[49m - [x] W_sound_alt — thread freshness preconditions through to `W_ctxCompat`
+[0m[49m[38;5;10m+     36[0m:[38;5;10m[49m - [x] W_ctxCompat/case1 (fvar) — done
+[0m[49m[38;5;10m+     37[0m:[38;5;10m[49m - [x] W_ctxCompat/case2 (op) — done
+[0m[49m[38;5;10m+     38[0m:[38;5;10m[49m - [x] W_ctxCompat/case3 (const) — done
+[0m[49m[38;5;10m+     39[0m:[38;5;10m[49m - [x] W_ctxCompat/case4 (abs) — done
+[0m[49m[38;5;10m+     40[0m:[38;5;10m[49m - [ ] **NEW: Subst.applyScheme_vars** — `(S.applyScheme σ).vars = σ.vars` — trivial (`rfl`), add to file
+[0m[49m[38;5;10m+     41[0m:[38;5;10m[49m - [ ] **NEW: W_mono** — `W Γ e n = .ok (S, ae, n') → n ≤ n'` — structural induction on W; each case increments or preserves n
+[0m[49m[38;5;10m+     42[0m:[38;5;10m[49m - [ ] **NEW: freshness through applyCtx** — lemma: if `∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n` and `n ≤ m`, then `∀ x σ, (S.applyCtx Γ).vars.find? x = some σ → ∀ α ∈ σ.vars, α < m`. Proof: use `Subst.applyCtx_vars_find?` (from WellTyped.lean) + `applyScheme_vars` to show vars are preserved, then use `n ≤ m`. Same for ops.
+[0m[49m[38;5;10m+     43[0m:[38;5;10m[49m - [ ] **REVISE: Subst.applyCtx_compose** — currently sorry'd and **false in general**. The issue: `applyScheme` filters by `key ∉ σ.vars`, but compose's `fmap(S₂.apply ·)` uses full `S₂` while sequential application uses filtered `S₂'`. These disagree when `S₁`'s range contains variables in `σ.vars` that `S₂` maps. **Fix**: either (a) add precondition that `σ.vars` are disjoint from the range of `S₁` (hard to state), or (b) bypass `applyCtx_compose` entirely by proving `ctxCompat` is preserved through context rewrites using `find?`-level reasoning. Option (b) is recommended: prove `ctxCompat_applyCtx_compose` directly: if `ae.ctxCompat (S₂.applyCtx (S₁.applyCtx Γ))` and freshness holds, then `ae.ctxCompat ((S₂.compose S₁).applyCtx Γ)`. This only needs `isInstanceOf` to be preserved, which is easier than full context equality.
+[0m[49m[38;5;10m+     44[0m:[38;5;10m[49m - [ ] **REVISE: AExpr.ctxCompat_applyAExpr** — currently sorry'd. For fvar case: needs `σ.isInstanceOf τ → σ.isInstanceOf (S.apply τ)` (i.e., `isInstanceOf` is preserved under substitution). This should be true: if `openAll witness σ = mono τ`, then `openAll witness σ = mono τ` implies `S.apply τ` is also an instance via `S.apply` on the witness. May need a helper `Scheme.isInstanceOf_applySubst`.
+[0m[49m[38;5;10m+     45[0m:[38;5;10m[49m - [x] W_ctxCompat/case8 (quant) — done but **uses sorry'd applyCtx_compose and ctxCompat_applyAExpr**; must be revisited if those get preconditions
+[0m[49m[38;5;10m+     46[0m:[38;5;10m[49m - [ ] W_ctxCompat/case5 (app) — after helpers above are proved
+[0m[49m[38;5;10m+     47[0m:[38;5;10m[49m - [ ] W_ctxCompat/case6 (ite) — after helpers above are proved
+[0m[49m[38;5;10m+     48[0m:[38;5;10m[49m - [ ] W_ctxCompat/case7 (eq) — after helpers above are proved
+[0m[49m[38;5;10m+     49[0m:[38;5;10m[49m - [x] W_sound_alt — done
+[0m[49m[38;5;10m+     50[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     51[0m:[38;5;10m[49m ## Recommended attack order for remaining work
+[0m[49m[38;5;10m+     52[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     53[0m:[38;5;10m[49m 1. Add `Subst.applyScheme_vars` (trivial `rfl`)
+[0m[49m[38;5;10m+     54[0m:[38;5;10m[49m 2. Prove `W_mono` (structural induction, each W case increments or preserves counter)
+[0m[49m[38;5;10m+     55[0m:[38;5;10m[49m 3. Prove freshness-through-applyCtx lemma (combines applyScheme_vars + applyCtx_vars_find? + W_mono)
+[0m[49m[38;5;10m+     56[0m:[38;5;10m[49m 4. Prove `AExpr.ctxCompat_applyAExpr` (needs `isInstanceOf_applySubst` helper)
+[0m[49m[38;5;10m+     57[0m:[38;5;10m[49m 5. Prove or bypass `Subst.applyCtx_compose` (recommend bypass via direct ctxCompat reasoning)
+[0m[49m[38;5;10m+     58[0m:[38;5;10m[49m 6. Tackle case5 (app) — simplest remaining case, establishes pattern
+[0m[49m[38;5;10m+     59[0m:[38;5;10m[49m 7. Tackle case7 (eq) — similar to app
+[0m[49m[38;5;10m+     60[0m:[38;5;10m[49m 8. Tackle case6 (ite) — most complex, 3 recursive calls
+[0m[49m[38;5;10m+     61[0m:[38;5;10m[49m 9. Revisit case8 if helper signatures changed
+[0m[49m[39m  67, 62[0m:[39m[49m 
+[0m[49m[39m  68, 63[0m:[39m[49m ## Missing helpers (worker must add as needed)
+[0m[49m[39m  69, 64[0m:[39m[49m 
+[0m[49m[38;5;9m- 70    [0m:[38;5;9m[49m - `Subst.applyCtx_compose`: `S₂.applyCtx (S₁.applyCtx Γ) = (S₂.compose S₁).applyCtx Γ` — added with sorry; **false in general** due to variable capture in `applyScheme`, may need freshness precondition
+[0m[49m[38;5;9m- 71    [0m:[38;5;9m[49m - `AExpr.ctxCompat_applyAExpr`: `ae.ctxCompat Γ → (S.applyAExpr ae).ctxCompat (S.applyCtx Γ)` — added with sorry; needs `isInstanceOf_applySubst` for fvar/op cases, which may also need freshness
+[0m[49m[38;5;9m- 72    [0m:[38;5;9m[49m - W counter monotonicity: `W Γ e n = .ok (S, ae, n') → n ≤ n'` — needed to show freshness preserved across recursive calls
+[0m[49m[38;5;9m- 73    [0m:[38;5;9m[49m - `Subst.applyScheme_vars`: `(S.applyScheme σ).vars = σ.vars` (or equivalent) — needed to show `applyCtx` preserves the freshness predicate on `vars`
+[0m[49m[38;5;10m+     65[0m:[38;5;10m[49m - `Subst.applyScheme_vars`: `(S.applyScheme σ).vars = σ.vars` — trivial by definition (`rfl`)
+[0m[49m[38;5;10m+     66[0m:[38;5;10m[49m - `W_mono`: `W Γ e n = .ok (S, ae, n') → n ≤ n'` — structural induction
+[0m[49m[38;5;10m+     67[0m:[38;5;10m[49m - `Scheme.isInstanceOf_applySubst`: `σ.isInstanceOf τ → σ.isInstanceOf (S.apply τ)` — needed for ctxCompat_applyAExpr; proof: if `openAll w σ = mono τ`, apply S to both sides, use `S.applyScheme (mono τ) = mono (S.apply τ)` and show `S.applyScheme (openAll w σ) = openAll (w.map (S.apply on snd)) (S.applyScheme σ)` — but this interacts with the filtering in applyScheme, so may need the same freshness care
+[0m[49m[38;5;10m+     68[0m:[38;5;10m[49m - `Subst.applyCtx_compose`: **false in general** — see REVISE note above
+[0m[49m[38;5;10m+     69[0m:[38;5;10m[49m - `AExpr.ctxCompat_applyAExpr`: needs `isInstanceOf_applySubst`
+[0m[K
+Replacing: [38;5;141mfix_plan.md[0m
+[38;5;244m - Completed in 0.110s[0m
+[38;5;12m[1m [1.5][0m[0m
+[?25l[0m[38;5;141m> [0mDECOMPOSE: W_ctxCompat/case5,6,7 into [38;5;10mSubst.applyScheme_vars[0m, [38;5;10mW_mono[0m, freshness-through-applyCtx, revised [38;5;10mctxCompat_applyAExpr[0m, and revised/bypassed [38;5;10mapplyCtx_compose[0m[0m[0m
+[0m[0m
+[1mAssessment:[22m[0m[0m
+[0m[0m
+Progress is good — 8/12 items done, file compiles cleanly with only 3 sorry warnings. Cases 1–4 and 8 are complete (modulo sorry'd helpers).[0m[0m
+[0m[0m
+[1mWhy cases 5/6/7 are stuck:[22m They all need to thread freshness through [38;5;10mS.applyCtx Γ[0m across recursive W calls and lift [38;5;10mctxCompat[0m through substitution application. Five concrete prerequisites are missing:[0m[0m
+[0m[0m
+1. [38;5;10mSubst.applyScheme_vars[0m — [38;5;10m(S.applyScheme σ).vars = σ.vars[0m — provable by [38;5;10mrfl[0m (definitional), not yet in file[0m[0m
+2. [38;5;10mW_mono[0m — [38;5;10mW Γ e n = .ok (S, ae, n') → n ≤ n'[0m — straightforward structural induction[0m[0m
+3. Freshness-through-applyCtx — combines (1), (2), and existing [38;5;10mapplyCtx_vars_find?[0m from WellTyped.lean[0m[0m
+4. [38;5;10mAExpr.ctxCompat_applyAExpr[0m — currently sorry'd, needs [38;5;10misInstanceOf_applySubst[0m helper[0m[0m
+5. [38;5;10mSubst.applyCtx_compose[0m — currently sorry'd and [1mfalse in general[22m due to filtering in [38;5;10mapplyScheme[0m interacting badly with [38;5;10mcompose[0m. Recommend bypassing full context equality and instead proving [38;5;10mctxCompat[0m preservation directly at the [38;5;10mfind?[0m level.[0m[0m
+[0m[0m
+[1mRisk flag:[22m Case 8 (marked done) uses both sorry'd helpers. If their signatures change, case 8 must be revisited.[0m[0m
+[0m[0m
+Updated [38;5;10mfix_plan.md[0m with the decomposition and recommended attack order.[0m[0m[38;5;12m[1m✓ Created checkpoint 1
+
+[0m[0m
+[38;5;8m
+ ▸ Credits: 8.38 • Time: 20m 13s
+
+[0m[1G[0m[0m[?25h
+Exit code: 0

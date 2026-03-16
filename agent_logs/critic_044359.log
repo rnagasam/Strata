@@ -1,0 +1,968 @@
+[32mAll tools are now trusted ([0m[31m![0m[32m). Kiro will execute tools without asking for confirmation.[0m
+Agents can sometimes do unexpected things so understand the risks.
+
+Learn more at [38;5;141mhttps://kiro.dev/docs/cli/chat/security/#using-tools-trust-all-safely[0m
+
+
+[38;5;12m[1m📷 Checkpoints are enabled! (took 0.44s)
+
+[0m
+[38;5;252m[0m[?25l[38;5;141m> [0m[0m[0m
+[0m[0m
+Let me assess the current state by checking the target file and diagnostics.[0m[0m
+[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: The user wants me to act as a Critic, evaluating proof progress and adjusting the plan. Let me:
+1. Read fix_plan.md (already provided in the prompt)
+2. Check the target Lean file for errors
+3. Assess what's proved and what's stuck
+4. Choose an action
+
+Let me start by checking the diagnostic messages and the current state of the file.
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mFailed to validate tool parameters: Path is not a file: 
+[0m
+[38;5;9mTool 'glob' execution skipped due to validation failures in other tools
+[0m[?25l[?25l[0m[0mSearching for files: [38;5;141m**/TARGET.md[0m[38;5;244m (using tool: glob)[0mSearching for files: [38;5;141m**/fix_plan.md[0m[38;5;244m (using tool: glob)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 files[0m under current directory
+[38;5;244m - Completed in 0.16s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 files[0m under current directory
+[38;5;244m - Completed in 0.14s[0m
+
+[?25l[0m[?25l[0m[0mBatch fs_read operation with [38;5;141m2[0m operations[38;5;244m (using tool: read)[0m
+
+↱ Operation 1: Reading file: [38;5;141m/local/home/rnagasam/Strata-HM/TARGET.md[0m, all lines
+↱ Operation 2: Reading file: [38;5;141m/local/home/rnagasam/Strata-HM/fix_plan.md[0m, all lines
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m201 bytes[0m from /local/home/rnagasam/Strata-HM/TARGET.md
+
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m8106 bytes[0m from /local/home/rnagasam/Strata-HM/fix_plan.md
+
+ ⋮ 
+
+[38;5;244m- [0mSummary: 2 operations processed, 2 successful, 0 failed
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mQuerying available agents for task delegation[38;5;244m (using tool: subagent)[0m[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mInvoking subagent: [38;5;141mkiro_default[0m with query: [38;5;141mRun lean_diagnostic_messages on the file Strata/Experiment/HM/Soundness.lean and report all errors and warnings. Just return the raw diagnostic output.[0m[38;5;244m (using tool: subagent)[0m[38;5;244m - Completed in 18.98s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Let me analyze the current state:
+
+Diagnostics show:
+- No errors, file compiles
+- 3 declarations using sorry at lines 942, 997, 1257
+- Some unused variable warnings
+
+Let me check what's at those sorry lines to understand which lemmas are still unproved.
+
+From the fix_plan, the remaining sorry items are:
+- [ ] W_tyVarsBounded_weak
+- [ ] W_rangeDisjoint
+- [ ] W_ctxCompat (cases 5-8)
+- [ ] W_sound_alt
+
+But the diagnostics only show 3 sorry warnings. Let me check what's at lines 942, 997, and 1257.
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mBatch fs_read operation with [38;5;141m3[0m operations[38;5;244m (using tool: read)[0m
+
+↱ Operation 1: Reading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m935[0m to [38;5;141m955[0m
+↱ Operation 2: Reading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m990[0m to [38;5;141m1010[0m
+↱ Operation 3: Reading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m1250[0m to [38;5;141m1270[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1063 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1155 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1032 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+
+ ⋮ 
+
+[38;5;244m- [0mSummary: 3 operations processed, 3 successful, 0 failed
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I have a clear picture. The 3 sorry declarations are:
+
+1. **W_tyVarsBounded_weak** (line 942) — the core disjunctive lemma
+2. **W_rangeDisjoint** (line 997/1005) — range disjointness
+3. **W_ctxCompat** (line 1257/1267) — the main theorem
+
+From the fix_plan, the dependency graph is:
+- W_tyVarsBounded_weak → W_tyVarsBounded (already proved from weak) → W_rangeDisjoint → W_ctxCompat cases 5-8
+- W_rangeDisjoint also needs unify_rangeDisjoint (already proved) and unify_domDisjoint (already proved)
+
+Wait, the plan says many items are checked off. Let me re-read:
+- Ty.freeVars_arrow — checked off (done)
+- unify_domDisjoint — checked off (proved)
+- unify_rangeDisjoint — checked off (proved)
+- W_domDisjoint — checked off (proved)
+- W_tyVarsBounded — checked off (proved from weak + hctxFreeVars)
+
+So the remaining sorry items are:
+1. W_tyVarsBounded_weak (line 942) — the core disjunctive lemma, needs fun_induction on W
+2. W_rangeDisjoint (line ~1005) — needs W_tyVarsBounded which needs W_tyVarsBounded_weak
+3. W_ctxCompat (line 1267) — needs W_rangeDisjoint for cases 5-8
+
+The dependency chain is: W_tyVarsBounded_weak → W_tyVarsBounded (done) → W_rangeDisjoint → W_ctxCompat
+
+So the critical path is clear: W_tyVarsBounded_weak is the bottleneck. Everything else flows from it.
+
+The plan says "Stuck info: none" — so nothing is stuck yet. The plan's recommended attack order is sensible:
+1. W_tyVarsBounded_weak (the core lemma)
+2. W_rangeDisjoint (depends on W_tyVarsBounded)
+3. W_ctxCompat cases 5-8 (depends on W_rangeDisjoint)
+
+The plan is well-ordered. The dependency graph is correct. Progress has been substantial — from many sorry items down to just 3 declarations.
+
+Let me check if there are hints for W_tyVarsBounded_weak.
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mSearching for files: [38;5;141m**/hints/W_tyVarsBounded*[0m[38;5;244m (using tool: glob)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 files[0m under current directory
+[38;5;244m - Completed in 0.15s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/hints/W_tyVarsBounded.md[0m, all lines[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m3299 bytes[0m from /local/home/rnagasam/Strata-HM/hints/W_tyVarsBounded.md
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: This is very important. The hints say:
+
+"W_tyVarsBounded has a circular dependency with W_rangeDisjoint. The disjunctive form may help break this, or they may need to be proved together."
+
+Let me check this carefully. The proof sketch for W_tyVarsBounded_weak says:
+- abs case: "substFreeVars S₁: by IH of W_rangeDisjoint (needs fixing), all ≥ n+1 (left)."
+
+So W_tyVarsBounded_weak needs W_rangeDisjoint (or at least some form of it) for the abs case. But W_rangeDisjoint needs W_tyVarsBounded. This is a circular dependency!
+
+Wait, let me re-read. The plan says W_rangeDisjoint depends on W_tyVarsBounded. And the hints say W_tyVarsBounded_weak's abs case needs W_rangeDisjoint. So:
+
+W_tyVarsBounded_weak → W_tyVarsBounded → W_rangeDisjoint → W_tyVarsBounded_weak (circular!)
+
+This is a potential problem. The fix_plan doesn't address this circularity. Let me think about whether this is actually circular or if it can be broken.
+
+Actually, looking more carefully at the proof sketch for the abs case:
+- ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf
+- For S₁.apply (Ty.var n): free vars ⊆ {n} ∪ substFreeVars S₁
+  - n ≥ n (left disjunct) ✓
+  - substFreeVars S₁: need to show these are ≥ n+1 or ∈ freeVarsCtx Γ'
+
+For the substFreeVars S₁ part, we need something about the range of S₁. But S₁ comes from the recursive W call on the body with counter n+1. So we'd need W_rangeDisjoint on that recursive call, which says ∀ α < n+1, α ∉ substFreeVars S₁.
+
+But wait — we don't need the full W_rangeDisjoint. We need a weaker disjunctive form: ∀ α ∈ substFreeVars S₁, n+1 ≤ α ∨ α ∈ freeVarsCtx Γ'.
+
+Hmm, but that's not what W_rangeDisjoint states. W_rangeDisjoint states: ∀ α < n, α ∉ substFreeVars S.
+
+Actually, let me reconsider. Maybe we can prove W_tyVarsBounded_weak without needing W_rangeDisjoint at all, by using the disjunctive conclusion more carefully.
+
+For the abs case:
+- ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf
+- For ae₁.tyOf: IH gives ∀ α ∈ ae₁.tyOf.freeVars, n+1 ≤ α ∨ α ∈ freeVarsCtx Γ'
+  - If n+1 ≤ α: then n ≤ α ✓ (left)
+  - If α ∈ freeVarsCtx Γ': either α ∈ freeVarsCtx Γ (right) or α = n, and n ≤ n (left)
+- For S₁.apply (Ty.var n):
+  - If S₁.find? n = none: freeVars = {n}, and n ≤ n ✓ (left)
+  - If S₁.find? n = some t: freeVars = t.freeVars. Need to show ∀ α ∈ t.freeVars, n ≤ α ∨ α ∈ freeVarsCtx Γ.
+
+For the last part, we need to know about the free vars in the range of S₁. This is where we'd need something about W's substitution range. 
+
+Actually, maybe we need a combined/mutual induction. Or maybe we need a "W_rangeDisjoint_weak" that has the disjunctive form too:
+∀ α ∈ substFreeVars S, n ≤ α ∨ α ∈ freeVarsCtx Γ
+
+And prove W_tyVarsBounded_weak and W_rangeDisjoint_weak together by mutual induction (or a combined lemma).
+
+Actually, let me look at what W_domRangeDisjoint does — the plan says W_domDisjoint delegates to it. Maybe there's already a combined lemma.
+
+Let me check the file for W_domRangeDisjoint.
+[38;5;244m - Completed in 0.54s[0m
+[38;5;12m[1m [1.1][0m[0m
+[?25l[0m[?25l[?25l[0m[0mSearching for symbols matching: [38;5;141m"W_domRangeDisjoint"[0m in [38;5;244m/local/home/rnagasam/Strata-HM[0m[38;5;244m (using tool: code)[0mSearching for symbols matching: [38;5;141m"W_rangeDisjoint_weak"[0m in [38;5;244m/local/home/rnagasam/Strata-HM[0m[38;5;244m (using tool: code)[0m
+
+⠋ Loading...
+⠙ Loading...
+⠹ Loading...[2K[1G[1A[?25l
+No symbols found (scoped to: /local/home/rnagasam/Strata-HM)
+[38;5;244m - Completed in 0.170s[0m
+
+
+
+⠋ Loading...
+⠙ Loading...[2K[1G[1A[?25l
+No symbols found (scoped to: /local/home/rnagasam/Strata-HM)
+[38;5;244m - Completed in 0.89s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mW_domRangeDisjoint[0m in [38;5;141m/local/home/rnagasam/Strata-HM[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m55 matches[0m in [38;5;244m5 files[0m under /local/home/rnagasam/Strata-HM (result is truncated)
+[38;5;244m - Completed in 0.54s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m1065[0m to [38;5;141m1100[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m2041 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m1100[0m to [38;5;141m1260[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m11049 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I see the full picture. `W_domRangeDisjoint` is already proved and it uses `W_tyVarsBounded_weak` (which is sorry'd). So the dependency chain is:
+
+1. `W_tyVarsBounded_weak` (sorry at line 942) — the core disjunctive lemma
+2. `W_domRangeDisjoint` uses `W_tyVarsBounded_weak` — already proved but depends on the sorry
+3. `W_domDisjoint` delegates to `W_domRangeDisjoint` — proved
+4. `W_rangeDisjoint` (sorry at line 997) — needs to be proved, should delegate to `W_domRangeDisjoint` too
+5. `W_ctxCompat` (sorry at line 1257) — needs W_rangeDisjoint + W_domDisjoint + W_tyVarsBounded
+
+Wait, but `W_domRangeDisjoint` already uses `W_tyVarsBounded_weak` in its proof (I can see it in the case5, case6, case7, case8 branches). So `W_domRangeDisjoint` compiles but transitively depends on the sorry in `W_tyVarsBounded_weak`.
+
+Now the key question: does `W_tyVarsBounded_weak` depend on `W_domRangeDisjoint` or `W_rangeDisjoint`? Looking at the hints:
+- abs case: "substFreeVars S₁: by IH of W_rangeDisjoint (needs fixing), all ≥ n+1 (left)."
+
+So yes, W_tyVarsBounded_weak needs range disjointness info about S₁. But W_domRangeDisjoint already proves both domain AND range disjointness. And W_domRangeDisjoint uses W_tyVarsBounded_weak. So there IS a circular dependency:
+
+W_tyVarsBounded_weak → (needs range disjointness) → W_domRangeDisjoint → (uses) → W_tyVarsBounded_weak
+
+This is the critical issue! The current plan doesn't address this circularity. The plan lists W_tyVarsBounded_weak as a standalone item, but its proof needs range disjointness which comes from W_domRangeDisjoint which already uses W_tyVarsBounded_weak.
+
+Wait, but W_domRangeDisjoint is already proved (no sorry in it directly). It uses W_tyVarsBounded_weak which is sorry'd. So the question is: can W_tyVarsBounded_weak be proved WITHOUT needing range disjointness?
+
+Let me think about the abs case more carefully:
+- ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf
+- For S₁.apply (Ty.var n): 
+  - If S₁.find? n = none: freeVars = {n}, n ≤ n ✓ (left disjunct)
+  - If S₁.find? n = some t: freeVars = t.freeVars
+    - t is in the range of S₁, so α ∈ t.freeVars means α ∈ substFreeVars S₁
+    - We need: n ≤ α ∨ α ∈ freeVarsCtx Γ
+    - But S₁ comes from W on the body with Γ' = Γ.addVar x (mono (var n)), counter n+1
+    - If we had W_rangeDisjoint_weak: ∀ α ∈ substFreeVars S₁, n+1 ≤ α ∨ α ∈ freeVarsCtx Γ'
+      Then: n+1 ≤ α → n ≤ α ✓, or α ∈ freeVarsCtx Γ' → α ∈ freeVarsCtx Γ ∨ α = n → n ≤ α ✓
+
+So we need a "W_rangeDisjoint_weak" with the disjunctive form. But that's essentially what W_domRangeDisjoint proves (with the pointwise condition `α ∉ freeVarsCtx Γ` instead of the global `hctxFreeVars`).
+
+Actually wait. W_domRangeDisjoint has the signature:
+```
+(hα : α < n) (hα_ctx : α ∉ Scheme.freeVarsCtx Γ) :
+    S.find? α = none ∧ α ∉ substFreeVars S
+```
+
+This says: if α < n AND α ∉ freeVarsCtx Γ, then α ∉ substFreeVars S.
+
+Contrapositive: if α ∈ substFreeVars S, then α ≥ n ∨ α ∈ freeVarsCtx Γ.
+
+That's exactly the disjunctive form we need! So W_domRangeDisjoint already gives us the "weak range disjointness" we need for W_tyVarsBounded_weak.
+
+But W_domRangeDisjoint uses W_tyVarsBounded_weak in its proof. So they're mutually recursive.
+
+The solution would be to prove them together by mutual induction, or to combine them into a single theorem proved by fun_induction on W.
+
+Actually, looking at the code again, W_domRangeDisjoint IS proved by fun_induction on W, and it calls W_tyVarsBounded_weak in the recursive cases. If W_tyVarsBounded_weak is also proved by fun_induction on W, and it calls W_domRangeDisjoint... that's circular.
+
+Unless we can combine them into a single theorem:
+```
+theorem W_combined
+    (hfreshVars : ...) (hfreshOps : ...)
+    (h : W Γ e n = .ok (S, ae, n')) :
+    (∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ) ∧
+    (∀ α, α < n → α ∉ Scheme.freeVarsCtx Γ → S.find? α = none ∧ α ∉ substFreeVars S)
+```
+
+This would be proved by a single fun_induction on W, with the IH giving both parts.
+
+This is the key insight the plan is missing. The plan treats W_tyVarsBounded_weak and W_rangeDisjoint (via W_domRangeDisjoint) as independent, but they're actually mutually dependent and need to be proved together.
+
+Let me verify this by checking if W_domRangeDisjoint actually calls W_tyVarsBounded_weak. Looking at the code I read:
+
+In case5 (app):
+```
+have hα_ae₁ : α ∉ ae₁.tyOf.freeVars := fun hmem =>
+      (W_tyVarsBounded_weak hfreshVars hfreshOps hv₁ α hmem).elim (fun h => by omega) hα_ctx
+```
+
+Yes! W_domRangeDisjoint calls W_tyVarsBounded_weak. And W_tyVarsBounded_weak needs range disjointness (from W_domRangeDisjoint) for the abs case.
+
+So the DECOMPOSE action is appropriate here. We need to:
+1. Merge W_tyVarsBounded_weak and W_domRangeDisjoint into a single combined theorem proved by fun_induction
+2. Derive both W_tyVarsBounded_weak and W_domRangeDisjoint from the combined theorem
+
+Actually, wait. Let me re-examine whether W_tyVarsBounded_weak actually needs range disjointness. Let me think about each case:
+
+- fvar: ae.tyOf comes from instantiate. The free vars are either fresh vars ≥ n or scheme free vars ∈ freeVarsCtx Γ. No substitution involved, so no range disjointness needed.
+- op: Same as fvar.
+- const: Trivial.
+- abs: ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf
+  - ae₁.tyOf: by IH (W_tyVarsBounded_weak on recursive call), ∀ α ∈ ae₁.tyOf.freeVars, n+1 ≤ α ∨ α ∈ freeVarsCtx Γ'. This gives n ≤ α ∨ α ∈ freeVarsCtx Γ.
+  - S₁.apply (Ty.var n): 
+    - If S₁.find? n = none: {n}, n ≤ n ✓
+    - If S₁.find? n = some t: t.freeVars. Here α ∈ t.freeVars → α ∈ substFreeVars S₁.
+      Need: n ≤ α ∨ α ∈ freeVarsCtx Γ.
+      From W_domRangeDisjoint on the recursive call (with Γ', n+1): if α < n+1 and α ∉ freeVarsCtx Γ', then α ∉ substFreeVars S₁.
+      Contrapositive: if α ∈ substFreeVars S₁, then α ≥ n+1 or α ∈ freeVarsCtx Γ'.
+      α ≥ n+1 → n ≤ α ✓
+      α ∈ freeVarsCtx Γ' → α ∈ freeVarsCtx Γ ∨ α = n → n ≤ α ✓
+
+So yes, the abs case of W_tyVarsBounded_weak needs the range disjointness from W_domRangeDisjoint.
+
+- app: ae.tyOf = S₃.apply (Ty.var n₂)
+  - If S₃.find? n₂ = none: {n₂}, and n₂ ≥ n by W_mono. ✓
+  - If S₃.find? n₂ = some t: t.freeVars ⊆ substFreeVars S₃.
+    S₃ comes from unify, not from W. So we need unify_rangeDisjoint, not W range disjointness.
+    Actually, S₃ is the unify substitution. But the overall substitution is S₃ ∘ S₂ ∘ S₁.
+    Wait, ae.tyOf is the type of the app expression. Let me look at what W returns for app.
+    
+    Actually, for app: ae.tyOf = S₃.apply (Ty.var n₂). The free vars of this are:
+    - If S₃.find? n₂ = none: {n₂}. n₂ ≥ n by W_mono chain. ✓
+    - If S₃.find? n₂ = some t: t.freeVars. These are ⊆ substFreeVars S₃.
+      S₃ comes from unify. unify_rangeDisjoint says: if α ∉ lhs.freeVars and α ∉ rhs.freeVars, then α ∉ substFreeVars S₃.
+      Contrapositive: if α ∈ substFreeVars S₃, then α ∈ lhs.freeVars or α ∈ rhs.freeVars.
+      lhs = S₂.apply ae₁.tyOf, rhs = Ty.arrow ae₂.tyOf (Ty.var n₂).
+      
+      If α ∈ (S₂.apply ae₁.tyOf).freeVars: by Ty.vars_apply_subset, either α ∈ ae₁.tyOf.freeVars or α ∈ substFreeVars S₂.
+        - α ∈ ae₁.tyOf.freeVars: by IH, n ≤ α ∨ α ∈ freeVarsCtx Γ. ✓
+        - α ∈ substFreeVars S₂: by W_domRangeDisjoint on S₂ (contrapositive), α ≥ n₁ ∨ α ∈ freeVarsCtx (S₁.applyCtx Γ).
+          α ≥ n₁ → n ≤ α ✓
+          α ∈ freeVarsCtx (S₁.applyCtx Γ): need to relate this back to freeVarsCtx Γ... this gets complicated.
+
+Hmm, actually this is getting complex. The point is: W_tyVarsBounded_weak needs range disjointness info, and W_domRangeDisjoint needs W_tyVarsBounded_weak. They're circular.
+
+The fix is to combine them into a single theorem proved by fun_induction. This is the DECOMPOSE action.
+
+Actually, let me look more carefully. Maybe the circularity can be broken. In W_domRangeDisjoint, the calls to W_tyVarsBounded_weak are on the SAME recursive W calls that the IH covers. So if we combine them, the IH would give both parts.
+
+Let me formulate the DECOMPOSE recommendation:
+
+DECOMPOSE: W_tyVarsBounded_weak into a combined theorem W_tyVarsBounded_domRangeDisjoint that proves both:
+1. ∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ
+2. ∀ α, α < n → α ∉ Scheme.freeVarsCtx Γ → S.find? α = none ∧ α ∉ substFreeVars S
+
+Then derive W_tyVarsBounded_weak and W_domRangeDisjoint from it.
+
+Actually, wait. W_domRangeDisjoint is already proved (it compiles, just transitively uses sorry through W_tyVarsBounded_weak). If I combine them, I'd need to redo the W_domRangeDisjoint proof too. That's a lot of work.
+
+Alternatively: can W_tyVarsBounded_weak avoid needing range disjointness? Let me think again about the abs case...
+
+For the abs case, we need to handle S₁.apply (Ty.var n) where S₁ comes from W Γ' body (n+1). The issue is when S₁.find? n = some t. But wait — by W_domDisjoint (which delegates to W_domRangeDisjoint), if n < n+1 (true) and n ∉ freeVarsCtx Γ'... hmm, n IS in freeVarsCtx Γ' because Γ' = Γ.addVar x (mono (var n)) and mono (var n) has free var n. So W_domRangeDisjoint with α = n would need n ∉ freeVarsCtx Γ', which is false. So we can't use W_domRangeDisjoint to conclude S₁.find? n = none.
+
+So S₁ might map n to something. And we need to know about the free vars of that something. This is where we need range disjointness.
+
+Actually, let me think differently. For the abs case:
+- S₁.apply (Ty.var n): free vars ⊆ {n} ∪ substFreeVars S₁ (if S₁.find? n = some t, then t.freeVars ⊆ substFreeVars S₁; if none, then {n}).
+- For α ∈ {n}: n ≤ n, so left disjunct holds. ✓
+- For α ∈ substFreeVars S₁: we need n ≤ α ∨ α ∈ freeVarsCtx Γ.
+  - From W_domRangeDisjoint on the recursive call (Γ', n+1): if α < n+1 and α ∉ freeVarsCtx Γ', then α ∉ substFreeVars S₁.
+  - Contrapositive: if α ∈ substFreeVars S₁, then α ≥ n+1 or α ∈ freeVarsCtx Γ'.
+  - α ≥ n+1 → n ≤ α ✓ (left)
+  - α ∈ freeVarsCtx Γ' = freeVarsCtx (Γ.addVar x (mono (var n))): either α ∈ freeVarsCtx Γ (right ✓) or α = n (left, n ≤ n ✓)
+
+So the abs case of W_tyVarsBounded_weak needs the contrapositive of W_domRangeDisjoint on the recursive call. But W_domRangeDisjoint on the recursive call uses W_tyVarsBounded_weak on the same recursive call (for the app/eq/ite sub-cases within that recursive call).
+
+The key insight: in the fun_induction, the IH for the recursive call gives us W_domRangeDisjoint for ALL sub-calls within that recursive call. So if we're proving W_tyVarsBounded_weak by fun_induction, the IH for the abs case gives us W_tyVarsBounded_weak for the body. But we also need W_domRangeDisjoint for the body, which is NOT part of the IH of W_tyVarsBounded_weak.
+
+So yes, we need to combine them. The combined theorem would be:
+
+```lean
+private theorem W_combined
+    (hfreshVars : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n)
+    (hfreshOps : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, α < n)
+    (h : W Γ e n = .ok (S, ae, n')) :
+    (∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ) ∧
+    (∀ α, α < n → α ∉ Scheme.freeVarsCtx Γ → S.find? α = none ∧ α ∉ substFreeVars S)
+```
+
+Then:
+- W_tyVarsBounded_weak := (W_combined ...).1
+- W_domRangeDisjoint := (W_combined ...).2
+
+This breaks the circularity because the IH gives both parts.
+
+This is a significant structural change. The current plan doesn't account for this. I should DECOMPOSE.
+
+Actually, let me double-check by looking at whether W_domRangeDisjoint actually compiles without sorry. The diagnostics said 3 sorry warnings at lines 942, 997, 1257. W_domRangeDisjoint starts at line 1070. It's not flagged as using sorry... but wait, it calls W_tyVarsBounded_weak which IS sorry. Lean should propagate the sorry warning.
+
+Hmm, actually Lean only warns about `sorry` at the declaration that directly contains it. If W_domRangeDisjoint calls W_tyVarsBounded_weak (which uses sorry), W_domRangeDisjoint itself won't get a sorry warning — it's considered proved (modulo the sorry in its dependency). The `lean_verify` tool would show the `sorry` axiom though.
+
+So W_domRangeDisjoint compiles and is "proved" but transitively depends on sorry. Once W_tyVarsBounded_weak is proved, everything that depends on it becomes fully proved.
+
+But the problem is: can W_tyVarsBounded_weak be proved independently? As I analyzed above, its abs case needs range disjointness from the recursive call, which is provided by W_domRangeDisjoint. But W_domRangeDisjoint uses W_tyVarsBounded_weak. So:
+
+- W_tyVarsBounded_weak's proof calls W_domRangeDisjoint (for range disjointness in abs case)
+- W_domRangeDisjoint's proof calls W_tyVarsBounded_weak (for type var bounds in app/eq/ite cases)
+
+This is a genuine circular dependency at the proof level. In Lean 4, you can't have circular theorem dependencies. So we MUST combine them.
+
+Wait, but actually... W_domRangeDisjoint is already proved (it compiles). It calls W_tyVarsBounded_weak which is sorry'd. If we then prove W_tyVarsBounded_weak and it calls W_domRangeDisjoint, that's fine — there's no actual circularity in the Lean sense because W_domRangeDisjoint is already a completed declaration. The sorry in W_tyVarsBounded_weak just means the proof is incomplete, but once we fill it in, the dependency chain is:
+
+W_tyVarsBounded_weak → W_domRangeDisjoint → W_tyVarsBounded_weak
+
+Wait, that IS circular. Lean won't allow this. If W_tyVarsBounded_weak's proof references W_domRangeDisjoint, and W_domRangeDisjoint's proof references W_tyVarsBounded_weak, that's a circular dependency and Lean will reject it.
+
+Unless... W_tyVarsBounded_weak is declared BEFORE W_domRangeDisjoint in the file. Then W_tyVarsBounded_weak can't reference W_domRangeDisjoint (it hasn't been declared yet). So W_tyVarsBounded_weak must be proved without using W_domRangeDisjoint.
+
+Let me check the file order. W_tyVarsBounded_weak is at line 942, W_domRangeDisjoint is at line 1070. So W_tyVarsBounded_weak comes first. It CANNOT call W_domRangeDisjoint.
+
+So the question becomes: can W_tyVarsBounded_weak be proved without range disjointness? Or does it need to be moved after W_domRangeDisjoint? Or do they need to be combined?
+
+If W_tyVarsBounded_weak can't use W_domRangeDisjoint (because it's declared before it), then either:
+1. W_tyVarsBounded_weak doesn't actually need range disjointness (the hints might be wrong)
+2. We need to restructure: combine them or reorder
+
+Let me think about whether W_tyVarsBounded_weak can be proved without range disjointness.
+
+For the abs case:
+- ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf
+- ae₁.tyOf: IH gives the disjunctive bound. ✓
+- S₁.apply (Ty.var n): 
+  - Case S₁.find? n = none: {n}, n ≤ n ✓
+  - Case S₁.find? n = some t: need ∀ α ∈ t.freeVars, n ≤ α ∨ α ∈ freeVarsCtx Γ
+
+For the last sub-case, we need to know about t where S₁.find? n = some t. S₁ comes from W Γ' body (n+1). We know n < n+1. 
+
+Hmm, what if we prove a STRONGER combined statement by fun_induction? Something like:
+
+```
+(∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ freeVarsCtx Γ) ∧
+(∀ α, α < n → α ∉ freeVarsCtx Γ → S.find? α = none ∧ α ∉ substFreeVars S)
+```
+
+This is the combined theorem. The IH gives both parts for recursive calls, breaking the circularity.
+
+So the recommendation is:
+1. Replace W_tyVarsBounded_weak (sorry) and W_domRangeDisjoint (proved but uses sorry'd W_tyVarsBounded_weak) with a single combined theorem
+2. Derive both from the combined theorem
+
+This is a DECOMPOSE action. Let me formulate it properly.
+
+Actually, I realize I should also check: does the app case of W_tyVarsBounded_weak need range disjointness? Let me think...
+
+For app: ae.tyOf = S₃.apply (Ty.var n₂)
+- S₃ comes from unify, not from W. So we need unify properties, not W range disjointness.
+- Ty.var n₂: n₂ ≥ n by W_mono chain.
+- If S₃.find? n₂ = none: {n₂}, n₂ ≥ n ✓
+- If S₃.find? n₂ = some t: t.freeVars ⊆ substFreeVars S₃.
+  By unify_rangeDisjoint (contrapositive): if α ∈ substFreeVars S₃, then α ∈ lhs.freeVars or α ∈ rhs.freeVars.
+  lhs = S₂.apply ae₁.tyOf, rhs = Ty.arrow ae₂.tyOf (Ty.var n₂).
+  
+  If α ∈ rhs.freeVars: α ∈ ae₂.tyOf.freeVars or α = n₂.
+    - α = n₂: n₂ ≥ n ✓ (left)
+    - α ∈ ae₂.tyOf.freeVars: by IH (W_tyVarsBounded_weak on second recursive call), n₁ ≤ α ∨ α ∈ freeVarsCtx (S₁.applyCtx Γ).
+      n₁ ≤ α → n ≤ α ✓ (left)
+      α ∈ freeVarsCtx (S₁.applyCtx Γ): need to relate to freeVarsCtx Γ.
+      
+  If α ∈ lhs.freeVars = (S₂.apply ae₁.tyOf).freeVars:
+    By Ty.vars_apply_subset: α ∈ ae₁.tyOf.freeVars or α ∈ substFreeVars S₂.
+    - α ∈ ae₁.tyOf.freeVars: by IH, n ≤ α ∨ α ∈ freeVarsCtx Γ ✓
+    - α ∈ substFreeVars S₂: need range disjointness of S₂ (from second W call).
+      This is where we'd need the combined IH.
+
+So yes, the app case also needs range disjointness from the IH. This confirms the need for the combined theorem.
+
+Let me also check: does the fvar case need range disjointness? No, fvar returns Subst.id, so no range to worry about.
+
+OK so my assessment is clear. The DECOMPOSE action is needed. Let me write it up.
+
+Actually, one more thing to check: is there already a hint about this? Let me look at the hints directory.
+[38;5;244m - Completed in 0.55s[0m
+[38;5;12m[1m [1.2][0m[0m
+[?25l[0m[?25l[0m[0mSearching for files: [38;5;141m**/hints/*[0m[38;5;244m (using tool: glob)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m28 files[0m under current directory
+[38;5;244m - Completed in 0.16s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/hints/__W_rangeDisjoint______W_Γ_e_n____ok__S__ae__n_______α__α___n___α___substFreeVars_S___Sorry_d_helper_needed_by_cases_5_8_.md[0m, all lines[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m4675 bytes[0m from /local/home/rnagasam/Strata-HM/hints/__W_rangeDisjoint______W_Γ_e_n____ok__S__ae__n_______α__α___n___α___substFreeVars_S___Sorry_d_helper_needed_by_cases_5_8_.md
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: OK so the W_rangeDisjoint hint says it needs W_tyVarsBounded (the strong version, not the weak one). And W_tyVarsBounded is already proved from W_tyVarsBounded_weak + hctxFreeVars. So the dependency is:
+
+W_tyVarsBounded_weak → W_tyVarsBounded → W_rangeDisjoint
+
+And W_domRangeDisjoint uses W_tyVarsBounded_weak.
+
+Now the question is: does W_tyVarsBounded_weak need W_rangeDisjoint or W_domRangeDisjoint?
+
+Looking at the hints for W_tyVarsBounded:
+"W_tyVarsBounded has a circular dependency with W_rangeDisjoint. The disjunctive form may help break this, or they may need to be proved together."
+
+But W_domRangeDisjoint is already proved (using W_tyVarsBounded_weak). If W_tyVarsBounded_weak can be proved without needing range disjointness, then there's no circularity.
+
+Let me re-examine the abs case of W_tyVarsBounded_weak more carefully. The issue is S₁.apply (Ty.var n) where S₁ comes from W Γ' body (n+1).
+
+Actually, I realize I need to look at what Ty.freeVars does for Ty.apply. Let me check.
+
+Actually, the key question is: what are the free vars of S₁.apply (Ty.var n)?
+
+If S₁.find? n = none: freeVars = [n]. n ≤ n ✓.
+If S₁.find? n = some t: freeVars = t.freeVars.
+
+For the second case, t is a value in S₁ at key n. Since n < n+1, and S₁ comes from W Γ' body (n+1), we could use W_domRangeDisjoint... but wait, W_domRangeDisjoint requires α ∉ freeVarsCtx Γ'. And n IS in freeVarsCtx Γ' (since Γ' = Γ.addVar x (mono (var n))). So W_domRangeDisjoint can't tell us S₁.find? n = none.
+
+So S₁ might map n to something. We need to know about the free vars of that something.
+
+Hmm, but actually, for the purpose of W_tyVarsBounded_weak, we need:
+∀ α ∈ (S₁.apply (Ty.var n)).freeVars, n ≤ α ∨ α ∈ freeVarsCtx Γ
+
+If S₁.find? n = some t, we need ∀ α ∈ t.freeVars, n ≤ α ∨ α ∈ freeVarsCtx Γ.
+
+t is a value in S₁. α ∈ t.freeVars → α ∈ substFreeVars S₁.
+
+From W_domRangeDisjoint (contrapositive) on the recursive call: if α ∈ substFreeVars S₁, then α ≥ n+1 or α ∈ freeVarsCtx Γ'.
+- α ≥ n+1 → n ≤ α ✓
+- α ∈ freeVarsCtx Γ' → α ∈ freeVarsCtx Γ ∨ α = n → n ≤ α ✓ (either way)
+
+So we DO need W_domRangeDisjoint for the abs case. But W_domRangeDisjoint is declared AFTER W_tyVarsBounded_weak in the file. So W_tyVarsBounded_weak can't call it.
+
+This means either:
+1. We need to move W_tyVarsBounded_weak after W_domRangeDisjoint (but then W_domRangeDisjoint can't call W_tyVarsBounded_weak)
+2. We need to combine them into a single theorem
+
+Option 2 is the way to go. We need a combined theorem that proves both the type var bound and the dom/range disjointness simultaneously by fun_induction.
+
+Let me also check the app case to make sure:
+
+For app: ae.tyOf = S₃.apply (Ty.var n₂)
+- Ty.var n₂: n₂ ≥ n by W_mono chain.
+- S₃.apply (Ty.var n₂):
+  - If S₃.find? n₂ = none: {n₂}, n₂ ≥ n ✓
+  - If S₃.find? n₂ = some t: t.freeVars ⊆ substFreeVars S₃.
+    S₃ from unify. By unify_rangeDisjoint (contrapositive): α ∈ substFreeVars S₃ → α ∈ lhs.freeVars ∨ α ∈ rhs.freeVars.
+    
+    lhs = S₂.apply ae₁.tyOf:
+    - By Ty.vars_apply_subset: α ∈ ae₁.tyOf.freeVars ∨ α ∈ substFreeVars S₂
+    - α ∈ ae₁.tyOf.freeVars: by IH (W_tyVarsBounded_weak), n ≤ α ∨ α ∈ freeVarsCtx Γ ✓
+    - α ∈ substFreeVars S₂: by IH (W_domRangeDisjoint contrapositive on S₂), α ≥ n₁ ∨ α ∈ freeVarsCtx (S₁.applyCtx Γ)
+      - α ≥ n₁ → n ≤ α ✓
+      - α ∈ freeVarsCtx (S₁.applyCtx Γ): need to relate to freeVarsCtx Γ.
+        This requires knowing about how applyCtx affects freeVarsCtx. Specifically, freeVarsCtx (S₁.applyCtx Γ) ⊆ freeVarsCtx Γ ∪ substFreeVars S₁.
+        Then α ∈ freeVarsCtx Γ (right ✓) or α ∈ substFreeVars S₁.
+        α ∈ substFreeVars S₁: by IH (W_domRangeDisjoint contrapositive on S₁), α ≥ n ∨ α ∈ freeVarsCtx Γ.
+        Either way ✓.
+
+    rhs = Ty.arrow ae₂.tyOf (Ty.var n₂):
+    - ae₂.tyOf.freeVars: by IH, n₁ ≤ α ∨ α ∈ freeVarsCtx (S₁.applyCtx Γ). Same analysis as above.
+    - n₂: n₂ ≥ n ✓
+
+So the app case also needs W_domRangeDisjoint (contrapositive) from the IH. This confirms: W_tyVarsBounded_weak and W_domRangeDisjoint must be proved together.
+
+Now, there's a subtlety: the app case needs `freeVarsCtx (S.applyCtx Γ) ⊆ freeVarsCtx Γ ∪ substFreeVars S`. Is this already proved? Let me check.
+
+Actually, I think the analysis can be simplified. For the app case, we need:
+∀ α ∈ (S₃.apply (Ty.var n₂)).freeVars, n ≤ α ∨ α ∈ freeVarsCtx Γ
+
+The combined IH would give us both parts for each recursive call. So the IH for the first W call gives:
+- (part 1) ∀ α ∈ ae₁.tyOf.freeVars, n ≤ α ∨ α ∈ freeVarsCtx Γ
+- (part 2) ∀ α, α < n → α ∉ freeVarsCtx Γ → S₁.find? α = none ∧ α ∉ substFreeVars S₁
+
+And for the second W call (with Γ₂ = S₁.applyCtx Γ, counter n₁):
+- (part 1) ∀ α ∈ ae₂.tyOf.freeVars, n₁ ≤ α ∨ α ∈ freeVarsCtx (S₁.applyCtx Γ)
+- (part 2) ∀ α, α < n₁ → α ∉ freeVarsCtx (S₁.applyCtx Γ) → S₂.find? α = none ∧ α ∉ substFreeVars S₂
+
+This should be enough to prove both parts of the combined theorem for the app case.
+
+OK, I'm now confident in my assessment. Let me formulate the DECOMPOSE action.
+
+Actually, wait. Let me reconsider. Maybe there's a simpler approach that doesn't require combining. What if we prove a weaker version of range disjointness first, before W_tyVarsBounded_weak?
+
+For example, a "W_substFreeVars_bound" that says: ∀ α ∈ substFreeVars S, n ≤ α ∨ α ∈ freeVarsCtx Γ.
+
+This is the disjunctive form of range disjointness, analogous to W_tyVarsBounded_weak. And it doesn't need W_tyVarsBounded_weak (it's about the substitution range, not the type).
+
+Hmm, but would this be easier to prove? It would still need fun_induction on W, and the cases would be similar. And it would still need the type var bound for the unify cases (to show the unify inputs have bounded free vars).
+
+Actually, I think the cleanest approach is the combined theorem. Let me recommend DECOMPOSE.
+
+Let me also verify: is `freeVarsCtx_applyCtx_notin` already proved? It's used in W_domRangeDisjoint. Let me check.
+
+Looking at the W_domRangeDisjoint proof (case5):
+```
+have hα_ctx₂ := freeVarsCtx_applyCtx_notin hα_ctx hrange₁
+```
+
+This is used, so it must be proved. Good.
+
+Also, I need to check if there's a lemma about freeVarsCtx (S.applyCtx Γ) in terms of freeVarsCtx Γ and substFreeVars S. Let me search for it.
+
+Actually, for the combined theorem approach, we don't need such a lemma. The IH for the second W call (with context S₁.applyCtx Γ) directly gives us the disjunctive bound relative to freeVarsCtx (S₁.applyCtx Γ). We then need to relate freeVarsCtx (S₁.applyCtx Γ) back to freeVarsCtx Γ. But actually, looking at W_domRangeDisjoint's proof, it uses `freeVarsCtx_applyCtx_notin` which goes the other direction: if α ∉ freeVarsCtx Γ and α ∉ substFreeVars S, then α ∉ freeVarsCtx (S.applyCtx Γ).
+
+For the combined theorem's part 1 (type var bound), we'd need: if α ∈ freeVarsCtx (S₁.applyCtx Γ), then n ≤ α ∨ α ∈ freeVarsCtx Γ. This follows from: freeVarsCtx (S.applyCtx Γ) ⊆ freeVarsCtx Γ ∪ substFreeVars S (which I'd need to verify exists), combined with the IH's part 2 (contrapositive: α ∈ substFreeVars S₁ → α ≥ n ∨ α ∈ freeVarsCtx Γ).
+
+Hmm, this is getting complex. Let me just recommend the DECOMPOSE and let the worker figure out the details.
+
+Actually, I want to be more precise. Let me think about what the combined theorem should look like and whether it's feasible.
+
+Combined theorem:
+```lean
+private theorem W_tyVarsBounded_domRangeDisjoint
+    (hfreshVars : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n)
+    (hfreshOps : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, α < n)
+    (h : W Γ e n = .ok (S, ae, n')) :
+    (∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ) ∧
+    (∀ α, α < n → α ∉ Scheme.freeVarsCtx Γ → S.find? α = none ∧ α ∉ substFreeVars S)
+```
+
+Then:
+- W_tyVarsBounded_weak := (W_tyVarsBounded_domRangeDisjoint ...).1
+- W_domRangeDisjoint := (W_tyVarsBounded_domRangeDisjoint ...).2
+
+The proof would be by fun_induction on W, and each case would prove both parts. The existing W_domRangeDisjoint proof can be largely reused for part 2, and the W_tyVarsBounded_weak proof sketch from the hints can be used for part 1.
+
+This is a significant refactoring but it's the right approach. The current plan is stuck because it treats these as independent when they're mutually dependent.
+
+Let me formulate the DECOMPOSE action clearly.
+
+One more thing: I should check if W_rangeDisjoint can simply delegate to W_domRangeDisjoint (like W_domDisjoint does). Looking at W_domDisjoint:
+
+```lean
+theorem W_domDisjoint ... :
+    ∀ α, α < n → S.find? α = none := by
+  intro α hα
+  exact (W_domRangeDisjoint hfreshVars hfreshOps h hα (fun hmem => Nat.not_le.mpr hα (hctxFreeVars α hmem))).1
+```
+
+Similarly, W_rangeDisjoint should be:
+```lean
+theorem W_rangeDisjoint ... :
+    ∀ α, α < n → α ∉ substFreeVars S := by
+  intro α hα
+  exact (W_domRangeDisjoint hfreshVars hfreshOps h hα (fun hmem => Nat.not_le.mpr hα (hctxFreeVars α hmem))).2
+```
+
+Yes! W_rangeDisjoint is trivial once W_domRangeDisjoint is available. The plan should note this.
+
+OK, let me also check: does W_ctxCompat need W_tyVarsBounded_weak or W_rangeDisjoint? Let me look at the sorry'd W_ctxCompat.
+
+W_ctxCompat is sorry'd at line 1267. Its cases 5-8 need W_rangeDisjoint and W_domDisjoint (both of which delegate to W_domRangeDisjoint). So once W_domRangeDisjoint is fully proved (i.e., W_tyVarsBounded_weak is proved), W_rangeDisjoint and W_domDisjoint are both available, and W_ctxCompat cases can be proved.
+
+But wait, W_ctxCompat is entirely sorry'd. Let me check if the old proof structure is still there or if it's just `sorry`.
+
+Looking at line 1267: `ae.ctxCompat (S.applyCtx Γ) := sorry`
+
+It's just sorry. The old proof was removed. So W_ctxCompat needs to be re-proved from scratch (or the old proof restored from git history and adapted).
+
+Let me check what the plan says about W_ctxCompat cases 5-8. The plan says they were proved but now sorry'd due to added hctxFreeVars precondition. The old proof structure is valid; needs IH calls updated.
+
+So the plan for W_ctxCompat is:
+1. Prove W_tyVarsBounded_weak (combined with W_domRangeDisjoint)
+2. Prove W_rangeDisjoint (trivial delegation to W_domRangeDisjoint)
+3. Re-prove W_ctxCompat (restore old proof, update IH calls)
+
+This is the correct order. The blocker is step 1.
+
+Let me now write my assessment.
+
+Summary:
+- 3 sorry declarations remain: W_tyVarsBounded_weak, W_rangeDisjoint, W_ctxCompat
+- W_tyVarsBounded_weak is the critical blocker
+- W_tyVarsBounded_weak has a circular dependency with W_domRangeDisjoint (which is "proved" but uses W_tyVarsBounded_weak's sorry)
+- Solution: combine W_tyVarsBounded_weak and W_domRangeDisjoint into a single theorem proved by fun_induction
+- W_rangeDisjoint then trivially delegates to the combined theorem (like W_domDisjoint already does)
+- W_ctxCompat can then be re-proved using the old proof structure with updated IH calls
+
+Action: DECOMPOSE W_tyVarsBounded_weak
+
+[38;5;244m - Completed in 0.56s[0m
+[38;5;12m[1m [1.3][0m[0m
+[?25l[0m[38;5;141m> [0mNow let me verify the circular dependency by checking exactly how [38;5;10mW_domRangeDisjoint[0m uses [38;5;10mW_tyVarsBounded_weak[0m:[0m[0m
+[?25l[0m[0mSearching: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m for pattern: [38;5;141mw_tyvarsbounded_weak[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mFound 10 matches for pattern 'W_tyVarsBounded_weak' in /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.10s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: So W_tyVarsBounded_weak is used at:
+- Line 956: in W_tyVarsBounded (proved, derives strong from weak)
+- Lines 1124, 1130, 1152, 1173, 1175, 1201, 1206, 1232: all inside W_domRangeDisjoint (lines 1070+)
+
+W_tyVarsBounded_weak is declared at line 942. W_domRangeDisjoint is declared at line 1070. So W_domRangeDisjoint can call W_tyVarsBounded_weak (it's declared after it). But W_tyVarsBounded_weak cannot call W_domRangeDisjoint (it's declared before it).
+
+Now, the question is: can W_tyVarsBounded_weak be proved WITHOUT calling W_domRangeDisjoint?
+
+From my analysis above, the abs case of W_tyVarsBounded_weak needs to know about the range of S₁ (from the recursive W call). Specifically, for α ∈ substFreeVars S₁, we need n ≤ α ∨ α ∈ freeVarsCtx Γ.
+
+This is the contrapositive of W_domRangeDisjoint's part 2. But W_tyVarsBounded_weak can't call W_domRangeDisjoint.
+
+So the options are:
+1. Prove a "W_substFreeVars_weak" lemma before W_tyVarsBounded_weak that gives the disjunctive bound on substFreeVars. But this would have the same circular dependency issue.
+2. Combine W_tyVarsBounded_weak and W_domRangeDisjoint into a single theorem.
+3. Find a way to prove W_tyVarsBounded_weak without needing range disjointness.
+
+For option 3: is there a way to handle the abs case without range disjointness?
+
+In the abs case, ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf.
+
+For S₁.apply (Ty.var n):
+- We need ∀ α ∈ (S₁.apply (Ty.var n)).freeVars, n ≤ α ∨ α ∈ freeVarsCtx Γ
+
+What if we use a different approach? Instead of analyzing S₁.apply (Ty.var n) via substFreeVars, we could try to prove a more general statement about S.apply t where t's free vars satisfy the disjunctive bound and S comes from W.
+
+Actually, let me think about this differently. What if we prove:
+∀ α ∈ (S.apply t).freeVars, (n ≤ α ∨ α ∈ freeVarsCtx Γ)
+given that:
+- ∀ α ∈ t.freeVars, n ≤ α ∨ α ∈ freeVarsCtx Γ
+- ∀ α ∈ substFreeVars S, n ≤ α ∨ α ∈ freeVarsCtx Γ
+
+This is a general lemma about Subst.apply preserving the disjunctive bound. But we still need the second premise about substFreeVars S, which is what we're trying to prove.
+
+Hmm. Let me think about option 2 more carefully.
+
+For the combined theorem, we'd prove by fun_induction:
+```
+(∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ freeVarsCtx Γ) ∧
+(∀ α, α < n → α ∉ freeVarsCtx Γ → S.find? α = none ∧ α ∉ substFreeVars S)
+```
+
+The IH for each recursive call gives both parts. In the abs case:
+- IH gives: (∀ α ∈ ae₁.tyOf.freeVars, n+1 ≤ α ∨ α ∈ freeVarsCtx Γ') ∧ (∀ α, α < n+1 → α ∉ freeVarsCtx Γ' → S₁.find? α = none ∧ α ∉ substFreeVars S₁)
+
+For part 1 (type var bound on ae.tyOf = Ty.arrow (S₁.apply (Ty.var n)) ae₁.tyOf):
+- ae₁.tyOf: from IH part 1, ∀ α ∈ ae₁.tyOf.freeVars, n+1 ≤ α ∨ α ∈ freeVarsCtx Γ'. Then n+1 ≤ α → n ≤ α, and α ∈ freeVarsCtx Γ' → α ∈ freeVarsCtx Γ ∨ α = n → n ≤ α ∨ α ∈ freeVarsCtx Γ. ✓
+- S₁.apply (Ty.var n): 
+  - α = n: n ≤ n ✓
+  - α ∈ substFreeVars S₁ (if S₁.find? n = some t, α ∈ t.freeVars):
+    From IH part 2 (contrapositive): if α ∈ substFreeVars S₁, then α ≥ n+1 or α ∈ freeVarsCtx Γ'.
+    α ≥ n+1 → n ≤ α ✓
+    α ∈ freeVarsCtx Γ' → α ∈ freeVarsCtx Γ ∨ α = n → n ≤ α ∨ α ∈ freeVarsCtx Γ ✓
+
+For part 2 (dom/range disjointness): same as existing W_domRangeDisjoint proof, but using IH part 1 instead of calling W_tyVarsBounded_weak.
+
+This works! The combined theorem breaks the circularity because the IH provides both parts simultaneously.
+
+Now, the practical question: how much code needs to change?
+
+1. Add the combined theorem (W_tyVarsBounded_domRangeDisjoint) before both W_tyVarsBounded_weak and W_domRangeDisjoint
+2. Change W_tyVarsBounded_weak to delegate to the combined theorem's .1
+3. Change W_domRangeDisjoint to delegate to the combined theorem's .2
+4. The combined theorem's proof is essentially the merge of both proofs
+
+This is a significant amount of code. The W_domRangeDisjoint proof is ~190 lines (1070-1260). The W_tyVarsBounded_weak proof would be similar in length. The combined proof would be roughly the sum, maybe 300-400 lines.
+
+Alternatively, we could:
+1. Delete W_domRangeDisjoint
+2. Prove the combined theorem in its place
+3. Change W_tyVarsBounded_weak to delegate to combined.1
+4. Keep W_domDisjoint delegating to combined.2 (adjusting the name)
+
+This is cleaner. Let me recommend this approach.
+
+Actually, the simplest approach might be:
+1. Move W_tyVarsBounded_weak AFTER W_domRangeDisjoint
+2. Prove W_tyVarsBounded_weak using W_domRangeDisjoint
+
+But wait, W_domRangeDisjoint calls W_tyVarsBounded_weak. If W_tyVarsBounded_weak is moved after, W_domRangeDisjoint can't call it. So this doesn't work either.
+
+The combined theorem is the only clean solution.
+
+Let me write the DECOMPOSE recommendation.
+
+Actually, I want to also check: does the app case of W_tyVarsBounded_weak need range disjointness? Let me trace through more carefully.
+
+For app: ae.tyOf = S₃.apply (Ty.var n₂)
+- n₂ comes from the second W call. n ≤ n₁ ≤ n₂ by W_mono.
+- S₃ comes from unify (S₂.apply ae₁.tyOf) (Ty.arrow ae₂.tyOf (Ty.var n₂)).
+
+For α ∈ (S₃.apply (Ty.var n₂)).freeVars:
+- By Ty.vars_apply_subset: α ∈ {n₂} or α ∈ substFreeVars S₃ (if S₃.find? n₂ = some t)
+  - α = n₂: n ≤ n₂ ✓ (left)
+  - α ∈ substFreeVars S₃: by unify_rangeDisjoint contrapositive, α ∈ (S₂.apply ae₁.tyOf).freeVars or α ∈ (Ty.arrow ae₂.tyOf (Ty.var n₂)).freeVars
+    
+    Case α ∈ (S₂.apply ae₁.tyOf).freeVars:
+    By Ty.vars_apply_subset: α ∈ ae₁.tyOf.freeVars or α ∈ substFreeVars S₂
+    - α ∈ ae₁.tyOf.freeVars: by IH part 1 on first W call, n ≤ α ∨ α ∈ freeVarsCtx Γ ✓
+    - α ∈ substFreeVars S₂: by IH part 2 on second W call (contrapositive), α ≥ n₁ ∨ α ∈ freeVarsCtx (S₁.applyCtx Γ)
+      - α ≥ n₁ → n ≤ α ✓
+      - α ∈ freeVarsCtx (S₁.applyCtx Γ): need to show n ≤ α ∨ α ∈ freeVarsCtx Γ
+        By freeVarsCtx_applyCtx properties: α ∈ freeVarsCtx Γ (right ✓) or α ∈ substFreeVars S₁
+        α ∈ substFreeVars S₁: by IH part 2 on first W call (contrapositive), α ≥ n ∨ α ∈ freeVarsCtx Γ ✓
+
+    Case α ∈ (Ty.arrow ae₂.tyOf (Ty.var n₂)).freeVars:
+    α ∈ ae₂.tyOf.freeVars or α = n₂
+    - α = n₂: n ≤ n₂ ✓
+    - α ∈ ae₂.tyOf.freeVars: by IH part 1 on second W call, n₁ ≤ α ∨ α ∈ freeVarsCtx (S₁.applyCtx Γ)
+      - n₁ ≤ α → n ≤ α ✓
+      - α ∈ freeVarsCtx (S₁.applyCtx Γ): same analysis as above ✓
+
+So yes, the app case needs IH part 2 (range disjointness) from both recursive calls. This confirms the need for the combined theorem.
+
+One concern: the app case analysis above uses `freeVarsCtx (S₁.applyCtx Γ) ⊆ freeVarsCtx Γ ∪ substFreeVars S₁`. Is this proved? Let me check.
+
+Actually, looking at the existing W_domRangeDisjoint proof for case5, it uses `freeVarsCtx_applyCtx_notin` which is the pointwise version: if α ∉ freeVarsCtx Γ and α ∉ substFreeVars S, then α ∉ freeVarsCtx (S.applyCtx Γ). The contrapositive is: if α ∈ freeVarsCtx (S.applyCtx Γ), then α ∈ freeVarsCtx Γ or α ∈ substFreeVars S. That's exactly what we need.
+
+Great, so the combined theorem is feasible. Let me write the DECOMPOSE recommendation.
+
+Actually, I realize I should also check: is there a `freeVarsCtx_applyCtx_subset` or similar lemma? Let me search.
+
+[38;5;244m - Completed in 0.57s[0m
+[38;5;12m[1m [1.4][0m[0m
+[?25l[0m[?25l[0m[0mSearching for symbols matching: [38;5;141m"freeVarsCtx_applyCtx"[0m in [38;5;244m/local/home/rnagasam/Strata-HM[0m[38;5;244m (using tool: code)[0m
+
+⠋ Loading...
+⠙ Loading...[2K[1G[1A[?25l
+No symbols found (scoped to: /local/home/rnagasam/Strata-HM)
+[38;5;244m - Completed in 0.90s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mfreeVarsCtx_applyCtx[0m in [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m5 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m1044[0m to [38;5;141m1070[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1381 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Good. `freeVarsCtx_applyCtx_notin` proves: if α ∉ freeVarsCtx Γ and α ∉ substFreeVars S, then α ∉ freeVarsCtx (S.applyCtx Γ). Contrapositive: if α ∈ freeVarsCtx (S.applyCtx Γ), then α ∈ freeVarsCtx Γ or α ∈ substFreeVars S.
+
+This is exactly what we need for the combined theorem's part 1 in the app case.
+
+Now let me also check: for the combined theorem, in the app case part 1, we need to show that if α ∈ freeVarsCtx (S₁.applyCtx Γ), then n ≤ α ∨ α ∈ freeVarsCtx Γ. By the contrapositive of freeVarsCtx_applyCtx_notin: α ∈ freeVarsCtx Γ (right ✓) or α ∈ substFreeVars S₁. For the latter, by IH part 2 contrapositive: α ≥ n ∨ α ∈ freeVarsCtx Γ ✓.
+
+Great, this all works out. Let me now write the DECOMPOSE recommendation.
+
+Actually, I want to also think about whether there's a simpler alternative. What if we just add a helper lemma `freeVarsCtx_applyCtx_disjunctive` that says: if α ∈ freeVarsCtx (S.applyCtx Γ), then α ∈ freeVarsCtx Γ or α ∈ substFreeVars S? This is just the contrapositive of freeVarsCtx_applyCtx_notin. Then in W_tyVarsBounded_weak, we could use this plus the IH (which only gives part 1) plus... no, we still need range disjointness of S₁, which is part 2.
+
+So the combined theorem is necessary. Let me finalize my recommendation.
+
+Let me also think about W_rangeDisjoint. Currently it's sorry'd at line 997. Once the combined theorem is proved, W_rangeDisjoint can trivially delegate to it, just like W_domDisjoint does. So W_rangeDisjoint is not a separate concern.
+
+And W_ctxCompat: it's sorry'd at line 1267. The old proof was by fun_induction on W, with cases 5-8 using W_domDisjoint, W_rangeDisjoint, W_tyVarsBounded, ctxCompat_applyAExpr, and ctxCompat_applyCtx_compose. Once W_rangeDisjoint is proved, W_ctxCompat can be re-proved. But the old proof was removed (just `sorry`), so it needs to be written from scratch (or restored from git).
+
+Let me check if there are hints for W_ctxCompat cases 5-8.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me verify the W_rangeDisjoint can trivially delegate to W_domRangeDisjoint once the combined theorem exists:[0m[0m
+[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean[0m, from line [38;5;141m997[0m to [38;5;141m1010[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m780 bytes[0m from /local/home/rnagasam/Strata-HM/Strata/Experiment/HM/Soundness.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me update the fix_plan with the DECOMPOSE recommendation:[0m[0m
+[0m[0m
+DECOMPOSE: [38;5;10mW_tyVarsBounded_weak[0m into a combined theorem [38;5;10mW_tyVarsBounded_domRangeDisjoint[0m that proves both the type-variable bound and dom/range disjointness simultaneously.[0m[0m
+[0m[0m
+Here's the detailed assessment:[0m[0m
+[0m[0m
+[1mCurrent state:[22m 3 sorry declarations remain (W_tyVarsBounded_weak at line 942, W_rangeDisjoint at line 997, W_ctxCompat at line 1267). No errors, file compiles.[0m[0m
+[0m[0m
+[1mCritical finding — circular dependency:[22m [38;5;10mW_tyVarsBounded_weak[0m and [38;5;10mW_domRangeDisjoint[0m are mutually dependent:[0m[0m
+- [38;5;10mW_domRangeDisjoint[0m (line 1070, "proved") calls [38;5;10mW_tyVarsBounded_weak[0m in cases 5–8 (lines 1124, 1130, 1152, 1173, 1175, 1201, 1206, 1232) to show unify inputs have no low free vars.[0m[0m
+- [38;5;10mW_tyVarsBounded_weak[0m needs range disjointness from the recursive W call in the abs case (to bound free vars of [38;5;10mS₁.apply (Ty.var n)[0m) and in the app/ite/eq cases (to bound free vars of [38;5;10mS.apply t[0m via [38;5;10msubstFreeVars[0m). Since [38;5;10mW_tyVarsBounded_weak[0m is declared [3mbefore[23m [38;5;10mW_domRangeDisjoint[0m (line 942 vs 1070), it cannot call it.[0m[0m
+[0m[0m
+[1mSolution:[22m Merge them into a single combined theorem proved by [38;5;10mfun_induction[0m:[0m[0m
+[0m[0m
+[1mlean
+[0m[38;5;10mprivate theorem W_tyVarsBounded_domRangeDisjoint
+    (hfreshVars : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n)
+    (hfreshOps : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, α < n)
+    (h : W Γ e n = .ok (S, ae, n')) :
+    (∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ) ∧
+    (∀ α, α < n → α ∉ Scheme.freeVarsCtx Γ → S.find? α = none ∧ α ∉ substFreeVars S)
+[0m[0m[0m
+[0m[0m
+The IH gives both parts for each recursive call, breaking the circularity. Then:[0m[0m
+- [38;5;10mW_tyVarsBounded_weak[0m delegates to [38;5;10m.1[0m[0m[0m
+- [38;5;10mW_domRangeDisjoint[0m delegates to [38;5;10m.2[0m[0m[0m
+- [38;5;10mW_rangeDisjoint[0m delegates to [38;5;10mW_domRangeDisjoint[0m (like [38;5;10mW_domDisjoint[0m already does)[0m[0m
+[0m[0m
+[1mProof sketch for the combined theorem:[22m[0m[0m
+- Part 2 reuses the existing [38;5;10mW_domRangeDisjoint[0m proof verbatim (replacing calls to [38;5;10mW_tyVarsBounded_weak[0m with [38;5;10mIH.1[0m)[0m[0m
+- Part 1 (new): each case uses IH.1 for recursive type bounds and IH.2 (contrapositive) for substitution range bounds. The abs case uses [38;5;10mfreeVarsCtx_applyCtx_notin[0m (contrapositive) to relate [38;5;10mfreeVarsCtx (S₁.applyCtx Γ)[0m back to [38;5;10mfreeVarsCtx Γ ∪ substFreeVars S₁[0m.[0m[0m
+[0m[0m
+Now let me update the fix_plan:[0m[0m
+[?25l[0m[0mI'll modify the following file: [38;5;141mfix_plan.md[0m[38;5;244m (using tool: write)[0m
+
+[49m[39m  64,  64[0m:[39m[49m ## Recommended attack order for remaining work
+[0m[49m[39m  65,  65[0m:[39m[49m 
+[0m[49m[38;5;9m- 66     [0m:[38;5;9m[49m ### Phase 1: Foundation helpers (5 sorry's — all leaves or near-leaves)
+[0m[49m[38;5;10m+      66[0m:[38;5;10m[49m ### CRITICAL: Circular dependency between W_tyVarsBounded_weak and W_domRangeDisjoint
+[0m[49m[38;5;10m+      67[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+      68[0m:[38;5;10m[49m `W_domRangeDisjoint` (line 1070, "proved") calls `W_tyVarsBounded_weak` in cases 5–8.
+[0m[49m[38;5;10m+      69[0m:[38;5;10m[49m `W_tyVarsBounded_weak` (line 942, sorry) needs range disjointness from the recursive W call
+[0m[49m[38;5;10m+      70[0m:[38;5;10m[49m (abs case: to bound free vars of `S₁.apply (Ty.var n)`; app/ite/eq cases: to bound free vars
+[0m[49m[38;5;10m+      71[0m:[38;5;10m[49m of `S.apply t` via `substFreeVars`). Since `W_tyVarsBounded_weak` is declared BEFORE
+[0m[49m[38;5;10m+      72[0m:[38;5;10m[49m `W_domRangeDisjoint`, it cannot call it. They must be proved together.
+[0m[49m[39m  67,  73[0m:[39m[49m 
+[0m[49m[38;5;9m- 68     [0m:[38;5;9m[49m 1. **`Ty.freeVars_arrow`** (line 782) — trivial simp lemma, should be `rfl` or `simp [Ty.freeVars]`. Leaf dependency; used by `hS₃_dom`/`hS₃_range` constructions in cases 5–8.
+[0m[49m[38;5;10m+      74[0m:[38;5;10m[49m ### Step A: Combined theorem `W_tyVarsBounded_domRangeDisjoint`
+[0m[49m[38;5;10m+      75[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+      76[0m:[38;5;10m[49m Replace both `W_tyVarsBounded_weak` (sorry) and `W_domRangeDisjoint` (uses sorry) with a
+[0m[49m[38;5;10m+      77[0m:[38;5;10m[49m single combined theorem proved by `fun_induction`:
+[0m[49m[38;5;10m+      78[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+      79[0m:[38;5;10m[49m ```lean
+[0m[49m[38;5;10m+      80[0m:[38;5;10m[49m private theorem W_tyVarsBounded_domRangeDisjoint
+[0m[49m[38;5;10m+      81[0m:[38;5;10m[49m     (hfreshVars : ∀ x σ, Γ.vars.find? x = some σ → ∀ α ∈ σ.vars, α < n)
+[0m[49m[38;5;10m+      82[0m:[38;5;10m[49m     (hfreshOps : ∀ f σ, Γ.ops.find? f = some σ → ∀ α ∈ σ.vars, α < n)
+[0m[49m[38;5;10m+      83[0m:[38;5;10m[49m     (h : W Γ e n = .ok (S, ae, n')) :
+[0m[49m[38;5;10m+      84[0m:[38;5;10m[49m     (∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ) ∧
+[0m[49m[38;5;10m+      85[0m:[38;5;10m[49m     (∀ α, α < n → α ∉ Scheme.freeVarsCtx Γ → S.find? α = none ∧ α ∉ substFreeVars S)
+[0m[49m[38;5;10m+      86[0m:[38;5;10m[49m ```
+[0m[49m[39m  69,  87[0m:[39m[49m 
+[0m[49m[38;5;9m- 70     [0m:[38;5;9m[49m 2. **`unify_domDisjoint`** (line 777) — if `α ∉ s.freeVars` and `α ∉ t.freeVars`, then `(unify s t).find? α = none`. Leaf; induction on unify. Used to build `hS₃_dom` in case 5 and analogous facts in cases 6–8.
+[0m[49m[38;5;10m+      88[0m:[38;5;10m[49m The IH gives both parts for each recursive call, breaking the circularity.
+[0m[49m[39m  71,  89[0m:[39m[49m 
+[0m[49m[38;5;9m- 72     [0m:[38;5;9m[49m 3. **`unify_rangeDisjoint`** (line 957) — if `α ∉ s.freeVars` and `α ∉ t.freeVars`, then `α ∉ substFreeVars (unify s t)`. Leaf; similar structure to `unify_domDisjoint`. Used to build `hS₃_range`.
+[0m[49m[38;5;10m+      90[0m:[38;5;10m[49m Part 2 reuses the existing `W_domRangeDisjoint` proof (replace `W_tyVarsBounded_weak` calls
+[0m[49m[38;5;10m+      91[0m:[38;5;10m[49m with `IH.1`). Part 1 uses IH.1 for recursive type bounds and IH.2 (contrapositive via
+[0m[49m[38;5;10m+      92[0m:[38;5;10m[49m `freeVarsCtx_applyCtx_notin`) for substitution range bounds.
+[0m[49m[39m  73,  93[0m:[39m[49m 
+[0m[49m[38;5;9m- 74     [0m:[38;5;9m[49m 4. **`W_tyVarsBounded`** (line 790) — `∀ α ∈ ae.tyOf.freeVars, n ≤ α`. Induction on W; base cases use `Ty.freeVars`, recursive cases compose with `W_mono`. May need unify properties for the app/eq cases. Used to show unify inputs have free vars ≥ n.
+[0m[49m[38;5;10m+      94[0m:[38;5;10m[49m Then derive:
+[0m[49m[38;5;10m+      95[0m:[38;5;10m[49m - `W_tyVarsBounded_weak` := `(W_tyVarsBounded_domRangeDisjoint ...).1`
+[0m[49m[38;5;10m+      96[0m:[38;5;10m[49m - `W_domRangeDisjoint` := `(W_tyVarsBounded_domRangeDisjoint ...).2`
+[0m[49m[39m  75,  97[0m:[39m[49m 
+[0m[49m[38;5;9m- 76     [0m:[38;5;9m[49m 5. **`W_rangeDisjoint`** (line 786) — `∀ α, α < n → α ∉ substFreeVars S`. Induction on W; needs `unify_rangeDisjoint` + `W_tyVarsBounded` for app/ite/eq cases. `W_domDisjoint` is already proved and can serve as a template.
+[0m[49m[38;5;10m+      98[0m:[38;5;10m[49m ### Step B: `W_rangeDisjoint` — trivial delegation
+[0m[49m[39m  77,  99[0m:[39m[49m 
+[0m[49m[38;5;9m- 78     [0m:[38;5;9m[49m ### Phase 2: Case-level lift steps (12 sorry's — mechanical, follow case 5 pattern)
+[0m[49m[38;5;10m+     100[0m:[38;5;10m[49m ```lean
+[0m[49m[38;5;10m+     101[0m:[38;5;10m[49m exact (W_domRangeDisjoint hfreshVars hfreshOps h hα
+[0m[49m[38;5;10m+     102[0m:[38;5;10m[49m   (fun hmem => Nat.not_le.mpr hα (hctxFreeVars α hmem))).2
+[0m[49m[38;5;10m+     103[0m:[38;5;10m[49m ```
+[0m[49m[39m  79, 104[0m:[39m[49m 
+[0m[49m[38;5;9m- 80     [0m:[38;5;9m[49m 6. **Case 6 (ite)** — 3 sorry's at lines 1172, 1175, 1178. Needs: establish `hW_dom`/`hW_range`/`hS_dom`/`hS_range` for each sub-W call and each unify call, then chain `ctxCompat_applyAExpr` + `ctxCompat_applyCtx_compose` exactly as case 5 does. More substitutions to compose (5 subs vs 3 in case 5).
+[0m[49m[38;5;10m+     105[0m:[38;5;10m[49m Same pattern as `W_domDisjoint` (which uses `.1`).
+[0m[49m[39m  81, 106[0m:[39m[49m 
+[0m[49m[38;5;9m- 82     [0m:[38;5;9m[49m 7. **Case 7 (eq)** — 7 sorry's at lines 1199–1206. Same pattern as case 5 but with an extra unify. The 7 sorry's decompose as: l₁ (lift ae₁ through S₂), l₂ (lift through S₃), l₃ (compose S₃∘S₂), l₄ (compose with S₁), r₁–r₃ (same for ae₂).
+[0m[49m[38;5;10m+     107[0m:[38;5;10m[49m ### Step C: `W_ctxCompat` — re-prove with old structure
+[0m[49m[39m  83, 108[0m:[39m[49m 
+[0m[49m[38;5;9m- 84     [0m:[38;5;9m[49m 8. **Case 8 (quant)** — 2 sorry's at lines 1228–1229. Simpler: just lift ae₁ through S₂ and compose S₂∘S₁. Same pattern as the first two lift steps of case 5.
+[0m[49m[38;5;10m+     109[0m:[38;5;10m[49m Restore the fun_induction proof. Cases 1–4 are mechanical. Cases 5–8 follow the
+[0m[49m[38;5;10m+     110[0m:[38;5;10m[49m pattern from the old proof: chain `ctxCompat_applyAExpr` + `ctxCompat_applyCtx_compose`
+[0m[49m[38;5;10m+     111[0m:[38;5;10m[49m using `W_domDisjoint`/`W_rangeDisjoint`/`W_tyVarsBounded` for preconditions.
+[0m[49m[39m  85, 112[0m:[39m[49m 
+[0m[49m[39m  86, 113[0m:[39m[49m ### Dependency graph
+[0m[49m[39m  87, 114[0m:[39m[49m 
+[0m[49m[39m  88, 115[0m:[39m[49m ```
+[0m[49m[38;5;9m- 89     [0m:[38;5;9m[49m Ty.freeVars_arrow ──┐
+[0m[49m[38;5;9m- 90     [0m:[38;5;9m[49m unify_domDisjoint ──┤
+[0m[49m[38;5;9m- 91     [0m:[38;5;9m[49m unify_rangeDisjoint─┼──► W_rangeDisjoint ──► cases 6, 7, 8
+[0m[49m[38;5;9m- 92     [0m:[38;5;9m[49m W_tyVarsBounded ────┘
+[0m[49m[38;5;9m- 93     [0m:[38;5;9m[49m                     (W_domDisjoint already proved ✓)
+[0m[49m[38;5;10m+     116[0m:[38;5;10m[49m W_tyVarsBounded_domRangeDisjoint (combined, by fun_induction)
+[0m[49m[38;5;10m+     117[0m:[38;5;10m[49m   ├──► W_tyVarsBounded_weak (.1)
+[0m[49m[38;5;10m+     118[0m:[38;5;10m[49m   │      └──► W_tyVarsBounded (already proved from weak + hctxFreeVars)
+[0m[49m[38;5;10m+     119[0m:[38;5;10m[49m   └──► W_domRangeDisjoint (.2)
+[0m[49m[38;5;10m+     120[0m:[38;5;10m[49m          ├──► W_domDisjoint (already proved, .1)
+[0m[49m[38;5;10m+     121[0m:[38;5;10m[49m          └──► W_rangeDisjoint (Step B, .2)
+[0m[49m[38;5;10m+     122[0m:[38;5;10m[49m                 └──► W_ctxCompat (Step C)
+[0m[49m[38;5;10m+     123[0m:[38;5;10m[49m                        └──► W_sound_alt
+[0m[49m[39m  94, 124[0m:[39m[49m ```
+[0m[K
+Updating: [38;5;141mfix_plan.md[0m
+[38;5;244m - Completed in 0.58s[0m
+[38;5;12m[1m [1.5][0m[0m
+[?25l[0m[38;5;141m> [0mDECOMPOSE: [38;5;10mW_tyVarsBounded_weak[0m into combined theorem [38;5;10mW_tyVarsBounded_domRangeDisjoint[0m that proves both the type-variable disjunctive bound and dom/range disjointness in a single [38;5;10mfun_induction[0m.[0m[0m
+[0m[0m
+[1mWhy:[22m [38;5;10mW_tyVarsBounded_weak[0m (line 942, sorry) and [38;5;10mW_domRangeDisjoint[0m (line 1070, "proved" but transitively sorry) are mutually dependent:[0m[0m
+- [38;5;10mW_domRangeDisjoint[0m calls [38;5;10mW_tyVarsBounded_weak[0m in cases 5–8 to show unify inputs have no low free vars[0m[0m
+- [38;5;10mW_tyVarsBounded_weak[0m needs range disjointness from the recursive W call (abs case: bounding [38;5;10mS₁.apply (Ty.var n)[0m free vars; app/ite/eq cases: bounding [38;5;10mS.apply t[0m free vars via [38;5;10msubstFreeVars[0m)[0m[0m
+- Since [38;5;10mW_tyVarsBounded_weak[0m is declared [3mbefore[23m [38;5;10mW_domRangeDisjoint[0m in the file, it cannot reference it[0m[0m
+[0m[0m
+[1mCombined theorem signature:[22m[0m[0m
+[1mlean
+[0m[38;5;10mprivate theorem W_tyVarsBounded_domRangeDisjoint
+    (hfreshVars : ...) (hfreshOps : ...) (h : W Γ e n = .ok (S, ae, n')) :
+    (∀ α ∈ ae.tyOf.freeVars, n ≤ α ∨ α ∈ Scheme.freeVarsCtx Γ) ∧
+    (∀ α, α < n → α ∉ Scheme.freeVarsCtx Γ → S.find? α = none ∧ α ∉ substFreeVars S)
+[0m[0m[0m
+[0m[0m
+The IH gives both parts for each recursive call, breaking the circularity. Part 2 reuses the existing [38;5;10mW_domRangeDisjoint[0m proof body (replacing [38;5;10mW_tyVarsBounded_weak[0m calls with [38;5;10mIH.1[0m). Part 1 is new but follows the hints sketch, using [38;5;10mIH.2[0m contrapositive (via [38;5;10mfreeVarsCtx_applyCtx_notin[0m) for substitution range bounds.[0m[0m
+[0m[0m
+After this, [38;5;10mW_rangeDisjoint[0m becomes a one-liner (delegate to [38;5;10m.2[0m, same as [38;5;10mW_domDisjoint[0m), and [38;5;10mW_ctxCompat[0m can be re-proved with the old structure. Updated [38;5;10mfix_plan.md[0m with the revised attack order.[0m[0m[38;5;12m[1m✓ Created checkpoint 1
+
+[0m[0m
+[38;5;8m
+ ▸ Credits: 13.05 • Time: 7m 7s
+
+[0m[1G[0m[0m[?25h
+Exit code: 0
