@@ -1,0 +1,1622 @@
+[32mAll tools are now trusted ([0m[31m![0m[32m). Kiro will execute tools without asking for confirmation.[0m
+Agents can sometimes do unexpected things so understand the risks.
+
+Learn more at [38;5;141mhttps://kiro.dev/docs/cli/chat/security/#using-tools-trust-all-safely[0m
+
+
+[38;5;12m[1m📷 Checkpoints are enabled! (took 0.37s)
+
+[0m
+[38;5;252m[0m[?25l[38;5;141m> [0m[0m[0m
+[0m[0m
+I'll start by reading the target file and the hint file to understand what needs to be done.[0m[0m
+[?25l[0m[0mBatch fs_read operation with [38;5;141m3[0m operations[38;5;244m (using tool: read)[0m
+
+↱ Operation 1: Reading file: [38;5;141m./Problem.lean[0m, all lines
+↱ Operation 2: Reading file: [38;5;141m./hints/eval_StepStar___REVISE_Step__then_reformulate_and_prove.md[0m, all lines
+↱ Operation 3: Reading file: [38;5;141m./fix_plan.md[0m, all lines
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m213414 bytes[0m from ./Problem.lean
+
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m12692 bytes[0m from ./hints/eval_StepStar___REVISE_Step__then_reformulate_and_prove.md
+
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1765 bytes[0m from ./fix_plan.md
+
+ ⋮ 
+
+[38;5;244m- [0mSummary: 3 operations processed, 3 successful, 0 failed
+[38;5;244m - Completed in 0.10s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Let me understand the situation:
+
+1. The file `Problem.lean` contains a partially-proved `eval_StepStar` theorem with several `sorry`s
+2. The hint file describes the full proof strategy
+3. The fix_plan.md shows this is the only remaining item
+
+The task says "Prove: eval_StepStar — REVISE Step, then reformulate and prove". Looking at the current state:
+- Step has already been revised with 6 new constructors
+- The theorem has been reformulated
+- There are 6 remaining sorry's
+
+The instructions say "Prove exactly ONE sorry per session". So I need to pick one sorry and prove it.
+
+Let me look at the sorry's:
+1. `substFvar_StepStar` - helper lemma
+2. `substFvarsFromState_StepStar` - helper lemma (depends on #1)
+3. Factory function case in eval_StepStar
+4. evalApp case in eval_StepStar
+5. evalEq case in eval_StepStar
+6. evalIte case in eval_StepStar
+
+The instructions say to prove exactly ONE sorry per session. Let me start with the most impactful one. Looking at the dependencies:
+- substFvar_StepStar is needed by substFvarsFromState_StepStar
+- substFvarsFromState_StepStar is needed by the abs/quant cases
+
+But wait - the task description says "REVISE Step, then reformulate and prove". The hint file says "DONE: eval_StepStar" at the end, suggesting the full thing should be done. But the instructions say "Prove exactly ONE sorry per session".
+
+Actually, re-reading the instructions more carefully: "Prove exactly ONE sorry per session". So I should pick one sorry and prove it.
+
+Let me look at which sorry would be most tractable. Let me first check the goal states.
+
+Actually, let me re-read the task more carefully. The task says:
+"Prove: eval_StepStar — REVISE Step, then reformulate and prove"
+
+And the fix_plan says this is the only item. The hint file has extensive analysis. The Step has already been revised and the theorem reformulated. Now I need to prove the remaining sorry's.
+
+Since the instructions say "Prove exactly ONE sorry per session", let me pick the most impactful one. Let me start with `substFvar_StepStar` since it's a foundational helper that others depend on.
+
+Wait, actually, let me re-read the instructions one more time... "Prove exactly ONE sorry per session". OK, I'll focus on one sorry.
+
+Let me look at the sorry's more carefully. The `substFvar_StepStar` and `substFvarsFromState_StepStar` are helper lemmas. The main theorem has sorry's in the factory, app, eq, and ite cases.
+
+Let me start by checking the goal state of `substFvar_StepStar` to understand what needs to be proved.
+
+Actually, looking at this more carefully, these are very complex proofs. Let me first understand the structure by checking the goal states of the sorry's.
+
+Let me focus on the `evalIte` case since it seems most tractable based on the hint file's description. But first let me check the goal states.
+
+Actually, I should start with `substFvar_StepStar` since it's the foundation. Let me check its goal state.
+
+Hmm, but `substFvar_StepStar` is actually quite hard - it needs to show that for any expression `e`, substituting one fvar `x` with `v` (where `rf x = some v`) can be simulated by StepStar. This requires structural induction on `e` and using the congruence rules.
+
+Let me think about which sorry to tackle. The `evalIte` case in the main theorem seems like a good candidate because:
+1. It's self-contained (doesn't depend on other sorry'd helpers directly)
+2. The hint file gives a clear strategy
+3. It uses the lifting lemmas that are already proved
+
+Wait, but the evalIte case in the main theorem is inside a `match` on `e`, so it's part of the big proof. Let me look at the exact location.
+
+Let me read the file more carefully to find the exact sorry locations.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mLet me find the exact locations of all the sorry's in the file.[0m[0m
+[?25l[0m[0mSearching for: [38;5;141msorry[0m in [38;5;141m./Problem.lean[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m6 matches[0m in [38;5;244m1 files[0m under ./Problem.lean (result is truncated)
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m./Problem.lean[0m, from line [38;5;141m5740[0m to end of file[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m4630 bytes[0m from ./Problem.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: OK, I need to prove one sorry. Let me think about which one to tackle.
+
+The 6 sorry's are:
+1. `substFvar_StepStar` (line 5752) - helper
+2. `substFvarsFromState_StepStar` (line 5763) - helper, depends on #1
+3. Factory function case (line 5786) - in main theorem
+4. evalApp case (line 5835) - in main theorem
+5. evalEq case (line 5836) - in main theorem
+6. evalIte case (line 5837, implicit) - in main theorem
+
+The instructions say "Prove exactly ONE sorry per session."
+
+Let me pick `substFvar_StepStar` since it's foundational and the others depend on it (indirectly through `substFvarsFromState_StepStar`).
+
+The statement is:
+```
+private theorem substFvar_StepStar
+    {Tbase : LExprParams} [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
+    (F : @Factory Tbase) (rf : Env Tbase)
+    (e : LExpr Tbase.mono) (x : Tbase.Identifier) (v : LExpr Tbase.mono)
+    (hrf : rf x = some v) :
+    ∃ e', StepStar F rf e e' ∧
+      e'.eraseMetadata = (LExpr.substFvar e x v).eraseMetadata
+```
+
+This says: for any expression `e`, there exists `e'` reachable from `e` via StepStar such that `e'` has the same eraseMetadata as `substFvar e x v`.
+
+The proof should be by structural induction on `e`:
+
+- `const m c`: `substFvar (.const m c) x v = .const m c`. Take `e' = .const m c`. Reflexive.
+- `op m o ty`: Similar.
+- `bvar m i`: Similar.
+- `fvar m name ty`: 
+  - If `name == x`: `substFvar` returns `v`. We need `StepStar F rf (.fvar m name ty) e'` where `e'.eraseMetadata = v.eraseMetadata`.
+    But wait, `rf x = some v`, and `name == x` means `name = x` (with BEq). So we can use `Step.expand_fvar` to step from `.fvar m name ty` to `v` (well, to whatever `rf name` maps to, which is `v` since `name = x`).
+    Actually, `expand_fvar` requires `rf x = some e`, and it steps `.fvar m x ty` to `e`. So if `name == x` (BEq), we need `rf name = some v`. But we only know `rf x = some v`. If `name == x` is true in BEq sense, does that mean `name = x`?
+    
+    Hmm, `BEq` vs `DecidableEq`. The `substFvar` function uses `BEq` (`name == fr`), while `expand_fvar` uses propositional equality. We have `[DecidableEq Tbase.IDMeta]` which gives us `BEq` via `DecidableEq`. With `LawfulBEq` (which comes from `DecidableEq`), `name == x = true` iff `name = x`.
+    
+    Wait, `Tbase.Identifier = Lambda.Identifier Tbase.IDMeta`. We need `DecidableEq (Lambda.Identifier Tbase.IDMeta)`, which we have since `Identifier` derives `DecidableEq` and we have `DecidableEq Tbase.IDMeta`.
+    
+    So if `name == x` is true, then `name = x`, so `rf name = rf x = some v`. We can use `expand_fvar`.
+    
+  - If `¬(name == x)`: `substFvar` returns `.fvar m name ty`. Take `e' = .fvar m name ty`. Reflexive.
+
+- `abs m name ty body`:
+  `substFvar (.abs m name ty body) x v = .abs m name ty (substFvar body x v)`.
+  By IH on `body`: ∃ body', StepStar F rf body body' ∧ body'.eraseMetadata = (substFvar body x v).eraseMetadata.
+  Use `StepStar_abs_reduce` to lift: StepStar F rf (.abs m name ty body) (.abs m name ty body').
+  Then (.abs m name ty body').eraseMetadata = .abs () name ty body'.eraseMetadata = .abs () name ty (substFvar body x v).eraseMetadata = (substFvar (.abs m name ty body) x v).eraseMetadata.
+  
+  Wait, but eraseMetadata of `.abs m name ty e` = `.abs () name ty (eraseMetadata e)`. And eraseMetadata of `substFvar (.abs m name ty body) x v` = eraseMetadata (.abs m name ty (substFvar body x v)) = .abs () name ty (eraseMetadata (substFvar body x v)).
+  
+  So we need body'.eraseMetadata = (substFvar body x v).eraseMetadata, which is exactly what IH gives us.
+
+- `quant m qk name ty tr body`:
+  Similar, using both `StepStar_quant_reduce_body` and `StepStar_quant_reduce_trigger`.
+  By IH on `tr` and `body`.
+
+- `app m e1 e2`:
+  `substFvar (.app m e1 e2) x v = .app m (substFvar e1 x v) (substFvar e2 x v)`.
+  By IH on `e1` and `e2`.
+  Use `StepStar_reduce_1` and `StepStar_reduce_2_eager` to lift.
+
+- `ite m c t f`:
+  Similar, using the ite lifting lemmas.
+
+- `eq m e1 e2`:
+  Similar, using the eq lifting lemmas.
+
+This seems very doable! Let me write the proof.
+
+Actually, wait. There's a subtlety. When we do `StepStar_reduce_1` to lift `e1 →* e1'` to `.app m e1 e2 →* .app m e1' e2`, and then `StepStar_reduce_2_eager` to lift `e2 →* e2'` to `.app m e1' e2 →* .app m e1' e2'`, we need to compose these. But the second lifting uses `e1'` (the result of the first), not `e1`. This is fine because we're composing: `.app m e1 e2 →* .app m e1' e2 →* .app m e1' e2'`.
+
+Let me write this proof. I'll use structural induction on `e`.
+
+Actually, I realize there might be an issue with the `fvar` case. The `substFvar` function checks `name == fr` using BEq. But `expand_fvar` uses propositional equality `rf x = some e`. We need to bridge these.
+
+Looking at `substFvar`:
+```
+def substFvar [BEq T.IDMeta] (e : LExpr ⟨T, GenericTy⟩) (fr : T.Identifier) (to : LExpr ⟨T, GenericTy⟩)
+  : (LExpr ⟨T, GenericTy⟩) :=
+  match e with
+  ...
+  | .fvar _ name _ => if name == fr then to else e
+  ...
+```
+
+So it uses `BEq` on `T.Identifier = Lambda.Identifier T.IDMeta`. Since we have `DecidableEq T.IDMeta`, we get `DecidableEq (Identifier T.IDMeta)` (since `Identifier` derives `DecidableEq`). And `DecidableEq` gives `BEq` and `LawfulBEq`.
+
+So `name == fr = true` iff `name = fr` (by LawfulBEq).
+
+In the `fvar` case:
+- If `name = x` (i.e., `name == x = true`): `substFvar` returns `v`. We use `expand_fvar` with `rf name = rf x = some v` (since `name = x`). But wait, `expand_fvar` steps `.fvar m x ty` to `e` where `rf x = some e`. So it steps to `v`. Then `v.eraseMetadata = v.eraseMetadata`. ✓
+
+- If `name ≠ x` (i.e., `name == x = false`): `substFvar` returns `.fvar m name ty`. Take `e' = .fvar m name ty`. Reflexive. ✓
+
+OK, let me also think about whether we need `LawfulBEq` for `Identifier`. Looking at the instances... `Identifier` derives `DecidableEq`. The `BEq` instance for types with `DecidableEq` is `instBEqOfDecidableEq`, which gives `LawfulBEq` via `instLawfulBEqOfDecidableEq`.
+
+Actually, I need to be careful. The `substFvar` function has `[BEq T.IDMeta]` in its signature. But we have `[DecidableEq Tbase.IDMeta]` in our theorem. The `BEq` instance from `DecidableEq` should be compatible.
+
+Let me just write the proof and see if it compiles.
+
+Actually, let me first check the goal state at the sorry line to make sure I understand the context correctly.
+
+[38;5;244m - Completed in 0.52s[0m
+[38;5;12m[1m [1.1][0m[0m
+[?25l[0m[38;5;141m> [0mLet me check the goal state at the sorry in [38;5;10msubstFvar_StepStar[0m:[0m[0m
+[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata && head -1 lakefile.lean 2>/dev/null || echo "no lakefile.lean"[0m[38;5;244m (using tool: shell)[0m
+Purpose: Check if there's a lakefile
+
+no lakefile.lean
+[38;5;244m - Completed in 0.16s[0m
+
+[?25l[0m[?25l[0m[0mReading directory: [38;5;141m./[0m[38;5;244m (using tool: read, max depth: 1, max entries: 1000, excluding: defaults)[0m
+[38;5;10m ✓ [0mSuccessfully read directory [38;5;141m.[0m [38;5;244m(103 entries)[0m
+[38;5;244m - Completed in 0.10s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: I see there's a `lakefile.toml` and a `lean-toolchain`. Let me check if I can use the lean-mcp tools. Let me try `lean_goal` on the sorry line.
+
+Actually, the instructions say I have access to lean-mcp tools. Let me try them.
+
+But first, let me think about the proof strategy for `substFvar_StepStar`. This is the most foundational helper.
+
+The proof is by structural induction on `e`. For each constructor:
+
+1. `const`, `op`, `bvar`: `substFvar` returns `e` unchanged. Take `e' = e`, reflexive.
+
+2. `fvar m name ty`: 
+   - If `name == x`: `substFvar` returns `v`. Use `expand_fvar` (since `rf x = some v` and `name = x`).
+   - If `¬(name == x)`: `substFvar` returns `e`. Reflexive.
+
+3. `abs m name ty body`: `substFvar` returns `.abs m name ty (substFvar body x v)`.
+   By IH: ∃ body', StepStar F rf body body' ∧ body'.eraseMetadata = (substFvar body x v).eraseMetadata.
+   Use `StepStar_abs_reduce` to lift.
+   Result: `.abs m name ty body'` with eraseMetadata = `.abs () name ty body'.eraseMetadata` = `.abs () name ty (substFvar body x v).eraseMetadata` = `(substFvar (.abs m name ty body) x v).eraseMetadata`.
+
+4. `quant m qk name ty tr body`: Similar, using both IH on `tr` and `body`.
+
+5. `app m e1 e2`: By IH on `e1` and `e2`. Use `StepStar_reduce_1` and `StepStar_reduce_2_eager`.
+
+6. `ite m c t f`: By IH on `c`, `t`, `f`. Use the ite lifting lemmas.
+
+7. `eq m e1 e2`: By IH on `e1` and `e2`. Use the eq lifting lemmas.
+
+The key challenge is getting the `eraseMetadata` equalities to work out. Let me think about this...
+
+For `app m e1 e2`:
+- `substFvar (.app m e1 e2) x v = .app m (substFvar e1 x v) (substFvar e2 x v)` (by definition)
+- By IH: ∃ e1', StepStar F rf e1 e1' ∧ e1'.eraseMetadata = (substFvar e1 x v).eraseMetadata
+- By IH: ∃ e2', StepStar F rf e2 e2' ∧ e2'.eraseMetadata = (substFvar e2 x v).eraseMetadata
+- `.app m e1 e2 →* .app m e1' e2` via `StepStar_reduce_1`
+- `.app m e1' e2 →* .app m e1' e2'` via `StepStar_reduce_2_eager`
+- Compose: `.app m e1 e2 →* .app m e1' e2'`
+- `(.app m e1' e2').eraseMetadata = .app () e1'.eraseMetadata e2'.eraseMetadata`
+  = `.app () (substFvar e1 x v).eraseMetadata (substFvar e2 x v).eraseMetadata`
+  = `(.app m (substFvar e1 x v) (substFvar e2 x v)).eraseMetadata`
+  = `(substFvar (.app m e1 e2) x v).eraseMetadata` ✓
+
+This should work. Let me write the proof.
+
+Actually, I need to be careful about how `eraseMetadata` works. Let me check:
+```
+def replaceMetadata {T : LExprParamsT} (e : LExpr T) (f : T.base.Metadata → NewMetadata) : LExpr ⟨⟨NewMetadata, T.base.IDMeta⟩, T.TypeType⟩
+```
+and `eraseMetadata = replaceMetadata e (λ_ => ())`.
+
+So for `.app m e1 e2`, `eraseMetadata (.app m e1 e2) = .app () (eraseMetadata e1) (eraseMetadata e2)`.
+
+And `substFvar (.app m e1 e2) x v = .app m (substFvar e1 x v) (substFvar e2 x v)`.
+
+So `eraseMetadata (substFvar (.app m e1 e2) x v) = eraseMetadata (.app m (substFvar e1 x v) (substFvar e2 x v)) = .app () (eraseMetadata (substFvar e1 x v)) (eraseMetadata (substFvar e2 x v))`.
+
+And `eraseMetadata (.app m e1' e2') = .app () (eraseMetadata e1') (eraseMetadata e2')`.
+
+So we need: `.app () (eraseMetadata e1') (eraseMetadata e2') = .app () (eraseMetadata (substFvar e1 x v)) (eraseMetadata (substFvar e2 x v))`.
+
+Which follows from `eraseMetadata e1' = eraseMetadata (substFvar e1 x v)` and `eraseMetadata e2' = eraseMetadata (substFvar e2 x v)`.
+
+Great, this works.
+
+Now let me think about the `fvar` case more carefully.
+
+`substFvar (.fvar m name ty) x v`:
+```
+| .fvar _ name _ => if name == fr then to else e
+```
+So it's `if name == x then v else .fvar m name ty`.
+
+Case 1: `name == x = true` (i.e., `name = x` by LawfulBEq):
+- `substFvar` returns `v`
+- We need StepStar from `.fvar m name ty` to some `e'` with `e'.eraseMetadata = v.eraseMetadata`
+- Since `name = x` and `rf x = some v`, we have `rf name = some v`
+- Use `Step.expand_fvar name v (by rw [show name = x from ...]; exact hrf)` to step `.fvar m name ty` to `v`
+- Take `e' = v`. Then `v.eraseMetadata = v.eraseMetadata`. ✓
+
+Wait, but `expand_fvar` says:
+```
+| expand_fvar:
+  ∀ (x:Tbase.Identifier) (e:LExpr Tbase.mono),
+    rf x = .some e →
+    Step F rf (.fvar m x ty) e
+```
+
+So it steps `.fvar m x ty` to `e` where `rf x = some e`. The metadata `m` and `ty` in the fvar don't need to match anything in `rf`. Good.
+
+So if `name = x`, we can use `expand_fvar name v (by subst name; exact hrf)` to step `.fvar m name ty` to `v`.
+
+Case 2: `name == x = false` (i.e., `name ≠ x`):
+- `substFvar` returns `.fvar m name ty`
+- Take `e' = .fvar m name ty`. Reflexive. `eraseMetadata (.fvar m name ty) = eraseMetadata (.fvar m name ty)`. ✓
+
+OK, let me now write the actual Lean proof. I'll use induction on `e` and handle each case.
+
+Actually, I realize I should check whether `BEq` on `Identifier` is the same as `DecidableEq`-derived BEq. Let me look...
+
+`Identifier` derives `DecidableEq`. The `BEq` instance for `Identifier` comes from `DecidableEq` (since `DecidableEq` implies `BEq`). So `name == x` is `decide (name = x)`, and `name == x = true ↔ name = x`.
+
+Actually wait, I need to check if there's a separate `BEq` instance for `Identifier` that might conflict. Looking at the code... `Identifier` derives `DecidableEq`. I don't see a separate `BEq` instance. So the `BEq` comes from `DecidableEq`, which means `LawfulBEq` holds.
+
+But `substFvar` has `[BEq T.IDMeta]` in its signature, not `[BEq T.Identifier]`. Let me look again...
+
+```
+@[expose] def substFvar [BEq T.IDMeta] (e : LExpr ⟨T, GenericTy⟩) (fr : T.Identifier) (to : LExpr ⟨T, GenericTy⟩)
+  : (LExpr ⟨T, GenericTy⟩) :=
+  match e with
+  ...
+  | .fvar _ name _ => if name == fr then to else e
+  ...
+```
+
+So `name == fr` uses `BEq` on `T.Identifier = Lambda.Identifier T.IDMeta`. The `BEq` instance for `Identifier` is derived from `DecidableEq` (since `Identifier` derives `DecidableEq` and we have `DecidableEq T.IDMeta`).
+
+Wait, but `substFvar` only requires `[BEq T.IDMeta]`, not `[DecidableEq T.IDMeta]`. The `BEq` on `Identifier T.IDMeta` is derived from `DecidableEq (Identifier T.IDMeta)`, which requires `DecidableEq T.IDMeta`. But `substFvar` only has `[BEq T.IDMeta]`.
+
+Hmm, actually, `Identifier` derives `DecidableEq`, which means there's a `DecidableEq (Identifier IDMeta)` instance that requires `DecidableEq IDMeta`. And from `DecidableEq`, we get `BEq` and `LawfulBEq`.
+
+But `substFvar` only requires `[BEq T.IDMeta]`. So the `BEq` on `Identifier T.IDMeta` might come from a different source. Let me think...
+
+Actually, `Identifier` is:
+```
+structure Identifier (IDMeta : Type) : Type where
+  name : String
+  metadata : IDMeta
+deriving Repr, DecidableEq, Inhabited
+```
+
+So `DecidableEq (Identifier IDMeta)` is derived, which requires `DecidableEq IDMeta`. From `DecidableEq (Identifier IDMeta)`, we get `BEq (Identifier IDMeta)` via `instBEqOfDecidableEq`.
+
+But `substFvar` has `[BEq T.IDMeta]` in its signature. This gives `BEq IDMeta`, not `BEq (Identifier IDMeta)`. However, `name == fr` in `substFvar` compares two `Identifier IDMeta` values, so it needs `BEq (Identifier IDMeta)`.
+
+How does this work? Well, `BEq IDMeta` + `BEq String` (which exists) could give `BEq (Identifier IDMeta)` via a product-like BEq. But actually, `Identifier` doesn't derive `BEq` - it derives `DecidableEq`. So the `BEq` on `Identifier IDMeta` comes from `DecidableEq (Identifier IDMeta)`, which requires `DecidableEq IDMeta`.
+
+But `substFvar` only has `[BEq T.IDMeta]`. So how does it get `BEq (Identifier T.IDMeta)`?
+
+Hmm, maybe there's an instance somewhere that derives `BEq (Identifier IDMeta)` from `BEq IDMeta`. Let me check...
+
+Actually, I think Lean might automatically derive `BEq` for structures when all fields have `BEq`. So `BEq (Identifier IDMeta)` might be derived from `BEq String` and `BEq IDMeta`.
+
+But then `LawfulBEq (Identifier IDMeta)` might not hold with just `BEq IDMeta` - we'd need `LawfulBEq IDMeta` and `LawfulBEq String`.
+
+In our theorem, we have `[DecidableEq Tbase.IDMeta]`, which gives `BEq Tbase.IDMeta` and `LawfulBEq Tbase.IDMeta`. So we should be fine.
+
+Actually, I think I'm overcomplicating this. In the proof, I'll just use `split` or `by_cases` on `name == x` and use `beq_iff_eq` or similar to convert between BEq and propositional equality.
+
+Let me just write the proof and see what happens. I'll use `lean_goal` to check the state if needed.
+
+Let me write the proof:
+
+```lean
+private theorem substFvar_StepStar
+    {Tbase : LExprParams} [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
+    (F : @Factory Tbase) (rf : Env Tbase)
+    (e : LExpr Tbase.mono) (x : Tbase.Identifier) (v : LExpr Tbase.mono)
+    (hrf : rf x = some v) :
+    ∃ e', StepStar F rf e e' ∧
+      e'.eraseMetadata = (LExpr.substFvar e x v).eraseMetadata := by
+  induction e with
+  | const m c => exact ⟨_, ReflTrans.refl _, rfl⟩
+  | op m o ty => exact ⟨_, ReflTrans.refl _, rfl⟩
+  | bvar m i => exact ⟨_, ReflTrans.refl _, rfl⟩
+  | fvar m name ty =>
+    simp only [LExpr.substFvar]
+    by_cases h : name == x
+    · -- name = x, substFvar returns v
+      simp [h]
+      have hname : name = x := by exact beq_iff_eq.mp h  -- or use eq_of_beq
+      exact ⟨v, ReflTrans.step _ _ _ (Step.expand_fvar name v (hname ▸ hrf)) (ReflTrans.refl _), rfl⟩
+    · -- name ≠ x, substFvar returns e
+      simp [h]
+      exact ⟨_, ReflTrans.refl _, rfl⟩
+  | abs m name ty body ih =>
+    simp only [LExpr.substFvar]
+    obtain ⟨body', hstep, heq⟩ := ih
+    exact ⟨.abs m name ty body', StepStar_abs_reduce name ty m hstep,
+           by simp [LExpr.eraseMetadata, LExpr.replaceMetadata]; exact heq⟩
+  | quant m qk name ty tr body ih_tr ih_body =>
+    simp only [LExpr.substFvar]
+    obtain ⟨tr', hstep_tr, heq_tr⟩ := ih_tr
+    obtain ⟨body', hstep_body, heq_body⟩ := ih_body
+    refine ⟨.quant m qk name ty tr' body', ?_, ?_⟩
+    · exact StepStar_trans (StepStar_quant_reduce_trigger qk name ty body m hstep_tr)
+                           (StepStar_quant_reduce_body qk name ty tr' m hstep_body)
+    · simp [LExpr.eraseMetadata, LExpr.replaceMetadata]; exact ⟨heq_tr, heq_body⟩
+  | app m e1 e2 ih1 ih2 =>
+    simp only [LExpr.substFvar]
+    obtain ⟨e1', hstep1, heq1⟩ := ih1
+    obtain ⟨e2', hstep2, heq2⟩ := ih2
+    refine ⟨.app m e1' e2', ?_, ?_⟩
+    · exact StepStar_trans (StepStar_reduce_1 e2 m hstep1)
+                           (StepStar_reduce_2_eager e1' m hstep2)
+    · simp [LExpr.eraseMetadata, LExpr.replaceMetadata]; exact ⟨heq1, heq2⟩
+  | ite m c t f ih_c ih_t ih_f =>
+    simp only [LExpr.substFvar]
+    obtain ⟨c', hstep_c, heq_c⟩ := ih_c
+    obtain ⟨t', hstep_t, heq_t⟩ := ih_t
+    obtain ⟨f', hstep_f, heq_f⟩ := ih_f
+    refine ⟨.ite m c' t' f', ?_, ?_⟩
+    · exact StepStar_trans (StepStar_ite_reduce_cond t f m hstep_c)
+            (StepStar_trans (StepStar_ite_reduce_then_branch c' f m hstep_t)
+                            (StepStar_ite_reduce_else_branch c' t' m hstep_f))
+    · simp [LExpr.eraseMetadata, LExpr.replaceMetadata]; exact ⟨heq_c, heq_t, heq_f⟩
+  | eq m e1 e2 ih1 ih2 =>
+    simp only [LExpr.substFvar]
+    obtain ⟨e1', hstep1, heq1⟩ := ih1
+    obtain ⟨e2', hstep2, heq2⟩ := ih2
+    refine ⟨.eq m e1' e2', ?_, ?_⟩
+    · exact StepStar_trans (StepStar_eq_reduce_lhs e2 m hstep1)
+                           (StepStar_eq_reduce_rhs_eager e1' m hstep2)
+    · simp [LExpr.eraseMetadata, LExpr.replaceMetadata]; exact ⟨heq1, heq2⟩
+```
+
+Hmm, I'm not sure about the `simp [LExpr.eraseMetadata, LExpr.replaceMetadata]` parts. Let me think about what the goal looks like after the refine.
+
+For the `app` case, after `refine ⟨.app m e1' e2', ?_, ?_⟩`, the second goal would be:
+```
+(.app m e1' e2').eraseMetadata = (LExpr.substFvar (.app m e1 e2) x v).eraseMetadata
+```
+
+Which is:
+```
+(.app m e1' e2').eraseMetadata = (.app m (LExpr.substFvar e1 x v) (LExpr.substFvar e2 x v)).eraseMetadata
+```
+
+Unfolding eraseMetadata:
+```
+.app () e1'.eraseMetadata e2'.eraseMetadata = .app () (LExpr.substFvar e1 x v).eraseMetadata (LExpr.substFvar e2 x v).eraseMetadata
+```
+
+Which follows from `heq1 : e1'.eraseMetadata = (LExpr.substFvar e1 x v).eraseMetadata` and `heq2 : e2'.eraseMetadata = (LExpr.substFvar e2 x v).eraseMetadata`.
+
+So I need `congr` or `simp` to handle this. Let me try `simp [LExpr.eraseMetadata, LExpr.replaceMetadata, heq1, heq2]` or just `congr 1 <;> assumption`.
+
+Actually, `eraseMetadata` is defined as `LExpr.replaceMetadata e (λ_ => ())`. And `replaceMetadata` for `.app m e1 e2` is:
+```
+| .app m e1 e2 =>
+    let e1 := replaceMetadata e1 f
+    let e2 := replaceMetadata e2 f
+    .app (f m) e1 e2
+```
+
+So `(.app m e1' e2').eraseMetadata = .app () e1'.eraseMetadata e2'.eraseMetadata`.
+
+And `(LExpr.substFvar (.app m e1 e2) x v).eraseMetadata = (.app m (substFvar e1 x v) (substFvar e2 x v)).eraseMetadata = .app () (substFvar e1 x v).eraseMetadata (substFvar e2 x v).eraseMetadata`.
+
+So the goal becomes:
+```
+.app () e1'.eraseMetadata e2'.eraseMetadata = .app () (substFvar e1 x v).eraseMetadata (substFvar e2 x v).eraseMetadata
+```
+
+Which is `congr 1` + the two IH equalities.
+
+Let me try using `simp [LExpr.eraseMetadata, LExpr.replaceMetadata]` to unfold, then `exact ⟨heq1, heq2⟩` or `constructor <;> assumption`.
+
+Actually, I think the cleanest approach is:
+```
+· simp only [LExpr.eraseMetadata, LExpr.replaceMetadata]; constructor <;> assumption
+```
+
+Or maybe just `congr 1 <;> assumption` after unfolding.
+
+Hmm, let me think about this differently. Maybe I should use the existing `eraseMetadata_app` lemma:
+```
+private theorem eraseMetadata_app {T : LExprParamsT}
+    (m : T.base.Metadata) (e1 e2 : LExpr T) :
+    (LExpr.app m e1 e2).eraseMetadata = .app () e1.eraseMetadata e2.eraseMetadata
+```
+
+So:
+```
+(.app m e1' e2').eraseMetadata = .app () e1'.eraseMetadata e2'.eraseMetadata  -- by eraseMetadata_app
+(substFvar (.app m e1 e2) x v).eraseMetadata 
+  = (.app m (substFvar e1 x v) (substFvar e2 x v)).eraseMetadata  -- by substFvar def
+  = .app () (substFvar e1 x v).eraseMetadata (substFvar e2 x v).eraseMetadata  -- by eraseMetadata_app
+```
+
+So the goal becomes:
+```
+.app () e1'.eraseMetadata e2'.eraseMetadata = .app () (substFvar e1 x v).eraseMetadata (substFvar e2 x v).eraseMetadata
+```
+
+Which is `congr 1` + the two IH equalities.
+
+Let me try:
+```
+· rw [eraseMetadata_app, eraseMetadata_app, heq1, heq2]
+```
+
+Wait, but `substFvar (.app m e1 e2) x v` needs to be unfolded first. Let me try:
+```
+· simp only [LExpr.substFvar, eraseMetadata_app, heq1, heq2]
+```
+
+Actually, I think the simplest approach is to just use `simp` with the right lemmas. But I'm not sure what lemmas are available for `eraseMetadata` of each constructor.
+
+Let me look at what `eraseMetadata_app` etc. look like... They're defined as `private theorem` in the file. So they should be accessible within the same section/namespace.
+
+Actually, looking at the code more carefully, these are defined as `private theorem` within the `Lambda` namespace. And `substFvar_StepStar` is also in the `Lambda` namespace (it's defined after the `Step` inductive). So they should be accessible.
+
+Let me try a different approach. Instead of trying to be clever with simp, let me just use `congr` and `exact`:
+
+For the app case:
+```
+· -- eraseMetadata goal
+  show (.app m e1' e2').eraseMetadata = (LExpr.substFvar (.app m e1 e2) x v).eraseMetadata
+  rw [show LExpr.substFvar (.app m e1 e2) x v = .app m (LExpr.substFvar e1 x v) (LExpr.substFvar e2 x v) from rfl]
+  simp only [eraseMetadata_app]
+  exact ⟨heq1, heq2⟩  -- or congr 1 <;> assumption
+```
+
+Hmm, `exact ⟨heq1, heq2⟩` won't work because the goal is an equality of `.app` terms, not a conjunction. Let me use `congr 1`:
+
+```
+  simp only [eraseMetadata_app]
+  congr 1 <;> assumption
+```
+
+Wait, `congr 1` on `.app () a b = .app () c d` should give two goals: `a = c` and `b = d`. But actually `LExpr.app` takes 3 arguments (metadata, e1, e2), so `congr 1` might not work as expected.
+
+Let me think... `.app () e1'.eraseMetadata e2'.eraseMetadata = .app () (substFvar e1 x v).eraseMetadata (substFvar e2 x v).eraseMetadata`. This is an equality of `LExpr` values. The `LExpr.app` constructor takes `m`, `fn`, `e` as arguments. So `congr` should work.
+
+Actually, I think the cleanest approach is:
+```
+  simp only [LExpr.substFvar, eraseMetadata_app, heq1, heq2]
+```
+
+This should:
+1. Unfold `substFvar` on `.app` to get `.app m (substFvar e1 x v) (substFvar e2 x v)`
+2. Apply `eraseMetadata_app` to both sides
+3. Rewrite with `heq1` and `heq2`
+
+Let me try this approach for all cases.
+
+Actually, I realize I should just try writing the proof and use `lean_diagnostic_messages` to check. Let me write a first attempt.
+
+Wait, but I can't use lean-mcp tools directly - the instructions say I have them but let me check if they're actually available as tools...
+
+Looking at the tool list, I don't see lean-mcp tools like `lean_goal`, `lean_diagnostic_messages`, etc. I only have the standard tools (code, execute_bash, fs_read, fs_write, etc.). So I'll need to use `execute_bash` to run lake build or similar.
+
+Actually, the instructions say "Available lean-mcp tools (call directly, not via shell)". But I don't see them in my tool list. Let me just use `execute_bash` with `lake build` as a fallback.
+
+Let me check if lake is available:
+
+[38;5;244m - Completed in 0.55s[0m
+[38;5;12m[1m [1.2][0m[0m
+[?25l[0m[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata && cat lean-toolchain && cat lakefile.toml | head -20[0m[38;5;244m (using tool: shell)[0m
+Purpose: Check Lean toolchain and lakefile
+
+leanprover/lean4:v4.27.0
+name = "Strata"
+version = "0.1.0"
+defaultTargets = ["Strata", "strata", "StrataMain", "StrataVerify", "StrataToCBMC", "StrataCoreToGoto"]
+testDriver = "StrataTest"
+
+[[require]]
+name = "plausible"
+git = "https://github.com/leanprover-community/plausible.git"
+rev = "bump_to_v4.27.0"
+
+[[lean_lib]]
+name = "Strata"
+
+[[lean_exe]]
+name = "strata"
+root = "StrataMain"
+
+[[lean_lib]]
+name = "StrataExamples"
+globs = ["Examples.Lean.+"]
+[38;5;244m - Completed in 0.17s[0m
+
+[?25l[0m[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata && grep -n "lean_lib" lakefile.toml[0m[38;5;244m (using tool: shell)[0m
+Purpose: Check what modules are defined
+
+11:[[lean_lib]]
+18:[[lean_lib]]
+22:[[lean_lib]]
+[38;5;244m - Completed in 0.16s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m./lakefile.toml[0m, from line [38;5;141m11[0m to [38;5;141m30[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m275 bytes[0m from ./lakefile.toml
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Problem.lean is a standalone file, not part of the Strata library. Let me check if there's a way to build it. Looking at the file, it imports `Lean.Elab.Term`, `Lean.Data.Position`, and `Std.Data.HashMap.Lemmas`. It doesn't import any Strata modules - it's self-contained.
+
+I need to figure out how to check if my proof compiles. Let me see if Problem.lean is registered as a module in lakefile.toml... It's not. So I might need to add it or use `lake env lean Problem.lean` to check.
+
+Actually, let me just try `lake env lean Problem.lean` to see if it works.
+
+But first, let me write the proof. I'll focus on `substFvar_StepStar`.
+
+Let me think about the proof structure more carefully. The key issue is that `eraseMetadata` is defined via `replaceMetadata`, and I need to show that the eraseMetadata of the StepStar-reachable expression equals the eraseMetadata of the substFvar result.
+
+For each constructor, I need:
+1. The StepStar sequence (using lifting lemmas)
+2. The eraseMetadata equality (using the fact that eraseMetadata distributes over constructors)
+
+For the eraseMetadata equality, I think the cleanest approach is to use `simp` with `LExpr.eraseMetadata` and `LExpr.replaceMetadata` unfolded, plus the IH equalities.
+
+Actually, let me look at what `eraseMetadata` unfolds to for each constructor:
+
+```
+def eraseMetadata {T : LExprParamsT} (e : LExpr T) : LExpr ⟨⟨Unit, T.base.IDMeta⟩, T.TypeType⟩ := LExpr.replaceMetadata e (λ_ =>())
+```
+
+And `replaceMetadata`:
+```
+def replaceMetadata {T : LExprParamsT} (e : LExpr T) (f : T.base.Metadata → NewMetadata) : LExpr ⟨⟨NewMetadata, T.base.IDMeta⟩, T.TypeType⟩ :=
+  match e with
+  | .const m c => .const (f m) c
+  | .op m o uty => .op (f m) o uty
+  | .bvar m b => .bvar (f m) b
+  | .fvar m x uty => .fvar (f m) x uty
+  | .app m e1 e2 => .app (f m) (replaceMetadata e1 f) (replaceMetadata e2 f)
+  | .abs m name uty e => .abs (f m) name uty (replaceMetadata e f)
+  | .quant m qk name argTy tr e => .quant (f m) qk name argTy (replaceMetadata tr f) (replaceMetadata e f)
+  | .ite m c t f_expr => .ite (f m) (replaceMetadata c f) (replaceMetadata t f) (replaceMetadata f_expr f)
+  | .eq m e1 e2 => .eq (f m) (replaceMetadata e1 f) (replaceMetadata e2 f)
+```
+
+So `eraseMetadata (.app m e1 e2) = .app () (eraseMetadata e1) (eraseMetadata e2)`.
+
+And `substFvar (.app m e1 e2) x v = .app m (substFvar e1 x v) (substFvar e2 x v)`.
+
+So `eraseMetadata (substFvar (.app m e1 e2) x v) = eraseMetadata (.app m (substFvar e1 x v) (substFvar e2 x v)) = .app () (eraseMetadata (substFvar e1 x v)) (eraseMetadata (substFvar e2 x v))`.
+
+The goal after providing the witness `.app m e1' e2'` is:
+```
+(.app m e1' e2').eraseMetadata = (substFvar (.app m e1 e2) x v).eraseMetadata
+```
+
+Which unfolds to:
+```
+.app () e1'.eraseMetadata e2'.eraseMetadata = .app () (substFvar e1 x v).eraseMetadata (substFvar e2 x v).eraseMetadata
+```
+
+This is an equality of `LExpr` values with the `.app` constructor. I can use `congr` to split it into component equalities, or I can use `simp` to unfold and rewrite.
+
+Let me try a more direct approach. Instead of using `simp`, I'll use `show` to make the goal explicit, then use `congr` or direct rewriting.
+
+Actually, the simplest approach might be to define a helper that says `eraseMetadata` distributes over each constructor. We already have `eraseMetadata_app`, `eraseMetadata_ite`, `eraseMetadata_eq`. Let me check if there are similar ones for `abs` and `quant`...
+
+Looking at the file, I see:
+- `eraseMetadata_ite`
+- `eraseMetadata_app`
+- `eraseMetadata_eq`
+
+But not for `abs`, `quant`, `const`, `op`, `bvar`, `fvar`. I might need to add those or just unfold manually.
+
+Actually, for `const`, `op`, `bvar`, the substFvar returns the expression unchanged, so the eraseMetadata equality is trivially `rfl`.
+
+For `fvar`, I need to handle two cases (name == x or not).
+
+For `abs` and `quant`, I need the distributivity. Let me just unfold `eraseMetadata` and `replaceMetadata` in those cases.
+
+OK, let me just write the proof and try it. I'll use `simp only [LExpr.eraseMetadata, LExpr.replaceMetadata]` to unfold, and then use `congr` or `exact` with the IH.
+
+Actually, I just realized something. The `eraseMetadata` function changes the type parameter of `LExpr`. So `e.eraseMetadata` has type `LExpr ⟨⟨Unit, Tbase.IDMeta⟩, LMonoTy⟩` while `e` has type `LExpr Tbase.mono = LExpr ⟨Tbase, LMonoTy⟩`. The equality `e'.eraseMetadata = (substFvar e x v).eraseMetadata` is between two `LExpr ⟨⟨Unit, Tbase.IDMeta⟩, LMonoTy⟩` values.
+
+This should be fine for the proof. Let me write it.
+
+Let me also think about whether `simp only [LExpr.substFvar]` will unfold `substFvar` for each constructor. Looking at the definition:
+
+```
+@[expose] def substFvar [BEq T.IDMeta] (e : LExpr ⟨T, GenericTy⟩) (fr : T.Identifier) (to : LExpr ⟨T, GenericTy⟩)
+  : (LExpr ⟨T, GenericTy⟩) :=
+  match e with
+  | .const _ _ => e | .bvar _ _ => e | .op _ _ _ => e
+  | .fvar _ name _ => if name == fr then to else e
+  | .abs m name ty e' => .abs m name ty (substFvar e' fr to)
+  | .quant m qk name ty tr' e' => .quant m qk name ty (substFvar tr' fr to) (substFvar e' fr to)
+  | .app m fn e' => .app m (substFvar fn fr to) (substFvar e' fr to)
+  | .ite m c t e' => .ite m (substFvar c fr to) (substFvar t fr to) (substFvar e' fr to)
+  | .eq m e1 e2 => .eq m (substFvar e1 fr to) (substFvar e2 fr to)
+```
+
+After `induction e`, in each case, `simp only [LExpr.substFvar]` should unfold the match. But I'm not sure if `simp` can unfold `substFvar` when the argument is a specific constructor. Let me try `unfold LExpr.substFvar` instead.
+
+Actually, for the `const`, `op`, `bvar` cases, `substFvar` returns `e` unchanged. So the goal becomes `e.eraseMetadata = e.eraseMetadata`, which is `rfl`. I don't even need to unfold.
+
+Wait, but `substFvar (.const m c) x v` might not reduce to `.const m c` automatically. Let me check... The definition says `| .const _ _ => e`, where `e` is the input. So `substFvar (.const m c) x v = .const m c`. This should be definitional.
+
+OK let me just write the proof. I'll be conservative and use `unfold` where needed.
+
+Here's my plan:
+
+```lean
+private theorem substFvar_StepStar
+    {Tbase : LExprParams} [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
+    (F : @Factory Tbase) (rf : Env Tbase)
+    (e : LExpr Tbase.mono) (x : Tbase.Identifier) (v : LExpr Tbase.mono)
+    (hrf : rf x = some v) :
+    ∃ e', StepStar F rf e e' ∧
+      e'.eraseMetadata = (LExpr.substFvar e x v).eraseMetadata := by
+  induction e with
+  | const m c =>
+    exact ⟨_, ReflTrans.refl _, rfl⟩
+  | op m o ty =>
+    exact ⟨_, ReflTrans.refl _, rfl⟩
+  | bvar m i =>
+    exact ⟨_, ReflTrans.refl _, rfl⟩
+  | fvar m name ty =>
+    simp only [LExpr.substFvar]
+    split
+    · -- name == x
+      exact ⟨v, ReflTrans.step _ _ _ (Step.expand_fvar name v (by have := beq_iff_eq.mp ‹_›; subst this; exact hrf)) (ReflTrans.refl _), rfl⟩
+    · -- name ≠ x
+      exact ⟨_, ReflTrans.refl _, rfl⟩
+  | abs m name ty body ih =>
+    obtain ⟨body', hstep, heq⟩ := ih
+    refine ⟨.abs m name ty body', StepStar_abs_reduce name ty m hstep, ?_⟩
+    simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+    congr 1
+    exact heq
+  | quant m qk name ty tr body ih_tr ih_body =>
+    obtain ⟨tr', hstep_tr, heq_tr⟩ := ih_tr
+    obtain ⟨body', hstep_body, heq_body⟩ := ih_body
+    refine ⟨.quant m qk name ty tr' body',
+            StepStar_trans (StepStar_quant_reduce_trigger qk name ty body m hstep_tr)
+                           (StepStar_quant_reduce_body qk name ty tr' m hstep_body), ?_⟩
+    simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+    constructor <;> assumption
+  | app m e1 e2 ih1 ih2 =>
+    obtain ⟨e1', hstep1, heq1⟩ := ih1
+    obtain ⟨e2', hstep2, heq2⟩ := ih2
+    refine ⟨.app m e1' e2',
+            StepStar_trans (StepStar_reduce_1 e2 m hstep1)
+                           (StepStar_reduce_2_eager e1' m hstep2), ?_⟩
+    simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+    constructor <;> assumption
+  | ite m c t f ih_c ih_t ih_f =>
+    obtain ⟨c', hstep_c, heq_c⟩ := ih_c
+    obtain ⟨t', hstep_t, heq_t⟩ := ih_t
+    obtain ⟨f', hstep_f, heq_f⟩ := ih_f
+    refine ⟨.ite m c' t' f',
+            StepStar_trans (StepStar_ite_reduce_cond t f m hstep_c)
+            (StepStar_trans (StepStar_ite_reduce_then_branch c' f m hstep_t)
+                            (StepStar_ite_reduce_else_branch c' t' m hstep_f)), ?_⟩
+    simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+    exact ⟨heq_c, heq_t, heq_f⟩
+  | eq m e1 e2 ih1 ih2 =>
+    obtain ⟨e1', hstep1, heq1⟩ := ih1
+    obtain ⟨e2', hstep2, heq2⟩ := ih2
+    refine ⟨.eq m e1' e2',
+            StepStar_trans (StepStar_eq_reduce_lhs e2 m hstep1)
+                           (StepStar_eq_reduce_rhs_eager e1' m hstep2), ?_⟩
+    simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+    constructor <;> assumption
+```
+
+Wait, I'm worried about the `simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]` + `congr 1` / `constructor` approach. The issue is that after `simp`, the goal might not be in the right form for `congr` or `constructor`.
+
+Let me think about what the goal looks like for the `abs` case:
+
+After `refine ⟨.abs m name ty body', StepStar_abs_reduce name ty m hstep, ?_⟩`:
+```
+(.abs m name ty body').eraseMetadata = (LExpr.substFvar (.abs m✝ name✝ ty✝ body) x v).eraseMetadata
+```
+
+Wait, I'm confused about the variable names. In the `abs` case of the induction, the expression is `.abs m name ty body`. But `name` is also used as the binder name in the abs. Let me be more careful.
+
+Actually, in the `induction e with | abs m name ty body ih =>` case, `m`, `name`, `ty`, `body` are the components of the `.abs` constructor. The `name` here is the pretty name (a String), not the identifier `x`.
+
+So the goal after `refine` is:
+```
+(.abs m name ty body').eraseMetadata = (LExpr.substFvar (.abs m name ty body) x v).eraseMetadata
+```
+
+Now, `LExpr.substFvar (.abs m name ty body) x v = .abs m name ty (LExpr.substFvar body x v)` by definition.
+
+And `(.abs m name ty body').eraseMetadata = .abs () name ty body'.eraseMetadata` by definition of eraseMetadata.
+
+And `(.abs m name ty (LExpr.substFvar body x v)).eraseMetadata = .abs () name ty (LExpr.substFvar body x v).eraseMetadata`.
+
+So the goal becomes:
+```
+.abs () name ty body'.eraseMetadata = .abs () name ty (LExpr.substFvar body x v).eraseMetadata
+```
+
+Which follows from `heq : body'.eraseMetadata = (LExpr.substFvar body x v).eraseMetadata`.
+
+So `congr 1; exact heq` should work after unfolding.
+
+But will `simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]` actually unfold everything correctly? I'm not sure. Let me try a different approach:
+
+```
+· -- eraseMetadata goal for abs
+  show (.abs m name ty body').eraseMetadata = (LExpr.substFvar (.abs m name ty body) x v).eraseMetadata
+  simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata, heq]
+```
+
+Or maybe just:
+```
+  simp only [LExpr.eraseMetadata, LExpr.replaceMetadata, LExpr.substFvar, heq]
+```
+
+I think `simp` should be able to handle this if it can unfold `substFvar` on `.abs` and `eraseMetadata`/`replaceMetadata` on `.abs`.
+
+Actually, I just realized that `eraseMetadata` is defined as `LExpr.replaceMetadata e (λ_ => ())`, so `simp only [LExpr.eraseMetadata]` would unfold it to `LExpr.replaceMetadata e (λ_ => ())`, and then `simp only [LExpr.replaceMetadata]` would unfold the match. But `simp` might not unfold recursive definitions well.
+
+Let me try a different approach. Instead of using `simp`, I'll use `unfold` and `congr`:
+
+```
+  unfold LExpr.substFvar
+  unfold LExpr.eraseMetadata LExpr.replaceMetadata
+  congr 1
+  exact heq
+```
+
+Hmm, but `unfold` might not work well with recursive definitions either.
+
+OK, let me just try the proof and see what happens. I'll write it, save it, and try to build.
+
+Actually, let me think about this more carefully. The issue is that `eraseMetadata` is not a simple `simp` lemma - it's a recursive function. So `simp only [LExpr.eraseMetadata]` might not unfold it.
+
+But we have the helper lemmas `eraseMetadata_app`, `eraseMetadata_ite`, `eraseMetadata_eq`. Let me check if there are similar ones for `abs` and `quant`...
+
+Looking at the file, I only see:
+- `eraseMetadata_ite`
+- `eraseMetadata_app`
+- `eraseMetadata_eq`
+
+I don't see ones for `abs`, `quant`, `const`, `op`, `bvar`, `fvar`. So I might need to add them or prove the equalities inline.
+
+Actually, for the `abs` case, I can just use `show` to make the goal explicit and then use `congr`:
+
+```
+  show (.abs m name ty body').eraseMetadata = (.abs m name ty (LExpr.substFvar body x v)).eraseMetadata
+  -- Both sides unfold to .abs () name ty (_.eraseMetadata)
+  -- So this is congr + heq
+```
+
+But I need to first show that `LExpr.substFvar (.abs m name ty body) x v = .abs m name ty (LExpr.substFvar body x v)`. This is definitional, so `rfl` or `show` should handle it.
+
+Let me try yet another approach. I'll define the eraseMetadata equality as a `have` and then use it:
+
+```
+  have h1 : (.abs m name ty body').eraseMetadata = 
+             LExpr.abs () name ty body'.eraseMetadata := by
+    simp [LExpr.eraseMetadata, LExpr.replaceMetadata]
+  have h2 : (LExpr.substFvar (.abs m name ty body) x v).eraseMetadata = 
+             LExpr.abs () name ty (LExpr.substFvar body x v).eraseMetadata := by
+    simp [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+  rw [h1, h2, heq]
+```
+
+This is verbose but should work. But I'm still not sure if `simp` can unfold these recursive definitions.
+
+OK, let me just try the simplest possible approach and iterate. Let me write the proof with `sorry` for the eraseMetadata parts and see if the StepStar parts compile. Then I'll fill in the eraseMetadata proofs.
+
+Actually, you know what, let me just try `grind` for the eraseMetadata goals. `grind` is supposed to be good at equational reasoning.
+
+Let me write the proof:
+
+```lean
+  induction e with
+  | const | op | bvar => exact ⟨_, ReflTrans.refl _, rfl⟩
+  | fvar m name ty =>
+    simp only [LExpr.substFvar]
+    split
+    · exact ⟨v, ReflTrans.step _ _ _ (Step.expand_fvar name v (by have := beq_iff_eq.mp ‹_›; subst this; exact hrf)) (ReflTrans.refl _), rfl⟩
+    · exact ⟨_, ReflTrans.refl _, rfl⟩
+  | abs m name ty body ih =>
+    obtain ⟨body', hstep, heq⟩ := ih
+    exact ⟨.abs m name ty body', StepStar_abs_reduce name ty m hstep, by simp [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata, heq]⟩
+  ...
+```
+
+Hmm, I'm going in circles. Let me just write the full proof, save it, and try to build. If it doesn't compile, I'll iterate.
+
+One more thought: for the `fvar` case with `name == x`, I need to show `rf name = some v`. I have `hrf : rf x = some v` and `name == x = true`. With `DecidableEq`, `beq_iff_eq` gives `name = x`. Then `rf name = rf x = some v`.
+
+But wait, `name == x` uses `BEq` on `Tbase.Identifier = Lambda.Identifier Tbase.IDMeta`. We have `DecidableEq Tbase.IDMeta`, which gives `DecidableEq (Identifier Tbase.IDMeta)`, which gives `BEq (Identifier Tbase.IDMeta)` and `LawfulBEq (Identifier Tbase.IDMeta)`.
+
+With `LawfulBEq`, `beq_iff_eq` gives `name == x = true ↔ name = x`.
+
+But in the proof, after `split` on `if name == x`, the hypothesis might be `name == x = true` or `¬(name == x = true)`. Let me use `rename_i h` to get the hypothesis.
+
+Actually, `split` on `if name == x then v else .fvar m name ty` should give two goals:
+1. With hypothesis `name == x = true` (or `h : name == x = true`)
+2. With hypothesis `¬(name == x = true)` (or `h : ¬(name == x = true)`)
+
+In goal 1, I need to show `∃ e', StepStar F rf (.fvar m name ty) e' ∧ e'.eraseMetadata = v.eraseMetadata`.
+In goal 2, I need to show `∃ e', StepStar F rf (.fvar m name ty) e' ∧ e'.eraseMetadata = (.fvar m name ty).eraseMetadata`.
+
+For goal 1: Use `expand_fvar`. Need `rf name = some v`. From `h : name == x = true`, get `name = x` via `beq_iff_eq.mp h`. Then `rf name = rf x = some v`.
+
+For goal 2: Reflexive.
+
+Let me write this more carefully:
+
+```lean
+  | fvar m name ty =>
+    simp only [LExpr.substFvar]
+    split
+    case isTrue h =>
+      have hname : name = x := beq_iff_eq.mp h
+      subst hname
+      exact ⟨v, ReflTrans.step _ _ _ (Step.expand_fvar x v hrf) (ReflTrans.refl _), rfl⟩
+    case isFalse h =>
+      exact ⟨_, ReflTrans.refl _, rfl⟩
+```
+
+Wait, `split` on an `if` might use `case isTrue` / `case isFalse` or `case pos` / `case neg` depending on the Lean version. Let me just use `·` for the two branches.
+
+Actually, looking at the `if` more carefully: `if name == x then to else e`. The `BEq` comparison `name == x` returns a `Bool`, not a `Prop`. So `split` on `if (name == x)` should give:
+- Case `name == x = true`
+- Case `name == x = false`
+
+Or maybe it uses `decide` under the hood... Let me just use `by_cases h : name == x` instead of `split`.
+
+Hmm, `by_cases` works on `Prop`, not `Bool`. So `by_cases h : name == x = true` or `by_cases h : (name == x) = true`.
+
+Actually, in Lean 4, `if b then ... else ...` where `b : Bool` is sugar for `if b = true then ... else ...`. So `split` should work and give hypotheses about `name == x = true` or `¬(name == x = true)`.
+
+Let me just try it. Here's my full proof attempt:
+
+[38;5;244m - Completed in 0.55s[0m
+[38;5;12m[1m [1.3][0m[0m
+[?25l[0m[38;5;141m> [0mNow let me write the proof for [38;5;10msubstFvar_StepStar[0m. Let me first check the goal state at the sorry line:[0m[0m
+[?25l[0m[0mReading file: [38;5;141m./Problem.lean[0m, from line [38;5;141m5745[0m to [38;5;141m5755[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m477 bytes[0m from ./Problem.lean
+[38;5;244m - Completed in 0.54s[0m
+[38;5;12m[1m [1.4][0m[0m
+[?25l[0m[38;5;141m> [0mNow let me write the proof. The strategy is structural induction on [38;5;10me[0m, using the lifting lemmas for each constructor.[0m[0m
+[?25l[0m[0mI'll modify the following file: [38;5;141mProblem.lean[0m[38;5;244m (using tool: write)[0m
+Purpose: Write proof for substFvar_StepStar by structural induction on e
+
+[49m[39m  5745, 5745[0m:[39m[49m private theorem substFvar_StepStar
+[0m[49m[39m  5746, 5746[0m:[39m[49m     {Tbase : LExprParams} [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
+[0m[49m[39m  5747, 5747[0m:[39m[49m     (F : @Factory Tbase) (rf : Env Tbase)
+[0m[49m[39m  5748, 5748[0m:[39m[49m     (e : LExpr Tbase.mono) (x : Tbase.Identifier) (v : LExpr Tbase.mono)
+[0m[49m[39m  5749, 5749[0m:[39m[49m     (hrf : rf x = some v) :
+[0m[49m[39m  5750, 5750[0m:[39m[49m     ∃ e', StepStar F rf e e' ∧
+[0m[49m[39m  5751, 5751[0m:[39m[49m       e'.eraseMetadata = (LExpr.substFvar e x v).eraseMetadata := by
+[0m[49m[38;5;9m- 5752      [0m:[38;5;9m[49m   sorry
+[0m[49m[38;5;10m+       5752[0m:[38;5;10m[49m   induction e with
+[0m[49m[38;5;10m+       5753[0m:[38;5;10m[49m   | const | op | bvar => exact ⟨_, ReflTrans.refl _, rfl⟩
+[0m[49m[38;5;10m+       5754[0m:[38;5;10m[49m   | fvar m name ty =>
+[0m[49m[38;5;10m+       5755[0m:[38;5;10m[49m     simp only [LExpr.substFvar]
+[0m[49m[38;5;10m+       5756[0m:[38;5;10m[49m     split
+[0m[49m[38;5;10m+       5757[0m:[38;5;10m[49m     · rename_i h
+[0m[49m[38;5;10m+       5758[0m:[38;5;10m[49m       have hname : name = x := by rwa [beq_iff_eq] at h
+[0m[49m[38;5;10m+       5759[0m:[38;5;10m[49m       exact ⟨v, ReflTrans.step _ _ _ (Step.expand_fvar name v (hname ▸ hrf)) (ReflTrans.refl _), rfl⟩
+[0m[49m[38;5;10m+       5760[0m:[38;5;10m[49m     · exact ⟨_, ReflTrans.refl _, rfl⟩
+[0m[49m[38;5;10m+       5761[0m:[38;5;10m[49m   | abs m name ty body ih =>
+[0m[49m[38;5;10m+       5762[0m:[38;5;10m[49m     obtain ⟨body', hstep, heq⟩ := ih
+[0m[49m[38;5;10m+       5763[0m:[38;5;10m[49m     refine ⟨.abs m name ty body', StepStar_abs_reduce name ty m hstep, ?_⟩
+[0m[49m[38;5;10m+       5764[0m:[38;5;10m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata, heq]
+[0m[49m[38;5;10m+       5765[0m:[38;5;10m[49m   | quant m qk name ty tr body ih_tr ih_body =>
+[0m[49m[38;5;10m+       5766[0m:[38;5;10m[49m     obtain ⟨tr', hstep_tr, heq_tr⟩ := ih_tr
+[0m[49m[38;5;10m+       5767[0m:[38;5;10m[49m     obtain ⟨body', hstep_body, heq_body⟩ := ih_body
+[0m[49m[38;5;10m+       5768[0m:[38;5;10m[49m     refine ⟨.quant m qk name ty tr' body',
+[0m[49m[38;5;10m+       5769[0m:[38;5;10m[49m             StepStar_trans (StepStar_quant_reduce_trigger qk name ty body m hstep_tr)
+[0m[49m[38;5;10m+       5770[0m:[38;5;10m[49m                            (StepStar_quant_reduce_body qk name ty tr' m hstep_body), ?_⟩
+[0m[49m[38;5;10m+       5771[0m:[38;5;10m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata, heq_tr, heq_body]
+[0m[49m[38;5;10m+       5772[0m:[38;5;10m[49m   | app m e1 e2 ih1 ih2 =>
+[0m[49m[38;5;10m+       5773[0m:[38;5;10m[49m     obtain ⟨e1', hstep1, heq1⟩ := ih1
+[0m[49m[38;5;10m+       5774[0m:[38;5;10m[49m     obtain ⟨e2', hstep2, heq2⟩ := ih2
+[0m[49m[38;5;10m+       5775[0m:[38;5;10m[49m     refine ⟨.app m e1' e2',
+[0m[49m[38;5;10m+       5776[0m:[38;5;10m[49m             StepStar_trans (StepStar_reduce_1 e2 m hstep1)
+[0m[49m[38;5;10m+       5777[0m:[38;5;10m[49m                            (StepStar_reduce_2_eager e1' m hstep2), ?_⟩
+[0m[49m[38;5;10m+       5778[0m:[38;5;10m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata, heq1, heq2]
+[0m[49m[38;5;10m+       5779[0m:[38;5;10m[49m   | ite m c t f ih_c ih_t ih_f =>
+[0m[49m[38;5;10m+       5780[0m:[38;5;10m[49m     obtain ⟨c', hstep_c, heq_c⟩ := ih_c
+[0m[49m[38;5;10m+       5781[0m:[38;5;10m[49m     obtain ⟨t', hstep_t, heq_t⟩ := ih_t
+[0m[49m[38;5;10m+       5782[0m:[38;5;10m[49m     obtain ⟨f', hstep_f, heq_f⟩ := ih_f
+[0m[49m[38;5;10m+       5783[0m:[38;5;10m[49m     refine ⟨.ite m c' t' f',
+[0m[49m[38;5;10m+       5784[0m:[38;5;10m[49m             StepStar_trans (StepStar_ite_reduce_cond t f m hstep_c)
+[0m[49m[38;5;10m+       5785[0m:[38;5;10m[49m             (StepStar_trans (StepStar_ite_reduce_then_branch c' f m hstep_t)
+[0m[49m[38;5;10m+       5786[0m:[38;5;10m[49m                             (StepStar_ite_reduce_else_branch c' t' m hstep_f)), ?_⟩
+[0m[49m[38;5;10m+       5787[0m:[38;5;10m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata, heq_c, heq_t, heq_f]
+[0m[49m[38;5;10m+       5788[0m:[38;5;10m[49m   | eq m e1 e2 ih1 ih2 =>
+[0m[49m[38;5;10m+       5789[0m:[38;5;10m[49m     obtain ⟨e1', hstep1, heq1⟩ := ih1
+[0m[49m[38;5;10m+       5790[0m:[38;5;10m[49m     obtain ⟨e2', hstep2, heq2⟩ := ih2
+[0m[49m[38;5;10m+       5791[0m:[38;5;10m[49m     refine ⟨.eq m e1' e2',
+[0m[49m[38;5;10m+       5792[0m:[38;5;10m[49m             StepStar_trans (StepStar_eq_reduce_lhs e2 m hstep1)
+[0m[49m[38;5;10m+       5793[0m:[38;5;10m[49m                            (StepStar_eq_reduce_rhs_eager e1' m hstep2), ?_⟩
+[0m[49m[38;5;10m+       5794[0m:[38;5;10m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata, heq1, heq2]
+[0m[K
+Updating: [38;5;141mProblem.lean[0m
+[38;5;244m - Completed in 0.63s[0m
+[38;5;12m[1m [1.5][0m[0m
+[?25l[0m[38;5;141m> [0mNow let me try to build and check for errors:[0m[0m
+[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata && timeout 300 lake env lean Problem.lean 2>&1 | head -80[0m[38;5;244m (using tool: shell)[0m
+Purpose: Build Problem.lean to check for errors
+
+Problem.lean:5761:26: error: unsolved goals
+case abs
+Tbase : LExprParams
+inst✝¹ : DecidableEq Tbase.Metadata
+inst✝ : DecidableEq Tbase.IDMeta
+F : Factory Tbase
+rf : Env Tbase
+x : Tbase.Identifier
+v : LExpr Tbase.mono
+hrf : rf x = some v
+m : Tbase.mono.base.Metadata
+name : String
+ty : Option Tbase.mono.TypeType
+body body' : LExpr Tbase.mono
+hstep : StepStar F rf body body'
+heq : body'.eraseMetadata = (body.substFvar x v).eraseMetadata
+⊢ LExpr.abs () name ty (body'.replaceMetadata fun x => ()) =
+    LExpr.abs () name ty ((body.substFvar x v).replaceMetadata fun x => ())
+Problem.lean:5765:45: error: unsolved goals
+case quant
+Tbase : LExprParams
+inst✝¹ : DecidableEq Tbase.Metadata
+inst✝ : DecidableEq Tbase.IDMeta
+F : Factory Tbase
+rf : Env Tbase
+x : Tbase.Identifier
+v : LExpr Tbase.mono
+hrf : rf x = some v
+m : Tbase.mono.base.Metadata
+qk : QuantifierKind
+name : String
+ty : Option Tbase.mono.TypeType
+tr body tr' : LExpr Tbase.mono
+hstep_tr : StepStar F rf tr tr'
+heq_tr : tr'.eraseMetadata = (tr.substFvar x v).eraseMetadata
+body' : LExpr Tbase.mono
+hstep_body : StepStar F rf body body'
+heq_body : body'.eraseMetadata = (body.substFvar x v).eraseMetadata
+⊢ LExpr.quant () qk name ty (tr'.replaceMetadata fun x => ()) (body'.replaceMetadata fun x => ()) =
+    LExpr.quant () qk name ty ((tr.substFvar x v).replaceMetadata fun x => ())
+      ((body.substFvar x v).replaceMetadata fun x => ())
+Problem.lean:5772:24: error: unsolved goals
+case app
+Tbase : LExprParams
+inst✝¹ : DecidableEq Tbase.Metadata
+inst✝ : DecidableEq Tbase.IDMeta
+F : Factory Tbase
+rf : Env Tbase
+x : Tbase.Identifier
+v : LExpr Tbase.mono
+hrf : rf x = some v
+m : Tbase.mono.base.Metadata
+e1 e2 e1' : LExpr Tbase.mono
+hstep1 : StepStar F rf e1 e1'
+heq1 : e1'.eraseMetadata = (e1.substFvar x v).eraseMetadata
+e2' : LExpr Tbase.mono
+hstep2 : StepStar F rf e2 e2'
+heq2 : e2'.eraseMetadata = (e2.substFvar x v).eraseMetadata
+⊢ LExpr.app () (e1'.replaceMetadata fun x => ()) (e2'.replaceMetadata fun x => ()) =
+    LExpr.app () ((e1.substFvar x v).replaceMetadata fun x => ()) ((e2.substFvar x v).replaceMetadata fun x => ())
+Problem.lean:5779:31: error: unsolved goals
+case ite
+Tbase : LExprParams
+inst✝¹ : DecidableEq Tbase.Metadata
+inst✝ : DecidableEq Tbase.IDMeta
+F : Factory Tbase
+rf : Env Tbase
+x : Tbase.Identifier
+v : LExpr Tbase.mono
+hrf : rf x = some v
+m : Tbase.mono.base.Metadata
+c t f c' : LExpr Tbase.mono
+hstep_c : StepStar F rf c c'
+heq_c : c'.eraseMetadata = (c.substFvar x v).eraseMetadata
+t' : LExpr Tbase.mono
+hstep_t : StepStar F rf t t'
+heq_t : t'.eraseMetadata = (t.substFvar x v).eraseMetadata
+f' : LExpr Tbase.mono
+hstep_f : StepStar F rf f f'
+heq_f : f'.eraseMetadata = (f.substFvar x v).eraseMetadata
+[38;5;244m - Completed in 16.286s[0m
+[38;5;12m[1m [1.6][0m[0m
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: The `simp` is unfolding `eraseMetadata` and `replaceMetadata` but not fully closing the goals. The remaining goals are of the form:
+
+For `abs`:
+```
+LExpr.abs () name ty (body'.replaceMetadata fun x => ()) =
+    LExpr.abs () name ty ((body.substFvar x v).replaceMetadata fun x => ())
+```
+
+This is just `congr 1` + the hypothesis `heq : body'.eraseMetadata = (body.substFvar x v).eraseMetadata`, where `eraseMetadata = replaceMetadata (fun _ => ())`.
+
+So `heq` is exactly `body'.replaceMetadata (fun _ => ()) = (body.substFvar x v).replaceMetadata (fun _ => ())`.
+
+The issue is that `simp` unfolded `eraseMetadata` to `replaceMetadata (fun x => ())` but didn't use `heq` because `heq` is stated in terms of `eraseMetadata`, not `replaceMetadata`.
+
+Let me try a different approach: instead of `simp`, use `congr 1` and then rewrite with `heq` after unfolding `eraseMetadata`.
+
+Actually, the simplest fix is to unfold `eraseMetadata` in `heq` first, then use `congr`:
+
+```
+    simp only [LExpr.eraseMetadata] at heq ⊢
+    simp only [LExpr.replaceMetadata]
+    congr 1
+    exact heq
+```
+
+Or even simpler:
+```
+    simp only [LExpr.eraseMetadata, LExpr.replaceMetadata]
+    congr 1
+    simp only [← LExpr.eraseMetadata]
+    exact heq
+```
+
+Wait, let me think about this differently. The goal after `simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]` is:
+
+```
+LExpr.abs () name ty (body'.replaceMetadata fun x => ()) =
+    LExpr.abs () name ty ((body.substFvar x v).replaceMetadata fun x => ())
+```
+
+And `heq : body'.eraseMetadata = (body.substFvar x v).eraseMetadata` which is `body'.replaceMetadata (fun _ => ()) = (body.substFvar x v).replaceMetadata (fun _ => ())`.
+
+But `simp` might have rewritten `heq` too, or it might not match because of the anonymous function syntax.
+
+Let me try:
+```
+    simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+    exact congr_arg (LExpr.abs () name ty) heq
+```
+
+Wait, `heq` is `body'.eraseMetadata = (body.substFvar x v).eraseMetadata`. After unfolding `eraseMetadata`, this becomes `body'.replaceMetadata (fun _ => ()) = (body.substFvar x v).replaceMetadata (fun _ => ())`. But the goal has `(fun x => ())` not `(fun _ => ())`. These should be definitionally equal.
+
+Actually, let me try a cleaner approach. Instead of unfolding `eraseMetadata` and `replaceMetadata`, let me just use `congr_arg`:
+
+For the `abs` case:
+```
+    refine ⟨.abs m name ty body', StepStar_abs_reduce name ty m hstep, ?_⟩
+    show (.abs m name ty body').eraseMetadata = (.abs m name ty (body.substFvar x v)).eraseMetadata
+    simp only [LExpr.eraseMetadata, LExpr.replaceMetadata]
+    exact congr_arg (LExpr.abs () name ty) (by simp only [← LExpr.replaceMetadata, ← LExpr.eraseMetadata]; exact heq)
+```
+
+This is getting complicated. Let me try a completely different approach. Let me add a helper lemma that says `eraseMetadata` is injective on the constructor arguments:
+
+Actually, the simplest approach is to just use `congr 1` after the simp:
+
+```
+    simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+    congr 1
+    -- goal: body'.replaceMetadata (fun x => ()) = (body.substFvar x v).replaceMetadata (fun x => ())
+    -- this is exactly heq after unfolding eraseMetadata
+    exact heq
+```
+
+Wait, but `heq` has type `body'.eraseMetadata = (body.substFvar x v).eraseMetadata`, which is `body'.replaceMetadata (fun _ => ()) = (body.substFvar x v).replaceMetadata (fun _ => ())`. The goal after `congr 1` would be `body'.replaceMetadata (fun x => ()) = (body.substFvar x v).replaceMetadata (fun x => ())`.
+
+The difference is `(fun _ => ())` vs `(fun x => ())`. These are definitionally equal (alpha-equivalent). So `exact heq` should work.
+
+Let me try this approach.
+
+Actually, I think the issue might be that `simp` already tried to use `heq` but couldn't because of the `replaceMetadata` vs `eraseMetadata` mismatch. Let me try without passing `heq` to `simp`:
+
+```
+    simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+    congr 1
+    exact heq
+```
+
+But wait, after `simp only [LExpr.eraseMetadata]`, `heq` might also get rewritten. Let me use `simp only [...] at ⊢` to only rewrite the goal:
+
+Actually, `simp only` without `at` defaults to `at ⊢`. So it shouldn't touch `heq`.
+
+Hmm, but the error message shows that after `simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata, heq]`, the goal is still unsolved. The `heq` was passed to `simp` but it couldn't use it because after unfolding `eraseMetadata` in the goal, the hypothesis `heq` (which still uses `eraseMetadata`) doesn't match.
+
+So the fix is:
+1. Unfold `eraseMetadata` and `replaceMetadata` in the goal
+2. Use `congr 1` to reduce to the component equalities
+3. For each component, unfold `eraseMetadata` in the hypothesis and use it
+
+Or more simply:
+1. Don't unfold `eraseMetadata` at all
+2. Use the fact that `(.abs m name ty body').eraseMetadata = .abs () name ty body'.eraseMetadata` (which is a definitional equality or can be proved by `rfl` after unfolding)
+3. Similarly for the RHS
+4. Then use `congr_arg` with `heq`
+
+Let me try:
+```
+    refine ⟨.abs m name ty body', StepStar_abs_reduce name ty m hstep, ?_⟩
+    change LExpr.abs () name ty body'.eraseMetadata = LExpr.abs () name ty (body.substFvar x v).eraseMetadata
+    exact congr_arg (LExpr.abs () name ty) heq
+```
+
+The `change` tactic should work if the two sides are definitionally equal. Let me check:
+- LHS: `(.abs m name ty body').eraseMetadata` = `(.abs m name ty body').replaceMetadata (fun _ => ())` = `.abs () name ty (body'.replaceMetadata (fun _ => ()))` = `.abs () name ty body'.eraseMetadata`
+- RHS: `(LExpr.substFvar (.abs m name ty body) x v).eraseMetadata` = `(.abs m name ty (body.substFvar x v)).eraseMetadata` = `.abs () name ty (body.substFvar x v).eraseMetadata`
+
+So the `change` should work. And then `congr_arg` with `heq` closes it.
+
+Let me try this approach for all cases.
+
+For `quant`:
+```
+    change LExpr.quant () qk name ty tr'.eraseMetadata body'.eraseMetadata = 
+           LExpr.quant () qk name ty (tr.substFvar x v).eraseMetadata (body.substFvar x v).eraseMetadata
+    congr 1 <;> assumption
+```
+
+For `app`:
+```
+    change LExpr.app () e1'.eraseMetadata e2'.eraseMetadata = 
+           LExpr.app () (e1.substFvar x v).eraseMetadata (e2.substFvar x v).eraseMetadata
+    congr 1 <;> assumption
+```
+
+For `ite`:
+```
+    change LExpr.ite () c'.eraseMetadata t'.eraseMetadata f'.eraseMetadata = 
+           LExpr.ite () (c.substFvar x v).eraseMetadata (t.substFvar x v).eraseMetadata (f.substFvar x v).eraseMetadata
+    congr 1 <;> assumption
+```
+
+For `eq`:
+```
+    change LExpr.eq () e1'.eraseMetadata e2'.eraseMetadata = 
+           LExpr.eq () (e1.substFvar x v).eraseMetadata (e2.substFvar x v).eraseMetadata
+    congr 1 <;> assumption
+```
+
+Actually, I'm not sure `change` will work because the definitional unfolding might be complex. Let me try `show` instead, or just use `simp` + `congr`.
+
+Actually, let me try the simplest possible approach: just use `congr 1` after the `simp` that partially unfolds things:
+
+```
+    simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+    congr 1
+    exact heq
+```
+
+The issue is whether `exact heq` works after `congr 1`. The goal after `congr 1` on:
+```
+LExpr.abs () name ty (body'.replaceMetadata fun x => ()) =
+    LExpr.abs () name ty ((body.substFvar x v).replaceMetadata fun x => ())
+```
+should be:
+```
+body'.replaceMetadata (fun x => ()) = (body.substFvar x v).replaceMetadata (fun x => ())
+```
+
+And `heq : body'.eraseMetadata = (body.substFvar x v).eraseMetadata` which unfolds to `body'.replaceMetadata (fun _ => ()) = (body.substFvar x v).replaceMetadata (fun _ => ())`.
+
+These should be definitionally equal (alpha-equivalent anonymous functions). So `exact heq` should work.
+
+Let me try this.
+
+[38;5;244m - Completed in 0.56s[0m
+[38;5;12m[1m [1.7][0m[0m
+[?25l[0m[38;5;141m> [0mThe [38;5;10msimp[0m unfolded [38;5;10meraseMetadata[0m/[38;5;10mreplaceMetadata[0m but left goals needing [38;5;10mcongr[0m. Let me fix the proof by using [38;5;10mcongr 1[0m after the simp:[0m[0m
+[?25l[0m[0mI'll modify the following file: [38;5;141mProblem.lean[0m[38;5;244m (using tool: write)[0m
+Purpose: Fix eraseMetadata goals by using congr 1 and exact with tuples
+
+[49m[39m  5745, 5745[0m:[39m[49m private theorem substFvar_StepStar
+[0m[49m[39m  5746, 5746[0m:[39m[49m     {Tbase : LExprParams} [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
+[0m[49m[39m  5747, 5747[0m:[39m[49m     (F : @Factory Tbase) (rf : Env Tbase)
+[0m[49m[39m  5748, 5748[0m:[39m[49m     (e : LExpr Tbase.mono) (x : Tbase.Identifier) (v : LExpr Tbase.mono)
+[0m[49m[39m  5749, 5749[0m:[39m[49m     (hrf : rf x = some v) :
+[0m[49m[39m  5750, 5750[0m:[39m[49m     ∃ e', StepStar F rf e e' ∧
+[0m[49m[39m  5751, 5751[0m:[39m[49m       e'.eraseMetadata = (LExpr.substFvar e x v).eraseMetadata := by
+[0m[49m[39m  5752, 5752[0m:[39m[49m   induction e with
+[0m[49m[39m  5753, 5753[0m:[39m[49m   | const | op | bvar => exact ⟨_, ReflTrans.refl _, rfl⟩
+[0m[49m[39m  5754, 5754[0m:[39m[49m   | fvar m name ty =>
+[0m[49m[39m  5755, 5755[0m:[39m[49m     simp only [LExpr.substFvar]
+[0m[49m[39m  5756, 5756[0m:[39m[49m     split
+[0m[49m[39m  5757, 5757[0m:[39m[49m     · rename_i h
+[0m[49m[39m  5758, 5758[0m:[39m[49m       have hname : name = x := by rwa [beq_iff_eq] at h
+[0m[49m[39m  5759, 5759[0m:[39m[49m       exact ⟨v, ReflTrans.step _ _ _ (Step.expand_fvar name v (hname ▸ hrf)) (ReflTrans.refl _), rfl⟩
+[0m[49m[39m  5760, 5760[0m:[39m[49m     · exact ⟨_, ReflTrans.refl _, rfl⟩
+[0m[49m[39m  5761, 5761[0m:[39m[49m   | abs m name ty body ih =>
+[0m[49m[39m  5762, 5762[0m:[39m[49m     obtain ⟨body', hstep, heq⟩ := ih
+[0m[49m[39m  5763, 5763[0m:[39m[49m     refine ⟨.abs m name ty body', StepStar_abs_reduce name ty m hstep, ?_⟩
+[0m[49m[38;5;9m- 5764      [0m:[38;5;9m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata, heq]
+[0m[49m[38;5;10m+       5764[0m:[38;5;10m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+[0m[49m[38;5;10m+       5765[0m:[38;5;10m[49m     congr 1; exact heq
+[0m[49m[39m  5765, 5766[0m:[39m[49m   | quant m qk name ty tr body ih_tr ih_body =>
+[0m[49m[39m  5766, 5767[0m:[39m[49m     obtain ⟨tr', hstep_tr, heq_tr⟩ := ih_tr
+[0m[49m[39m  5767, 5768[0m:[39m[49m     obtain ⟨body', hstep_body, heq_body⟩ := ih_body
+[0m[49m[39m  5768, 5769[0m:[39m[49m     refine ⟨.quant m qk name ty tr' body',
+[0m[49m[39m  5769, 5770[0m:[39m[49m             StepStar_trans (StepStar_quant_reduce_trigger qk name ty body m hstep_tr)
+[0m[49m[39m  5770, 5771[0m:[39m[49m                            (StepStar_quant_reduce_body qk name ty tr' m hstep_body), ?_⟩
+[0m[49m[38;5;9m- 5771      [0m:[38;5;9m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata, heq_tr, heq_body]
+[0m[49m[38;5;10m+       5772[0m:[38;5;10m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+[0m[49m[38;5;10m+       5773[0m:[38;5;10m[49m     exact ⟨rfl, heq_tr, heq_body⟩
+[0m[49m[39m  5772, 5774[0m:[39m[49m   | app m e1 e2 ih1 ih2 =>
+[0m[49m[39m  5773, 5775[0m:[39m[49m     obtain ⟨e1', hstep1, heq1⟩ := ih1
+[0m[49m[39m  5774, 5776[0m:[39m[49m     obtain ⟨e2', hstep2, heq2⟩ := ih2
+[0m[49m[39m  5775, 5777[0m:[39m[49m     refine ⟨.app m e1' e2',
+[0m[49m[39m  5776, 5778[0m:[39m[49m             StepStar_trans (StepStar_reduce_1 e2 m hstep1)
+[0m[49m[39m  5777, 5779[0m:[39m[49m                            (StepStar_reduce_2_eager e1' m hstep2), ?_⟩
+[0m[49m[38;5;9m- 5778      [0m:[38;5;9m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata, heq1, heq2]
+[0m[49m[38;5;10m+       5780[0m:[38;5;10m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+[0m[49m[38;5;10m+       5781[0m:[38;5;10m[49m     exact ⟨rfl, heq1, heq2⟩
+[0m[49m[39m  5779, 5782[0m:[39m[49m   | ite m c t f ih_c ih_t ih_f =>
+[0m[49m[39m  5780, 5783[0m:[39m[49m     obtain ⟨c', hstep_c, heq_c⟩ := ih_c
+[0m[49m[39m  5781, 5784[0m:[39m[49m     obtain ⟨t', hstep_t, heq_t⟩ := ih_t
+[0m[49m[39m  5782, 5785[0m:[39m[49m     obtain ⟨f', hstep_f, heq_f⟩ := ih_f
+[0m[49m[39m  5783, 5786[0m:[39m[49m     refine ⟨.ite m c' t' f',
+[0m[49m[39m  5784, 5787[0m:[39m[49m             StepStar_trans (StepStar_ite_reduce_cond t f m hstep_c)
+[0m[49m[39m  5785, 5788[0m:[39m[49m             (StepStar_trans (StepStar_ite_reduce_then_branch c' f m hstep_t)
+[0m[49m[39m  5786, 5789[0m:[39m[49m                             (StepStar_ite_reduce_else_branch c' t' m hstep_f)), ?_⟩
+[0m[49m[38;5;9m- 5787      [0m:[38;5;9m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata, heq_c, heq_t, heq_f]
+[0m[49m[38;5;10m+       5790[0m:[38;5;10m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+[0m[49m[38;5;10m+       5791[0m:[38;5;10m[49m     exact ⟨rfl, heq_c, heq_t, heq_f⟩
+[0m[49m[39m  5788, 5792[0m:[39m[49m   | eq m e1 e2 ih1 ih2 =>
+[0m[49m[39m  5789, 5793[0m:[39m[49m     obtain ⟨e1', hstep1, heq1⟩ := ih1
+[0m[49m[39m  5790, 5794[0m:[39m[49m     obtain ⟨e2', hstep2, heq2⟩ := ih2
+[0m[49m[39m  5791, 5795[0m:[39m[49m     refine ⟨.eq m e1' e2',
+[0m[49m[39m  5792, 5796[0m:[39m[49m             StepStar_trans (StepStar_eq_reduce_lhs e2 m hstep1)
+[0m[49m[39m  5793, 5797[0m:[39m[49m                            (StepStar_eq_reduce_rhs_eager e1' m hstep2), ?_⟩
+[0m[49m[38;5;9m- 5794      [0m:[38;5;9m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata, heq1, heq2]
+[0m[49m[38;5;10m+       5798[0m:[38;5;10m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+[0m[49m[38;5;10m+       5799[0m:[38;5;10m[49m     exact ⟨rfl, heq1, heq2⟩
+[0m[K
+Updating: [38;5;141mProblem.lean[0m
+[38;5;244m - Completed in 0.65s[0m
+[38;5;12m[1m [1.8][0m[0m
+[?25l[0m[38;5;11m
+WARNING: [0mRetry #2, retrying within 10.0s..
+[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata && timeout 300 lake env lean Problem.lean 2>&1 | head -80[0m[38;5;244m (using tool: shell)[0m
+Purpose: Build Problem.lean to check for errors
+
+Problem.lean:5765:13: error: No goals to be solved
+Problem.lean:5773:10: error: Insufficient number of fields for `⟨...⟩` constructor: Constructor `Eq.refl` does not have explicit fields, but 3 were provided
+Problem.lean:5781:10: error: Insufficient number of fields for `⟨...⟩` constructor: Constructor `Eq.refl` does not have explicit fields, but 3 were provided
+Problem.lean:5791:10: error: Insufficient number of fields for `⟨...⟩` constructor: Constructor `Eq.refl` does not have explicit fields, but 4 were provided
+Problem.lean:5799:10: error: Insufficient number of fields for `⟨...⟩` constructor: Constructor `Eq.refl` does not have explicit fields, but 3 were provided
+Problem.lean:5802:16: warning: declaration uses 'sorry'
+Problem.lean:5813:8: warning: declaration uses 'sorry'
+[38;5;244m - Completed in 16.338s[0m
+[38;5;12m[1m [1.9][0m[0m
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: OK, so:
+
+1. `abs` case: `congr 1; exact heq` - the `congr 1` already closes the goal (since `simp` already simplified enough), and then `exact heq` has no goals. Let me remove the `exact heq`.
+
+Wait, actually the error says "No goals to be solved" at line 5765. Let me check what's on that line.
+
+Actually, the `congr 1` might have closed the goal completely because `simp` already did enough work. Let me check...
+
+No wait, the first error was that `simp` left an unsolved goal. Now with `congr 1`, it seems like `congr 1` closes the goal for `abs`. So I should remove `exact heq` for `abs`.
+
+But for the other cases (`quant`, `app`, `ite`, `eq`), the error is "Insufficient number of fields for `⟨...⟩` constructor". This means the `exact ⟨rfl, heq_tr, heq_body⟩` is wrong because after `simp`, the goal is already an equality (not a conjunction), and `rfl` closes it.
+
+Let me check what the goals look like after `simp` for each case.
+
+For `quant`, after `simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]`, the goal might be:
+```
+LExpr.quant () qk name ty (tr'.replaceMetadata fun x => ()) (body'.replaceMetadata fun x => ()) =
+    LExpr.quant () qk name ty ((tr.substFvar x v).replaceMetadata fun x => ())
+      ((body.substFvar x v).replaceMetadata fun x => ())
+```
+
+And `exact ⟨rfl, heq_tr, heq_body⟩` tries to use anonymous constructor syntax, but the goal is an equality, not a product type.
+
+So I should use `congr 1` for all cases. Let me check if `congr 1` works for `quant` (which has more fields).
+
+For `LExpr.quant () qk name ty tr_em body_em = LExpr.quant () qk name ty tr_em' body_em'`, `congr 1` should give two goals: `tr_em = tr_em'` and `body_em = body_em'`. Then I can use `exact heq_tr` and `exact heq_body`.
+
+But wait, `LExpr.quant` has 6 arguments: `m`, `qk`, `name`, `ty`, `tr`, `e`. So `congr 1` might not split it the way I want. Let me try `congr` (without the `1`) or `exact congr_arg2 ...`.
+
+Actually, for the `abs` case, `congr 1` worked (closed the goal). This suggests that `simp` + `congr 1` is enough because `heq` is in the context and `congr 1` can use it.
+
+Wait, that doesn't make sense. `congr 1` doesn't use hypotheses - it just splits the goal into subgoals. But if the goal after `simp` is already `rfl`-provable, then `congr 1` would close it.
+
+Hmm, let me re-read the error. For `abs`:
+```
+Problem.lean:5765:13: error: No goals to be solved
+```
+
+Line 5765 is `exact heq`. So `congr 1` already closed the goal. This means `simp` + `congr 1` is enough for `abs`.
+
+But for `quant` (line 5773):
+```
+Problem.lean:5773:10: error: Insufficient number of fields for `⟨...⟩` constructor
+```
+
+This is `exact ⟨rfl, heq_tr, heq_body⟩`. The goal is an equality, not a product. So I need `congr 1` here too.
+
+Let me try using `congr 1` for all cases and see what happens. For cases with 2 subexpressions (app, eq), `congr 1` should give 2 subgoals. For cases with 3 subexpressions (ite), it should give 3. For quant, it should give 2 (tr and body).
+
+Let me rewrite:
+
+```lean
+  | abs m name ty body ih =>
+    obtain ⟨body', hstep, heq⟩ := ih
+    refine ⟨.abs m name ty body', StepStar_abs_reduce name ty m hstep, ?_⟩
+    simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+    congr 1
+  | quant m qk name ty tr body ih_tr ih_body =>
+    obtain ⟨tr', hstep_tr, heq_tr⟩ := ih_tr
+    obtain ⟨body', hstep_body, heq_body⟩ := ih_body
+    refine ⟨.quant m qk name ty tr' body',
+            StepStar_trans (StepStar_quant_reduce_trigger qk name ty body m hstep_tr)
+                           (StepStar_quant_reduce_body qk name ty tr' m hstep_body), ?_⟩
+    simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+    congr 1 <;> assumption
+  | app m e1 e2 ih1 ih2 =>
+    obtain ⟨e1', hstep1, heq1⟩ := ih1
+    obtain ⟨e2', hstep2, heq2⟩ := ih2
+    refine ⟨.app m e1' e2',
+            StepStar_trans (StepStar_reduce_1 e2 m hstep1)
+                           (StepStar_reduce_2_eager e1' m hstep2), ?_⟩
+    simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+    congr 1 <;> assumption
+  | ite m c t f ih_c ih_t ih_f =>
+    obtain ⟨c', hstep_c, heq_c⟩ := ih_c
+    obtain ⟨t', hstep_t, heq_t⟩ := ih_t
+    obtain ⟨f', hstep_f, heq_f⟩ := ih_f
+    refine ⟨.ite m c' t' f',
+            StepStar_trans (StepStar_ite_reduce_cond t f m hstep_c)
+            (StepStar_trans (StepStar_ite_reduce_then_branch c' f m hstep_t)
+                            (StepStar_ite_reduce_else_branch c' t' m hstep_f)), ?_⟩
+    simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+    congr 1 <;> assumption
+  | eq m e1 e2 ih1 ih2 =>
+    obtain ⟨e1', hstep1, heq1⟩ := ih1
+    obtain ⟨e2', hstep2, heq2⟩ := ih2
+    refine ⟨.eq m e1' e2',
+            StepStar_trans (StepStar_eq_reduce_lhs e2 m hstep1)
+                           (StepStar_eq_reduce_rhs_eager e1' m hstep2), ?_⟩
+    simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+    congr 1 <;> assumption
+```
+
+Wait, but for `abs`, `congr 1` closed the goal without needing `assumption`. This suggests that `simp` already simplified the goal enough that `congr 1` can close it. But for the other cases, `congr 1` might leave subgoals.
+
+Actually, I think what happened for `abs` is that `simp` with `heq` in the context might have used `heq` to close the goal partially, and then `congr 1` finished it. But I didn't pass `heq` to `simp` in the new version.
+
+Wait, looking at my code again:
+```
+    simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+    congr 1; exact heq
+```
+
+The error says `congr 1` closes the goal and `exact heq` has no goals. So `congr 1` alone is enough for `abs`. This is surprising. Let me think about why...
+
+After `simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]`, the goal should be:
+```
+LExpr.abs () name ty (body'.replaceMetadata fun x => ()) =
+    LExpr.abs () name ty ((body.substFvar x v).replaceMetadata fun x => ())
+```
+
+And `congr 1` on this should give:
+```
+body'.replaceMetadata (fun x => ()) = (body.substFvar x v).replaceMetadata (fun x => ())
+```
+
+But `heq : body'.eraseMetadata = (body.substFvar x v).eraseMetadata` which is `body'.replaceMetadata (fun _ => ()) = (body.substFvar x v).replaceMetadata (fun _ => ())`.
+
+So `congr 1` should leave one subgoal, not close it. Unless `congr 1` is smarter than I think and can use hypotheses from the context.
+
+Actually, in Lean 4, `congr 1` might use `assumption` or `rfl` to close subgoals automatically. Let me check...
+
+Yes, in Lean 4, `congr` (and `congr 1`) tries to close subgoals using `rfl` and `assumption`. So if `heq` is in the context and matches the subgoal (up to definitional equality), `congr 1` will close it.
+
+So `congr 1` should work for all cases! Let me try:
+
+For `abs`: `congr 1` closes it (uses `heq` from context).
+For `quant`: `congr 1` should give 2 subgoals, both closable by `heq_tr` and `heq_body`.
+For `app`: `congr 1` should give 2 subgoals, closable by `heq1` and `heq2`.
+For `ite`: `congr 1` should give 3 subgoals, closable by `heq_c`, `heq_t`, `heq_f`.
+For `eq`: `congr 1` should give 2 subgoals, closable by `heq1` and `heq2`.
+
+If `congr 1` automatically uses `assumption`, then just `congr 1` should work for all cases.
+
+Let me try this.
+
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mThe [38;5;10mcongr 1[0m for [38;5;10mabs[0m already closes the goal (it uses hypotheses from context). Let me simplify all cases to just use [38;5;10mcongr 1[0m:[0m[0m
+[?25l[0m[0mI'll modify the following file: [38;5;141mProblem.lean[0m[38;5;244m (using tool: write)[0m
+Purpose: Use congr 1 for all eraseMetadata goals - it auto-closes using context hypotheses
+
+[49m[39m  5745, 5745[0m:[39m[49m private theorem substFvar_StepStar
+[0m[49m[39m  5746, 5746[0m:[39m[49m     {Tbase : LExprParams} [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
+[0m[49m[39m  5747, 5747[0m:[39m[49m     (F : @Factory Tbase) (rf : Env Tbase)
+[0m[49m[39m  5748, 5748[0m:[39m[49m     (e : LExpr Tbase.mono) (x : Tbase.Identifier) (v : LExpr Tbase.mono)
+[0m[49m[39m  5749, 5749[0m:[39m[49m     (hrf : rf x = some v) :
+[0m[49m[39m  5750, 5750[0m:[39m[49m     ∃ e', StepStar F rf e e' ∧
+[0m[49m[39m  5751, 5751[0m:[39m[49m       e'.eraseMetadata = (LExpr.substFvar e x v).eraseMetadata := by
+[0m[49m[39m  5752, 5752[0m:[39m[49m   induction e with
+[0m[49m[39m  5753, 5753[0m:[39m[49m   | const | op | bvar => exact ⟨_, ReflTrans.refl _, rfl⟩
+[0m[49m[39m  5754, 5754[0m:[39m[49m   | fvar m name ty =>
+[0m[49m[39m  5755, 5755[0m:[39m[49m     simp only [LExpr.substFvar]
+[0m[49m[39m  5756, 5756[0m:[39m[49m     split
+[0m[49m[39m  5757, 5757[0m:[39m[49m     · rename_i h
+[0m[49m[39m  5758, 5758[0m:[39m[49m       have hname : name = x := by rwa [beq_iff_eq] at h
+[0m[49m[39m  5759, 5759[0m:[39m[49m       exact ⟨v, ReflTrans.step _ _ _ (Step.expand_fvar name v (hname ▸ hrf)) (ReflTrans.refl _), rfl⟩
+[0m[49m[39m  5760, 5760[0m:[39m[49m     · exact ⟨_, ReflTrans.refl _, rfl⟩
+[0m[49m[39m  5761, 5761[0m:[39m[49m   | abs m name ty body ih =>
+[0m[49m[39m  5762, 5762[0m:[39m[49m     obtain ⟨body', hstep, heq⟩ := ih
+[0m[49m[39m  5763, 5763[0m:[39m[49m     refine ⟨.abs m name ty body', StepStar_abs_reduce name ty m hstep, ?_⟩
+[0m[49m[38;5;9m- 5764      [0m:[38;5;9m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+[0m[49m[38;5;9m- 5765      [0m:[38;5;9m[49m     congr 1; exact heq
+[0m[49m[38;5;10m+       5764[0m:[38;5;10m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]; congr 1
+[0m[49m[39m  5766, 5765[0m:[39m[49m   | quant m qk name ty tr body ih_tr ih_body =>
+[0m[49m[39m  5767, 5766[0m:[39m[49m     obtain ⟨tr', hstep_tr, heq_tr⟩ := ih_tr
+[0m[49m[39m  5768, 5767[0m:[39m[49m     obtain ⟨body', hstep_body, heq_body⟩ := ih_body
+[0m[49m[39m  5769, 5768[0m:[39m[49m     refine ⟨.quant m qk name ty tr' body',
+[0m[49m[39m  5770, 5769[0m:[39m[49m             StepStar_trans (StepStar_quant_reduce_trigger qk name ty body m hstep_tr)
+[0m[49m[39m  5771, 5770[0m:[39m[49m                            (StepStar_quant_reduce_body qk name ty tr' m hstep_body), ?_⟩
+[0m[49m[38;5;9m- 5772      [0m:[38;5;9m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+[0m[49m[38;5;9m- 5773      [0m:[38;5;9m[49m     exact ⟨rfl, heq_tr, heq_body⟩
+[0m[49m[38;5;10m+       5771[0m:[38;5;10m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]; congr 1
+[0m[49m[39m  5774, 5772[0m:[39m[49m   | app m e1 e2 ih1 ih2 =>
+[0m[49m[39m  5775, 5773[0m:[39m[49m     obtain ⟨e1', hstep1, heq1⟩ := ih1
+[0m[49m[39m  5776, 5774[0m:[39m[49m     obtain ⟨e2', hstep2, heq2⟩ := ih2
+[0m[49m[39m  5777, 5775[0m:[39m[49m     refine ⟨.app m e1' e2',
+[0m[49m[39m  5778, 5776[0m:[39m[49m             StepStar_trans (StepStar_reduce_1 e2 m hstep1)
+[0m[49m[39m  5779, 5777[0m:[39m[49m                            (StepStar_reduce_2_eager e1' m hstep2), ?_⟩
+[0m[49m[38;5;9m- 5780      [0m:[38;5;9m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+[0m[49m[38;5;9m- 5781      [0m:[38;5;9m[49m     exact ⟨rfl, heq1, heq2⟩
+[0m[49m[38;5;10m+       5778[0m:[38;5;10m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]; congr 1
+[0m[49m[39m  5782, 5779[0m:[39m[49m   | ite m c t f ih_c ih_t ih_f =>
+[0m[49m[39m  5783, 5780[0m:[39m[49m     obtain ⟨c', hstep_c, heq_c⟩ := ih_c
+[0m[49m[39m  5784, 5781[0m:[39m[49m     obtain ⟨t', hstep_t, heq_t⟩ := ih_t
+[0m[49m[39m  5785, 5782[0m:[39m[49m     obtain ⟨f', hstep_f, heq_f⟩ := ih_f
+[0m[49m[39m  5786, 5783[0m:[39m[49m     refine ⟨.ite m c' t' f',
+[0m[49m[39m  5787, 5784[0m:[39m[49m             StepStar_trans (StepStar_ite_reduce_cond t f m hstep_c)
+[0m[49m[39m  5788, 5785[0m:[39m[49m             (StepStar_trans (StepStar_ite_reduce_then_branch c' f m hstep_t)
+[0m[49m[39m  5789, 5786[0m:[39m[49m                             (StepStar_ite_reduce_else_branch c' t' m hstep_f)), ?_⟩
+[0m[49m[38;5;9m- 5790      [0m:[38;5;9m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+[0m[49m[38;5;9m- 5791      [0m:[38;5;9m[49m     exact ⟨rfl, heq_c, heq_t, heq_f⟩
+[0m[49m[38;5;10m+       5787[0m:[38;5;10m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]; congr 1
+[0m[49m[39m  5792, 5788[0m:[39m[49m   | eq m e1 e2 ih1 ih2 =>
+[0m[49m[39m  5793, 5789[0m:[39m[49m     obtain ⟨e1', hstep1, heq1⟩ := ih1
+[0m[49m[39m  5794, 5790[0m:[39m[49m     obtain ⟨e2', hstep2, heq2⟩ := ih2
+[0m[49m[39m  5795, 5791[0m:[39m[49m     refine ⟨.eq m e1' e2',
+[0m[49m[39m  5796, 5792[0m:[39m[49m             StepStar_trans (StepStar_eq_reduce_lhs e2 m hstep1)
+[0m[49m[39m  5797, 5793[0m:[39m[49m                            (StepStar_eq_reduce_rhs_eager e1' m hstep2), ?_⟩
+[0m[49m[38;5;9m- 5798      [0m:[38;5;9m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]
+[0m[49m[38;5;9m- 5799      [0m:[38;5;9m[49m     exact ⟨rfl, heq1, heq2⟩
+[0m[49m[38;5;10m+       5794[0m:[38;5;10m[49m     simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]; congr 1
+[0m[K
+Updating: [38;5;141mProblem.lean[0m
+[38;5;244m - Completed in 0.69s[0m
+[38;5;12m[1m [1.10][0m[0m
+[?25l[0m[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata && timeout 300 lake env lean Problem.lean 2>&1 | head -40[0m[38;5;244m (using tool: shell)[0m
+Purpose: Build Problem.lean to check for errors
+
+Problem.lean:5797:16: warning: declaration uses 'sorry'
+Problem.lean:5808:8: warning: declaration uses 'sorry'
+[38;5;244m - Completed in 15.955s[0m
+
+[?25l[0m[38;5;141m> [0mThe [38;5;10msubstFvar_StepStar[0m proof compiles with no errors. The only warnings are from the remaining [38;5;10msorry[0ms in [38;5;10msubstFvarsFromState_StepStar[0m and [38;5;10meval_StepStar[0m (which are separate sorry's, not in the lemma I just proved).[0m[0m
+[0m[0m
+Let me verify there are no errors specifically in [38;5;10msubstFvar_StepStar[0m and check the remaining sorry's:[0m[0m
+[?25l[0m[0mSearching for: [38;5;141msorry[0m in [38;5;141m./Problem.lean[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m5 matches[0m in [38;5;244m1 files[0m under ./Problem.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mThe [38;5;10msubstFvar_StepStar[0m sorry is gone. We went from 6 sorry's to 5. Now let me update the fix_plan.md to record progress:[0m[0m
+[?25l[0m[0mReading file: [38;5;141m./fix_plan.md[0m, all lines[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1765 bytes[0m from ./fix_plan.md
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mI'll modify the following file: [38;5;141mfix_plan.md[0m[38;5;244m (using tool: write)[0m
+Purpose: Update fix_plan.md to mark substFvar_StepStar as proved
+
+[49m[38;5;9m- 17    [0m:[38;5;9m[49m   ## Remaining sorry's (6 total)
+[0m[49m[38;5;9m- 18    [0m:[38;5;9m[49m   1. `substFvar_StepStar` — helper: simulate one fvar substitution via StepStar
+[0m[49m[38;5;10m+     17[0m:[38;5;10m[49m   ## Remaining sorry's (5 total)
+[0m[49m[38;5;10m+     18[0m:[38;5;10m[49m   1. ~~`substFvar_StepStar`~~ ✅ PROVED — structural induction on e, using lifting lemmas + congr 1
+[0m[49m[39m  19, 19[0m:[39m[49m   2. `substFvarsFromState_StepStar` — helper: simulate full state substitution via StepStar (uses #1)
+[0m[49m[39m  20, 20[0m:[39m[49m   3. Factory function case in eval_StepStar — needs IH on args + expand_fn/eval_fn
+[0m[49m[39m  21, 21[0m:[39m[49m   4. evalApp case — needs IH on e1, e2 + beta_eager/eta_expand_partial
+[0m[49m[39m  22, 22[0m:[39m[49m   5. evalEq case — needs IH on e1, e2 + eq_syntactic/eq_reduce
+[0m[49m[39m  23, 23[0m:[39m[49m   6. evalIte case — needs IH on c, t, f + ite_reduce_then/else
+[0m[K
+Updating: [38;5;141mfix_plan.md[0m
+[38;5;244m - Completed in 0.58s[0m
+[38;5;12m[1m [1.11][0m[0m
+[?25l[0m[38;5;141m> [0mNow let me also update the TODO list:[0m[0m
+[?25l[0m[0m[38;5;11mTODO:
+[39m[38;5;10m[x] [3m[38;5;244mAdd missing cases 6-9 for W_ctxCompat[23m
+[38;5;10m[x] [3m[38;5;244mProve instantiate_freeVars_ge (currently sorry)[23m[38;5;244m - Completed in 0.10s[0m
+
+[?25l[0m[38;5;141m> [0mDONE: substFvar_StepStar[0m[0m
+[0m[0m
+The proof of [38;5;10msubstFvar_StepStar[0m compiles successfully. Here's a summary of what was proved:[0m[0m
+[0m[0m
+[1mLemma:[22m [38;5;10msubstFvar_StepStar[0m — For any expression [38;5;10me[0m, identifier [38;5;10mx[0m, and value [38;5;10mv[0m where [38;5;10mrf x = some v[0m, there exists [38;5;10me'[0m reachable from [38;5;10me[0m via [38;5;10mStepStar[0m such that [38;5;10me'.eraseMetadata = (substFvar e x v).eraseMetadata[0m.[0m[0m
+[0m[0m
+[1mProof technique:[22m Structural induction on [38;5;10me[0m (all 9 [38;5;10mLExpr[0m constructors):[0m[0m
+- [38;5;10mconst[0m, [38;5;10mop[0m, [38;5;10mbvar[0m: trivial (substFvar is identity, use reflexivity)[0m[0m
+- [38;5;10mfvar[0m: case split on [38;5;10mname == x[0m; if equal, use [38;5;10mStep.expand_fvar[0m; if not, reflexivity[0m[0m
+- [38;5;10mabs[0m: IH on body + [38;5;10mStepStar_abs_reduce[0m lifting lemma[0m[0m
+- [38;5;10mquant[0m: IH on trigger and body + [38;5;10mStepStar_quant_reduce_trigger/body[0m lifting lemmas[0m[0m
+- [38;5;10mapp[0m: IH on both subexpressions + [38;5;10mStepStar_reduce_1[0m and [38;5;10mStepStar_reduce_2_eager[0m[0m[0m
+- [38;5;10mite[0m: IH on condition, then, else + three ite lifting lemmas[0m[0m
+- [38;5;10meq[0m: IH on both sides + [38;5;10mStepStar_eq_reduce_lhs[0m and [38;5;10mStepStar_eq_reduce_rhs_eager[0m[0m[0m
+[0m[0m
+The eraseMetadata equalities are closed uniformly with [38;5;10msimp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]; congr 1[0m, which unfolds the definitions and uses the IH hypotheses from context.[0m[0m[38;5;12m[1m✓ Created checkpoint 1
+
+[0m[0m
+[38;5;8m
+ ▸ Credits: 29.60 • Time: 14m 9s
+
+[0m[1G[0m[0m[?25h
+Exit code: 0

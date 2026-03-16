@@ -1,0 +1,2025 @@
+[32mAll tools are now trusted ([0m[31m![0m[32m). Kiro will execute tools without asking for confirmation.[0m
+Agents can sometimes do unexpected things so understand the risks.
+
+Learn more at [38;5;141mhttps://kiro.dev/docs/cli/chat/security/#using-tools-trust-all-safely[0m
+
+
+[38;5;12m[1m📷 Checkpoints are enabled! (took 0.36s)
+
+[0m
+[38;5;252m[0m[?25l[38;5;141m> [0m[0m[0m
+[0m[0m
+I'll start by reading the target file and the hint file to understand what needs to be done.[0m[0m
+[?25l[0m[0mBatch fs_read operation with [38;5;141m2[0m operations[38;5;244m (using tool: read)[0m
+
+↱ Operation 1: Reading file: [38;5;141m./Problem.lean[0m, all lines
+↱ Operation 2: Reading file: [38;5;141m./hints/eval_StepStar__REVISE__reformulate_statement__then_prove_.md[0m, all lines
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m214591 bytes[0m from ./Problem.lean
+
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m11820 bytes[0m from ./hints/eval_StepStar__REVISE__reformulate_statement__then_prove_.md
+
+ ⋮ 
+
+[38;5;244m- [0mSummary: 2 operations processed, 2 successful, 0 failed
+[38;5;244m - Completed in 0.10s[0m
+
+[?25l[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Let me understand the situation:
+
+1. The file `Problem.lean` contains a theorem `eval_StepStar` with `sorry`
+2. The hint file says the theorem is false (verified counterexample exists in the file) and cannot be correctly reformulated without extending `Step`
+3. The hint file is very detailed about why the theorem is unprovable
+
+Let me look at the current state of the theorem and the fix_plan.md to understand what's expected.
+
+The theorem currently has `sorry`. The hint says it's fundamentally unprovable without modifying `Step`. The counterexample is already verified in the file (`cex_eval_StepStar_false`).
+
+The task says "REVISE: reformulate statement, then prove". So I need to:
+1. Find a correct reformulation
+2. Prove it
+
+But the hint says no correct reformulation exists without extending `Step`. Let me re-read the hint more carefully...
+
+The hint identifies two bugs:
+1. Existential `sm` (sm composition gap)
+2. Eta-expansion gap
+
+And concludes that without extending `Step`, no correct reformulation exists.
+
+However, the task title says "REVISE: reformulate statement, then prove". So maybe I should try a restricted version that IS provable?
+
+Let me look at what the current statement says and think about what minimal reformulation would work.
+
+Current statement:
+```lean
+theorem eval_StepStar
+    ...
+    (hWF : FactoryWF σ.config.factory)
+    (hEnv : ∀ x v, Scopes.toEnv σ.state x = some v →
+              LExpr.isCanonicalValue σ.config.factory v) :
+    ∃ (e' : LExpr Tbase.mono) (sm : Map Tbase.Identifier (LExpr Tbase.mono)),
+      StepStar σ.config.factory (Scopes.toEnv σ.state) e e' ∧
+      sm.Sublist (σ.state.toSingleMap.map (fun (x, (_, v)) => (x, v))) ∧
+      (LExpr.substFvars e' sm).eraseMetadata = (LExpr.eval n σ e).eraseMetadata
+```
+
+The hint's analysis is thorough. Let me think about what IS provable...
+
+The simplest correct reformulation: restrict to empty factory AND closed expressions.
+
+For closed expressions with empty factory:
+- No fvars → `substFvarsFromState` is identity
+- No factory → no eta-expansion, no `expand_fn`/`eval_fn`
+- `eval` just does beta reduction, ite reduction, eq reduction
+- `Step` has rules for all of these
+
+So:
+```lean
+theorem eval_StepStar
+    ...
+    (hEmpty : σ.config.factory = #[])
+    (hClosed : LExpr.freeVars e = [])  -- or LExpr.closed e
+    :
+    ∃ e', StepStar F rf e e' ∧
+      e'.eraseMetadata = (eval n σ e).eraseMetadata
+```
+
+Wait, but `LExpr.freeVars` is defined for `LExpr ⟨T, GenericTy⟩` where T is LExprParams, not LExprParamsT. And `closed` is a Bool. Let me check...
+
+Actually, `closed` is defined as `freeVars e |>.isEmpty` and `freeVars` works on `LExpr ⟨T, GenericTy⟩`. The expression type is `LExpr Tbase.mono` which is `LExpr ⟨Tbase, LMonoTy⟩` which is `LExpr ⟨⟨Tbase.Metadata, Tbase.IDMeta⟩, LMonoTy⟩`. So `freeVars` should work.
+
+But even for closed expressions, the proof by induction on `n` is complex. Let me think about whether this is tractable...
+
+Actually, wait. The hint says "ERROR: The theorem cannot be correctly reformulated and proved without first extending the Step inductive". But the task says to reformulate and prove. Maybe I should:
+
+1. Mark this as BLOCKED since the hint clearly states it's unprovable
+2. Or try a very restricted version
+
+Let me re-read the instructions: "If you cannot prove the lemma after several attempts... If the statement is false but you cannot identify a safe fix: Leave the sorry in place, Mark the item in fix_plan.md: change - [ ] to - [B]"
+
+But the task says "REVISE: reformulate statement, then prove". This suggests I should try to reformulate it.
+
+Let me think about what the simplest correct and provable reformulation would be...
+
+Actually, the hint's analysis about n=0 is important. For n=0, `eval 0 σ e = e`. If we want `∃ e', StepStar F rf e e' ∧ e'.eraseMetadata = e.eraseMetadata`, we can take `e' = e` and StepStar by refl. Then `e.eraseMetadata = e.eraseMetadata` trivially. So the "no substFvars" version DOES work for n=0 with closed expressions!
+
+For closed expressions with empty factory:
+- n=0: trivial (e' = e, refl)
+- n+1: case split on e
+  - const/op/bvar: canonical, eval returns e, take e' = e
+  - fvar: closed means no fvars, contradiction
+  - abs/quant: closed means `substFvarsFromState σ e = e` (no fvars to substitute). So eval returns e. Take e' = e.
+  - app m e1 e2: eval does evalApp. With empty factory, callOfLFunc returns none, so we go to evalCore. evalCore for app calls evalApp. evalApp evaluates e1 and e2, then:
+    - If e1' is abs: beta reduction. Step has beta rule.
+    - If e1' is op: factory lookup, but factory is empty, so returns .app
+    - Otherwise: returns .app m e1' e2'
+
+This is getting complex but seems tractable for a restricted version. However, the proof would be very long and involve many cases.
+
+Let me look at what the fix_plan.md says to understand the broader context.
+
+Actually, let me first check if fix_plan.md exists and what it says.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m./fix_plan.md[0m, all lines[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1375 bytes[0m from ./fix_plan.md
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: OK so the fix_plan.md says to reformulate by dropping the existential `sm` and using `full_map` directly. The new statement would be:
+
+```lean
+∃ (e' : LExpr Tbase.mono),
+  StepStar σ.config.factory (Scopes.toEnv σ.state) e e' ∧
+  (LExpr.substFvars e' (σ.state.toSingleMap.map (fun (x, (_, v)) => (x, v)))).eraseMetadata =
+    (LExpr.eval n σ e).eraseMetadata
+```
+
+But the hint file says this is also broken for n=0 because `eval 0 σ e = e` but `substFvars e full_map` may differ from `e` if `e` has fvars in the environment.
+
+And the hint also says the eta-expansion gap means it's broken for non-empty factories.
+
+So the fix_plan.md's reformulation is ALSO false. The hint file's analysis is more thorough and concludes it's unprovable.
+
+Let me re-read the hint more carefully...
+
+The hint says:
+- Bug 1 (sm composition gap): fix by dropping sm, using full_map
+- Bug 2 (eta-expansion gap): fix by restricting to empty factory or adding eta_expand to Step
+
+And then it analyzes the n=0 base case problem with full_map.
+
+For n=0: `eval 0 σ e = e`. Take `e' = e`, StepStar by refl. Need `(substFvars e full_map).eraseMetadata = e.eraseMetadata`. This is false if `e` has fvars in `full_map`.
+
+So the fix_plan.md's reformulation is also false.
+
+But wait - the fix_plan.md mentions a prerequisite: `substFvars_canonical`. And it says the proof order starts with "Base case (n=0), canonical, const, bvar, fvar, abs, quant — straightforward".
+
+For n=0, `eval 0 σ e = e`. We need `∃ e', StepStar F rf e e' ∧ (substFvars e' full_map).eraseMetadata = e.eraseMetadata`.
+
+Hmm, what if we take `e' = e` and the conclusion becomes `(substFvars e full_map).eraseMetadata = e.eraseMetadata`? This is false in general.
+
+But what if we DON'T take `e' = e`? What if we take `e'` to be the result of expanding all fvars in `e` via StepStar? Then `substFvars e' full_map` would be identity on `e'` (since `e'` has no fvars from the environment), and `e'.eraseMetadata` would equal... hmm, but `e'` after expanding fvars would have the environment values substituted in, which is NOT what `eval 0 σ e = e` gives.
+
+So for n=0, we need `(substFvars e' full_map).eraseMetadata = e.eraseMetadata` where `e' = e` (since StepStar from e to e' and the only way to get `e.eraseMetadata` on the RHS is if `substFvars e' full_map` erased equals `e` erased).
+
+This is genuinely problematic. The fix_plan.md's reformulation is false.
+
+OK so given all this analysis, I think the right thing to do is:
+
+1. The theorem as stated is false (already proven by counterexample)
+2. The fix_plan.md's proposed reformulation is also false (n=0 base case)
+3. No correct reformulation exists without modifying `Step`
+
+I should mark this as BLOCKED.
+
+But wait, let me reconsider. Maybe there's a reformulation that works...
+
+What about: instead of relating `eval n σ e` to `StepStar`, we relate `eval (n+1) σ e` to `StepStar`? Or we add a hypothesis that `n > 0`?
+
+For n ≥ 1 with empty factory:
+- `eval 1 σ (.fvar m x ty)` = `(σ.state.findD x (ty, .fvar m x ty)).snd`
+  - If x in env: returns `v`. Take `e' = v`. StepStar: one step via expand_fvar. Need `(substFvars v full_map).eraseMetadata = v.eraseMetadata`. Since `v` is canonical (by hEnv), and canonical values have no fvars (need to prove this), `substFvars v full_map = v`. ✓
+  - If x not in env: returns `.fvar m x ty`. Take `e' = .fvar m x ty`. StepStar by refl. Need `(substFvars (.fvar m x ty) full_map).eraseMetadata = (.fvar m x ty).eraseMetadata`. Since x not in env, x not in full_map, so substFvars is identity. ✓
+
+Hmm wait, for n ≥ 1 the fvar case works. What about abs/quant?
+
+For `eval (n+1) σ (.abs m name ty body)`:
+- Not canonical (has free vars) → goes to evalCore
+- evalCore for abs: returns `substFvarsFromState σ (.abs m name ty body)`
+- This substitutes all fvars from the environment into the abs body
+
+We need `∃ e', StepStar F rf (.abs m name ty body) e' ∧ (substFvars e' full_map).eraseMetadata = (substFvarsFromState σ (.abs m name ty body)).eraseMetadata`
+
+Take `e' = .abs m name ty body` (no Step rule applies to abs). Then:
+`(substFvars (.abs m name ty body) full_map).eraseMetadata = (substFvarsFromState σ (.abs m name ty body)).eraseMetadata`
+
+`substFvarsFromState σ e = substFvars e (σ.state.toSingleMap.map (fun (x, (_, v)) => (x, v)))` which is exactly `substFvars e full_map`.
+
+So `substFvars (.abs m name ty body) full_map = substFvarsFromState σ (.abs m name ty body)`.
+
+And then eraseMetadata of both sides are equal. ✓
+
+Wait, this actually works! Let me check more carefully.
+
+`LExpr.substFvarsFromState σ e` is defined as:
+```lean
+def LExpr.substFvarsFromState (σ : (LState T)) (e : (LExpr T.mono)) : (LExpr T.mono) :=
+  let sm := σ.state.toSingleMap.map (fun (x, (_, v)) => (x, v))
+  Lambda.LExpr.substFvars e sm
+```
+
+So `substFvarsFromState σ e = substFvars e full_map` where `full_map = σ.state.toSingleMap.map (fun (x, (_, v)) => (x, v))`.
+
+So for the abs case: `eval (n+1) σ (.abs m name ty body)`:
+- If canonical (closed): eval returns `.abs m name ty body`. Take `e' = .abs m name ty body`. Need `(substFvars (.abs m name ty body) full_map).eraseMetadata = (.abs m name ty body).eraseMetadata`. Since it's closed (no fvars), substFvars is identity. ✓
+- If not canonical: evalCore returns `substFvarsFromState σ (.abs m name ty body) = substFvars (.abs m name ty body) full_map`. Take `e' = .abs m name ty body`. Need `(substFvars (.abs m name ty body) full_map).eraseMetadata = (substFvars (.abs m name ty body) full_map).eraseMetadata`. Trivially true! ✓
+
+So the abs case works with the full_map formulation!
+
+Now for n=0: `eval 0 σ e = e`. Take `e' = e`. Need `(substFvars e full_map).eraseMetadata = e.eraseMetadata`. This is false in general.
+
+But wait - what if we DON'T take `e' = e` for n=0? We could take `e'` to be anything reachable from `e` via StepStar. But the conclusion requires `(substFvars e' full_map).eraseMetadata = e.eraseMetadata`. For this to hold, we need `substFvars e' full_map` to erase to `e` erased. If `e` has fvars, `e` erased has those fvars. `substFvars e' full_map` would substitute those fvars. So we'd need `e'` to have the fvars but `substFvars` to NOT substitute them, which means the fvars are not in `full_map`. But if the fvars ARE in the environment, they ARE in `full_map`.
+
+So n=0 is genuinely broken. The fix_plan.md's reformulation is false for n=0.
+
+Hmm, but maybe we can just add `n > 0` as a hypothesis? Or handle n=0 separately?
+
+Actually, wait. Let me re-examine. For n=0, `eval 0 σ e = e`. The theorem says there exists `e'` such that `StepStar F rf e e'` and `(substFvars e' full_map).eraseMetadata = e.eraseMetadata`.
+
+What if `e = .fvar m x ty` and `x` is in the environment mapping to `v`? Then `eval 0 σ e = .fvar m x ty`. We need `(substFvars e' full_map).eraseMetadata = (.fvar m x ty).eraseMetadata`. 
+
+If we take `e' = .fvar m x ty` (refl), then `substFvars (.fvar m x ty) full_map` would substitute `x` with `v`, giving `v`. So `v.eraseMetadata ≠ (.fvar m x ty).eraseMetadata` in general.
+
+If we take `e' = v` (one step via expand_fvar), then `substFvars v full_map`. If `v` is canonical (no fvars), this is `v`. So `v.eraseMetadata ≠ (.fvar m x ty).eraseMetadata`.
+
+So there's no `e'` that works for n=0 when `e` is an fvar in the environment.
+
+The fix_plan.md's reformulation is definitely false for n=0.
+
+Options:
+1. Add hypothesis `n > 0` (or `n ≥ 1`)
+2. Change the conclusion for n=0 to be trivial
+3. Mark as BLOCKED
+
+Actually, option 1 doesn't help either. For n=1, `eval 1 σ (.abs m name ty (.fvar m' x ty'))` where `x` is in the environment:
+- Not canonical (has fvar)
+- evalCore: returns `substFvarsFromState σ (.abs m name ty (.fvar m' x ty'))` = `substFvars (.abs m name ty (.fvar m' x ty')) full_map`
+- Take `e' = .abs m name ty (.fvar m' x ty')` (no Step applies to abs)
+- Need: `(substFvars (.abs m name ty (.fvar m' x ty')) full_map).eraseMetadata = (substFvars (.abs m name ty (.fvar m' x ty')) full_map).eraseMetadata`
+- This is trivially true! ✓
+
+For n=1, `eval 1 σ (.fvar m x ty)`:
+- Not canonical (fvar)
+- evalCore: returns `(σ.state.findD x (ty, .fvar m x ty)).snd`
+- If x in env: returns `v`. Take `e' = v` (one step via expand_fvar). Need `(substFvars v full_map).eraseMetadata = v.eraseMetadata`. Since `v` is canonical, substFvars is identity. ✓
+- If x not in env: returns `.fvar m x ty`. Take `e' = .fvar m x ty` (refl). Need `(substFvars (.fvar m x ty) full_map).eraseMetadata = (.fvar m x ty).eraseMetadata`. Since x not in env, x not in full_map, substFvars is identity. ✓
+
+For n=1, `eval 1 σ (.app m e1 e2)`:
+- If canonical: returns `.app m e1 e2`. Take `e' = .app m e1 e2`. Need `(substFvars (.app m e1 e2) full_map).eraseMetadata = (.app m e1 e2).eraseMetadata`. This requires substFvars to be identity, which requires no fvars in full_map. NOT guaranteed.
+
+Hmm, so even for n=1, the app case where the expression is already canonical but has fvars in the environment is problematic.
+
+Wait, `isCanonicalValue F (.app m e1 e2)` requires... let me check. For `.app`, it checks `Factory.callOfLFunc F e true`. With empty factory, this returns `none`, so `isCanonicalValue` returns `false`. So `.app` is never canonical with empty factory (unless it's a factory call, which it can't be with empty factory).
+
+Actually wait, let me re-read `isCanonicalValue`:
+```lean
+def isCanonicalValue (F : @Factory T.base) (e : LExpr T) : Bool :=
+  match he: e with
+  | .const _ _ => true
+  | .abs _ _ _ _ | .quant _ _ _ _ _ _ => LExpr.closed e
+  | e' =>
+    match h: Factory.callOfLFunc F e true with
+    | some (_, args, f) => ...
+    | none => false
+```
+
+So for `.app`, `.fvar`, `.bvar`, `.op`, `.eq`, `.ite` — if not a factory call, `isCanonicalValue` returns `false`.
+
+So for n=1, `eval 1 σ (.app m e1 e2)`:
+- `isCanonicalValue F (.app m e1 e2)` = false (empty factory)
+- `Factory.callOfLFunc F (.app m e1 e2)` = none (empty factory)
+- Goes to `evalCore`
+- `evalCore` for `.app`: calls `evalApp n' σ e e1 e2`
+- `evalApp` evaluates `e1` and `e2` with fuel `n' = 0`
+- `eval 0 σ e1 = e1`, `eval 0 σ e2 = e2`
+- Then matches on `e1`:
+  - If `e1` is `.abs`: beta reduction
+  - If `e1` is `.op`: factory lookup (empty, returns none), returns `.app m e1 e2`
+  - Otherwise: returns `.app e.metadata e1 e2`
+
+So for n=1 with `.app m (.fvar m' x ty) (.const m'' c)` where x maps to some value v:
+- `eval 0 σ (.fvar m' x ty) = .fvar m' x ty` (fuel 0, no reduction)
+- `eval 0 σ (.const m'' c) = .const m'' c`
+- e1' = .fvar m' x ty, e2' = .const m'' c
+- Neither is abs nor op, so returns `.app e.metadata (.fvar m' x ty) (.const m'' c)`
+
+So `eval 1 σ (.app m (.fvar m' x ty) (.const m'' c)) = .app m (.fvar m' x ty) (.const m'' c)` (assuming x maps to something that's not abs/op).
+
+Take `e' = .app m (.fvar m' x ty) (.const m'' c)` (refl). Need `(substFvars (.app m (.fvar m' x ty) (.const m'' c)) full_map).eraseMetadata = (.app m (.fvar m' x ty) (.const m'' c)).eraseMetadata`.
+
+`substFvars` would substitute x with v, giving `.app m v (.const m'' c)`. This erased is `.app () v.eraseMetadata (.const () c).eraseMetadata` which is NOT equal to `.app () (.fvar () x ty).eraseMetadata (.const () c).eraseMetadata`.
+
+So even for n=1, the reformulation is false!
+
+The issue is that `eval` with low fuel doesn't fully reduce, but `substFvars` with `full_map` does substitute fvars. So the two sides disagree.
+
+Hmm, what if we take `e'` to be the result of expanding fvars via StepStar? For the app case:
+- StepStar from `.app m (.fvar m' x ty) (.const m'' c)`:
+  - Step: reduce_1 with expand_fvar on the fvar, giving `.app m' v (.const m'' c)`
+  - Then `substFvars (.app m' v (.const m'' c)) full_map` = `.app m' (substFvars v full_map) (.const m'' c)` = `.app m' v (.const m'' c)` (v is canonical, no fvars)
+  - Erased: `.app () v.eraseMetadata (.const () c).eraseMetadata`
+  - But `eval 1 σ (.app m (.fvar m' x ty) (.const m'' c)) = .app m (.fvar m' x ty) (.const m'' c)` erased is `.app () (.fvar () x ty).eraseMetadata (.const () c).eraseMetadata`
+  - These are NOT equal.
+
+So the problem is fundamental: `eval` with insufficient fuel doesn't expand fvars in sub-expressions, but `StepStar` can. And `substFvars` also expands fvars. So neither `e'` choice works.
+
+The ONLY way to make this work is to ensure `eval` fully expands all fvars. This happens when fuel is sufficient. But the theorem quantifies over all `n`.
+
+So the theorem is false for ANY reformulation that:
+1. Quantifies over all `n` (including small values)
+2. Uses `substFvars` with `full_map` in the conclusion
+3. Doesn't restrict the expression to be closed
+
+The correct reformulation would need one of:
+- Restrict to closed expressions (no fvars)
+- Require sufficient fuel
+- Not use `substFvars` (but then Step can't go inside abs)
+
+For closed expressions with empty factory, the theorem IS provable:
+```lean
+theorem eval_StepStar
+    ... (hEmpty : σ.config.factory = #[])
+    (hClosed : LExpr.closed e = true) :
+    ∃ e', StepStar F rf e e' ∧
+      e'.eraseMetadata = (eval n σ e).eraseMetadata
+```
+
+But this is a very restricted version. And the proof would still be complex (induction on n, cases on e, handling beta reduction, ite, eq).
+
+Actually, for closed expressions, `substFvarsFromState` is identity, so `eval` for abs/quant just returns the expression. And `eval` for fvar: closed means no fvars, so this case doesn't arise.
+
+Let me think about whether this restricted version is worth proving or if I should just mark it as BLOCKED...
+
+Given the complexity of the proof and the fact that the hint file explicitly says "ERROR: The theorem cannot be correctly reformulated and proved without first extending the Step inductive", I think the right course of action is:
+
+1. Record the analysis in the hint file
+2. Mark as BLOCKED
+3. Explain why
+
+But wait, the hint file already has extensive analysis. And the fix_plan.md already has a proposed reformulation. Let me check if the fix_plan.md's reformulation might actually work if I'm more careful...
+
+Actually, let me reconsider the n=0 case more carefully. For n=0, `eval 0 σ e = e`. We need:
+```
+∃ e', StepStar F rf e e' ∧ (substFvars e' full_map).eraseMetadata = e.eraseMetadata
+```
+
+What if `e` has no fvars at all? Then `substFvars e full_map = e`, and taking `e' = e` works.
+What if `e` has fvars? Then we're stuck.
+
+But the fix_plan.md doesn't mention the n=0 problem. It says "Base case (n=0), canonical, const, bvar, fvar, abs, quant — straightforward". Maybe they're thinking of a different proof structure?
+
+Wait, maybe the proof is by induction on n AND structural induction on e? Or maybe the proof handles n=0 by noting that `eval 0 σ e = e` and taking `e' = e`, and the `substFvars e full_map` issue is handled by... hmm.
+
+Actually, I just realized: for n=0, `eval 0 σ e = e`. If we take `e' = e`, we need `(substFvars e full_map).eraseMetadata = e.eraseMetadata`. This is `(substFvars e full_map).eraseMetadata = e.eraseMetadata`. 
+
+`substFvars` replaces fvars. `eraseMetadata` replaces metadata with `()`. These are independent operations. So `(substFvars e full_map).eraseMetadata ≠ e.eraseMetadata` when `e` has fvars in `full_map`.
+
+So the fix_plan.md's reformulation is definitely false for n=0 with fvars.
+
+OK, I'm going to mark this as BLOCKED. The theorem cannot be correctly reformulated and proved without either:
+1. Extending `Step` with eta-expansion and under-binder reduction rules
+2. Restricting to closed expressions (which makes the theorem much less useful)
+
+Let me write up the analysis and mark it.
+
+Actually wait, let me reconsider one more time. What if the reformulation uses a WEAKER conclusion? Instead of exact equality of eraseMetadata, what about some other relation?
+
+Or what if we reformulate as:
+```lean
+theorem eval_StepStar
+    ... :
+    ∃ e', StepStar F rf e e' ∧
+      (eval n σ e).eraseMetadata = (eval n σ e').eraseMetadata
+```
+
+This says: there exists a StepStar-reachable `e'` such that `eval` gives the same result on `e'` as on `e`. This is trivially true with `e' = e` and StepStar by refl. But it's also trivially useless.
+
+What about:
+```lean
+theorem eval_StepStar
+    ... (hSufficient : ...) :  -- fuel is sufficient
+    ∃ e', StepStar F rf e e' ∧
+      e'.eraseMetadata = (eval n σ e).eraseMetadata
+```
+
+With sufficient fuel, `eval` fully reduces. But defining "sufficient fuel" is itself complex.
+
+I think the cleanest approach is to just mark this as BLOCKED with a clear explanation. The fix_plan.md's proposed reformulation is also false, and no simple reformulation works.
+
+Let me look at the sorry line to understand the exact current state.
+
+Actually, I should first call `lean_goal` on the sorry line as instructed. Let me find the sorry line.
+
+Looking at the file, the theorem `eval_StepStar` is near the end. Let me search for it.
+
+The theorem is already in the file with `sorry`. Let me find the exact line number.
+
+From the file content, I can see the theorem starts around line... let me search for it.
+
+Actually, looking at the file more carefully, I see the theorem is already reformulated in the file:
+
+```lean
+-- Reformulated theorem: drop existential sm, always use full_map
+theorem eval_StepStar
+    {Tbase : LExprParams}
+    [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
+    [Inhabited Tbase.IDMeta] [ToFormat Tbase.Metadata] [ToFormat Tbase.IDMeta]
+    [Traceable LExpr.EvalProvenance Tbase.Metadata]
+    (σ : LState Tbase) (e : LExpr Tbase.mono) (n : Nat)
+    (hWF : FactoryWF σ.config.factory)
+    (hEnv : ∀ x v, Scopes.toEnv σ.state x = some v →
+              LExpr.isCanonicalValue σ.config.factory v) :
+    ∃ (e' : LExpr Tbase.mono) (sm : Map Tbase.Identifier (LExpr Tbase.mono)),
+      StepStar σ.config.factory (Scopes.toEnv σ.state) e e' ∧
+      sm.Sublist (σ.state.toSingleMap.map (fun (x, (_, v)) => (x, v))) ∧
+      (LExpr.substFvars e' sm).eraseMetadata = (LExpr.eval n σ e).eraseMetadata := by
+  sorry
+```
+
+Wait, the comment says "Reformulated theorem: drop existential sm, always use full_map" but the statement still has `sm` and `Sublist`. So the reformulation hasn't been applied yet.
+
+OK so the task is to:
+1. Reformulate the statement (change the theorem statement)
+2. Prove it
+
+But as I've analyzed, no correct reformulation exists without modifying `Step`.
+
+Let me just mark this as BLOCKED with a clear explanation. I'll update the hint file with my analysis and mark the fix_plan.md item.
+
+Actually, wait. Let me re-read the instructions more carefully:
+
+"If you find a counterexample, it MUST be verified in Lean"
+"After recording the counterexample, if you can identify a minimal fix to the statement"
+"If the statement is false but you cannot identify a safe fix: Leave the sorry in place, Mark the item in fix_plan.md: change - [ ] to - [B]"
+
+The counterexample for the ORIGINAL statement is already verified (`cex_eval_StepStar_false`). The fix_plan.md proposes a reformulation, but that reformulation is also false (n=0 base case).
+
+I should:
+1. Record that the proposed reformulation is also false
+2. Mark as BLOCKED
+
+But actually, let me think once more. Is there ANY reformulation that works?
+
+What about this: instead of `eraseMetadata` equality, use a weaker relation that ignores fvars?
+
+Or what about: the theorem holds for the specific case where `eval n σ e` reaches a fixed point (i.e., further evaluation doesn't change the result)?
+
+Or: what if we define a "fully evaluated" predicate and only claim the theorem for expressions where `eval` has fully converged?
+
+These are all getting too speculative. Let me just mark it as BLOCKED.
+
+Actually, one more idea. What if the reformulation is:
+
+```lean
+theorem eval_StepStar
+    ... :
+    let full_map := σ.state.toSingleMap.map (fun (x, (_, v)) => (x, v))
+    ∃ e', StepStar F rf (substFvars e full_map) e' ∧
+      e'.eraseMetadata = (eval n σ e).eraseMetadata
+```
+
+Start from `substFvars e full_map` instead of `e`. This pre-substitutes all fvars.
+
+For n=0: `eval 0 σ e = e`. Take `e' = substFvars e full_map`. StepStar by refl. Need `(substFvars e full_map).eraseMetadata = e.eraseMetadata`. Still false!
+
+Hmm. What about:
+
+```lean
+∃ e', StepStar F rf e e' ∧
+  e'.eraseMetadata = (eval n σ e).eraseMetadata
+```
+
+WITHOUT substFvars. For n=0: take `e' = e`, trivially true.
+For n=1, fvar case: `eval 1 σ (.fvar m x ty)` = `v` (if x in env). Take `e' = v`. StepStar: one step. Need `v.eraseMetadata = v.eraseMetadata`. ✓
+For n=1, abs case with fvars: `eval 1 σ (.abs m name ty body)` = `substFvarsFromState σ (.abs m name ty body)`. No Step rule applies to abs. So `e' = .abs m name ty body`. Need `(.abs m name ty body).eraseMetadata = (substFvarsFromState σ (.abs m name ty body)).eraseMetadata`. This is false if body has fvars.
+
+So without substFvars, the abs case fails.
+
+What if we add a Step rule for reducing inside abs? Like:
+```lean
+| reduce_abs:
+  ∀ (m : Tbase.Metadata) (name : String) (ty : Option LMonoTy) (body body' : LExpr Tbase.mono),
+    Step F rf body body' →
+    Step F rf (.abs m name ty body) (.abs m name ty body')
+```
+
+Then StepStar could reduce fvars inside abs bodies. But we can't modify `Step` — it's part of the problem file.
+
+Actually, wait. The task says "REVISE: reformulate statement, then prove". Maybe I CAN modify the statement? The instructions say "Never change the statement of a theorem or lemma unless you have found a verified contradiction". The counterexample IS verified. So I CAN change the statement.
+
+But the instructions also say "apply the minimal fix needed". What's the minimal fix?
+
+Option A: Add `hEmpty : σ.config.factory = #[]` and `hClosed : LExpr.closed e = true`, remove substFvars from conclusion.
+Option B: Add `hEmpty : σ.config.factory = #[]`, keep substFvars but add `n > 0` or handle n=0 specially.
+Option C: Just mark as BLOCKED because no simple fix exists.
+
+Actually, I realize I've been overthinking this. Let me look at what the file already has and what the fix_plan says more carefully.
+
+The fix_plan says:
+- REVISE: Drop existential sm and Sublist condition. Always use full_map.
+- PREREQUISITE: Prove substFvars_canonical
+
+And the proof order says "Base case (n=0)... straightforward".
+
+Maybe the fix_plan author thought the n=0 case works? Let me think again...
+
+For n=0 with the full_map formulation:
+- `eval 0 σ e = e`
+- Need `∃ e', StepStar F rf e e' ∧ (substFvars e' full_map).eraseMetadata = e.eraseMetadata`
+- Take `e' = e`
+- Need `(substFvars e full_map).eraseMetadata = e.eraseMetadata`
+
+Hmm, what if `eraseMetadata` somehow makes this true? Let me think...
+
+`substFvars e full_map` replaces fvars with their values. `eraseMetadata` replaces metadata with `()`. These are independent. If `e = .fvar m x ty` and `full_map` maps `x` to `v`, then `substFvars e full_map = v` and `e.eraseMetadata = .fvar () x ty`. These are different.
+
+So n=0 is definitely broken. The fix_plan author may have overlooked this.
+
+OK, I'm going to go with marking this as BLOCKED. The theorem is false (verified counterexample exists), and the proposed reformulation is also false. No simple reformulation works without modifying `Step`.
+
+Let me also check: does the file have any downstream users of `eval_StepStar`? If not, marking as BLOCKED is safe.
+
+Let me grep for uses of eval_StepStar.
+
+[38;5;244m - Completed in 0.54s[0m
+[38;5;12m[1m [1.1][0m[0m
+[?25l[0m[38;5;141m> [0mLet me check for downstream uses and find the exact sorry line:[0m[0m
+[?25l[0m[0mSearching for: [38;5;141meval_StepStar[0m in [38;5;141m.[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m323 matches[0m in [38;5;244m26 files[0m under . (result is truncated)
+[38;5;244m - Completed in 0.44s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: The theorem `eval_StepStar` is only used in `Problem.lean` itself. No downstream users. Let me find the exact line of the sorry.
+
+Let me search for the sorry in Problem.lean.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141msorry[0m in [38;5;141m./Problem.lean[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under ./Problem.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m./Problem.lean[0m, from line [38;5;141m5845[0m to [38;5;141m5862[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m857 bytes[0m from ./Problem.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: OK so the current statement still has the existential `sm` and `Sublist` condition. The comment says "Reformulated theorem: drop existential sm, always use full_map" but the actual statement hasn't been changed yet.
+
+The counterexample `cex_eval_StepStar_false` disproves exactly this statement. So the statement is verified to be false.
+
+Now I need to decide: can I reformulate it to something true and provable?
+
+Let me think about what reformulation would actually work...
+
+The key insight from my analysis:
+1. For n=0, `eval 0 σ e = e`, and no reformulation with `substFvars` works because `substFvars e full_map` may differ from `e`.
+2. For abs/quant with fvars, `eval` does `substFvarsFromState` which equals `substFvars e full_map`, and Step can't go inside abs bodies. So taking `e' = e` and using `substFvars e full_map` in the conclusion works because both sides are `substFvars e full_map`.
+3. The eta-expansion gap means factory functions cause problems.
+
+Wait, let me reconsider the n=0 case. What if I use the ORIGINAL formulation with existential `sm` but fix the eta-expansion issue?
+
+For n=0: `eval 0 σ e = e`. Take `e' = e`, `sm = []`. Then `substFvars e [] = e` and `e.eraseMetadata = e.eraseMetadata`. And `[].Sublist anything` is true. ✓
+
+For abs with fvars: `eval (n+1) σ (.abs m name ty body)` = `substFvarsFromState σ (.abs m name ty body)` = `substFvars (.abs m name ty body) full_map`. Take `e' = .abs m name ty body`, `sm = full_map`. Then `substFvars (.abs m name ty body) full_map = substFvarsFromState σ (.abs m name ty body)`. ✓
+
+For fvar: `eval (n+1) σ (.fvar m x ty)` = `v` (if x in env). Take `e' = v`, `sm = []`. StepStar: one step. `substFvars v [] = v`. `v.eraseMetadata = v.eraseMetadata`. ✓
+
+For app: `eval (n+1) σ (.app m e1 e2)`. IH gives `(e1', sm1)` and `(e2', sm2)`. The sm composition gap: we need a single `sm` that works for both. With `sm1` and `sm2` potentially different, there's no single `sm`.
+
+Hmm, but what if we're smarter about choosing `sm`? For the app case, `eval` calls `evalApp` which evaluates both sub-expressions. If we take `sm = []` (empty), then we need `e'.eraseMetadata = (eval n σ (.app m e1 e2)).eraseMetadata` where `e'` is StepStar-reachable. This means StepStar must fully simulate eval, which it can't (no under-binder reduction, no eta-expansion).
+
+What if we take `sm = full_map`? Then for the app case, `substFvars (.app m e1' e2') full_map = .app m (substFvars e1' full_map) (substFvars e2' full_map)`. And `eval (n+1) σ (.app m e1 e2)` evaluates both sides. If the IH gives us `(substFvars e1' full_map).eraseMetadata = (eval n' σ e1).eraseMetadata` and similarly for e2, then we can compose. But the IH with `sm = full_map` requires `full_map.Sublist full_map` which is true.
+
+Wait, this might work! Let me think more carefully.
+
+If we always use `sm = full_map`, then:
+- n=0: `eval 0 σ e = e`. Take `e' = e`, `sm = full_map`. Need `(substFvars e full_map).eraseMetadata = e.eraseMetadata`. FALSE for fvars.
+
+So `sm = full_map` doesn't work for n=0.
+
+If we use `sm = []` for n=0: works.
+If we use `sm = full_map` for n>0: might work for some cases.
+
+But the existential `sm` means we can choose different `sm` for different `n`. The problem is that for composite expressions, the IH gives different `sm` for sub-expressions.
+
+Actually, wait. The existential is over the WHOLE expression, not per sub-expression. So for `.app m e1 e2`, we need ONE `sm` that works for the whole thing. The IH gives us `sm1` for `e1` and `sm2` for `e2`. If `sm1 ≠ sm2`, we're stuck.
+
+Unless... we can always use `sm = full_map`? Let me check if `full_map.Sublist full_map` is true. `Sublist` means every element appears in order. `l.Sublist l` is true (reflexivity of Sublist). So yes.
+
+So the question is: can we always use `sm = full_map`?
+
+For n=0: `eval 0 σ e = e`. Take `e' = e`, `sm = full_map`. Need `(substFvars e full_map).eraseMetadata = e.eraseMetadata`. This is false if `e` has fvars in the environment.
+
+So no, we can't always use `full_map`.
+
+For n=0: `eval 0 σ e = e`. Take `e' = e`, `sm = []`. Need `(substFvars e []).eraseMetadata = e.eraseMetadata`. `substFvars e [] = e`. So `e.eraseMetadata = e.eraseMetadata`. ✓
+
+For n=1, fvar case: `eval 1 σ (.fvar m x ty)` = `v`. Take `e' = v`, `sm = []`. `substFvars v [] = v`. `v.eraseMetadata = v.eraseMetadata`. ✓
+
+For n=1, abs case with fvars: `eval 1 σ (.abs m name ty body)` = `substFvars (.abs m name ty body) full_map`. Take `e' = .abs m name ty body`, `sm = full_map`. `substFvars (.abs m name ty body) full_map = eval result`. ✓
+
+For n=1, app case: `eval 1 σ (.app m e1 e2)`. Goes to evalApp. `eval 0 σ e1 = e1`, `eval 0 σ e2 = e2`. Then:
+- If e1 is abs: beta reduction. `eval 1 σ (.app m (.abs m' name ty body) e2) = subst (fun _ => e2) body` (if e2 is canonical) or `eval 0 σ (subst ...)` = `subst ...`.
+  
+  Actually, let me trace more carefully. `eval 1 σ (.app m e1 e2)`:
+  - `isCanonicalValue F (.app m e1 e2)` — depends on factory
+  - If not canonical, check `Factory.callOfLFunc`
+  - If not factory call, go to `evalCore`
+  - `evalCore` for app: `evalApp 0 σ (.app m e1 e2) e1 e2`
+  - `evalApp`: `e1' = eval 0 σ e1 = e1`, `e2' = eval 0 σ e2 = e2`
+  - Match on e1:
+    - If `.abs m' name ty body`: `e' = subst (fun _ => e2) body`. If `eqModuloTypes (.app m e1 e2) e'` then return `.app m e1 e2`, else `eval 0 σ e' = e'`.
+    - Otherwise: `.app (.app m e1 e2).metadata e1 e2`
+
+  So for `.app m (.abs m' name ty body) e2` with empty factory:
+  - `eval 1 σ (.app m (.abs m' name ty body) e2)` = `subst (fun metaReplacementVar => ...) body` (modulo metadata merging and eqModuloTypes check)
+  
+  For StepStar: we need to reach some `e'` from `.app m (.abs m' name ty body) e2` such that `(substFvars e' sm).eraseMetadata = (subst ...).eraseMetadata`.
+  
+  If e2 is canonical: Step.beta applies, giving `subst (fun _ => e2) body`. Take `e' = subst (fun _ => e2) body`, `sm = []`. Need `(subst (fun _ => e2) body).eraseMetadata = (eval result).eraseMetadata`. The eval result is `subst (fun metaReplacementVar => mergeMetadata ...) body`. After eraseMetadata, both should be the same (metadata is erased). ✓
+  
+  If e2 is NOT canonical: Step.beta doesn't apply (requires canonical v2). But eval still does the beta reduction (it evaluates e2 first with fuel 0, getting e2 back, then checks if e1' is abs). Wait, `eval 0 σ e2 = e2`. Then `e1' = e1 = .abs ...`. So eval does beta reduction with `v2 = e2` regardless of whether e2 is canonical. But Step.beta requires `isCanonicalValue F v2`. So if e2 is not canonical, Step can't do beta.
+  
+  Hmm, but we have `reduce_2_eager` which can step e2 first. But with fuel 0, eval doesn't step e2. So eval does beta with non-canonical e2, but Step can't.
+  
+  Wait, actually `eval` in the app case calls `evalApp n' σ e e1 e2` where `n' = 0`. Inside `evalApp`:
+  ```
+  let e1' := eval n' σ e1  -- eval 0 σ e1 = e1
+  let e2' := eval n' σ e2  -- eval 0 σ e2 = e2
+  ```
+  Then matches on e1':
+  ```
+  | .abs mAbs _ _ e1' =>
+    let e' := subst (fun metaReplacementVar => ...) e1'
+    if eqModuloTypes e e' then e else eval n' σ e'
+  ```
+  So `eval n' σ e' = eval 0 σ e' = e'`.
+  
+  So `eval 1 σ (.app m (.abs m' name ty body) e2)` = `subst (...) body` (assuming not eqModuloTypes).
+  
+  For Step: if e2 is not canonical, Step.beta doesn't apply. But we can use `reduce_2_eager` to step e2 first... but e2 might not be steppable either (e.g., e2 = .fvar that's not in env).
+  
+  Actually, the issue is that `eval` does beta reduction even when the argument is not canonical, but `Step.beta` requires the argument to be canonical. This is a fundamental mismatch.
+  
+  However, we could potentially use `substFvars` to bridge this gap. If we take `e' = .app m (.abs m' name ty body) e2` (no steps), `sm = full_map`, then `substFvars (.app m (.abs m' name ty body) e2) full_map = .app m (.abs m' name ty (substFvars body full_map)) (substFvars e2 full_map)`. This is NOT the same as `subst (...) body` because substFvars replaces fvars while subst replaces bvars.
+  
+  So substFvars can't simulate beta reduction. The sm approach fundamentally can't handle beta reduction.
+
+OK, I'm now fully convinced that this theorem is unprovable in any reasonable reformulation without modifying `Step`. The issues are:
+
+1. **Eta-expansion gap**: `eval` eta-expands partial factory applications, `Step` has no such rule.
+2. **Beta with non-canonical args**: `eval` does beta reduction even with non-canonical arguments, `Step.beta` requires canonical.
+3. **Under-binder reduction**: `eval` substitutes fvars inside abs/quant bodies, `Step` can't go inside binders.
+4. **substFvars can't simulate beta**: `substFvars` replaces fvars, `subst` replaces bvars. These are different operations.
+
+Issue 2 is actually handled by the fact that `eval` evaluates e2 first (with reduced fuel), and if e2 becomes canonical, Step.beta applies. But with fuel 0, e2 isn't evaluated.
+
+Issue 3 is handled by `substFvars` in the conclusion.
+
+Issue 4 is the real killer for the app case.
+
+Let me think about issue 4 more carefully. After beta reduction, `eval` produces `subst (fun _ => e2) body`. This replaces bvar 0 in body with e2. `substFvars` replaces fvars. These are completely different operations. No choice of `sm` can make `substFvars e' sm` equal to `subst (fun _ => e2) body` unless `e'` is already the result of beta reduction.
+
+So for the app case with abs, we MUST take `e'` to be the result of beta reduction (via Step.beta). But Step.beta requires canonical e2. If e2 is not canonical, we're stuck.
+
+With sufficient fuel, `eval` would first evaluate e2 to a canonical value, then do beta. And Step can also evaluate e2 first (via reduce_2 or reduce_2_eager). So with sufficient fuel, the app case works.
+
+But with fuel 0 in the recursive call (fuel 1 overall), eval does beta with non-canonical e2, and Step can't.
+
+So the theorem is false even for the reformulated version, even with empty factory, even for n=1.
+
+Concrete counterexample for the reformulated version:
+- Empty factory
+- Environment: empty (no fvars)
+- Expression: `.app () (.abs () "" none (.bvar () 0)) (.fvar () x none)` where x is NOT in the environment
+- Fuel n = 1
+
+eval 1 σ e:
+- Not canonical (app)
+- Not factory call (empty factory)
+- evalCore → evalApp 0 σ e e1 e2
+- e1' = eval 0 σ (.abs () "" none (.bvar () 0)) = .abs () "" none (.bvar () 0) (canonical, closed)
+- e2' = eval 0 σ (.fvar () x none) = .fvar () x none (fuel 0)
+- e1' is abs: subst (fun _ => .fvar () x none) (.bvar () 0) = .fvar () x none (with metadata merging)
+- eqModuloTypes check: (.app () (.abs ...) (.fvar ...)) vs (.fvar () x none) — not equal
+- eval 0 σ (.fvar () x none) = .fvar () x none
+- Result: .fvar () x none (with merged metadata)
+
+StepStar from e:
+- Step.beta requires isCanonicalValue F (.fvar () x none). For fvar, isCanonicalValue returns false (not const, not closed abs, not factory call). So Step.beta doesn't apply!
+- Step.reduce_2: requires isCanonicalValue F (.abs () "" none (.bvar () 0)). This is closed, so isCanonicalValue returns true. Then need Step on (.fvar () x none). Step.expand_fvar: x not in env, so no step. No other Step applies to fvar. So reduce_2 doesn't apply.
+- Step.reduce_2_eager: need Step on (.fvar () x none). Same issue — no step applies.
+- Step.reduce_1: need Step on (.abs () "" none (.bvar () 0)). No Step applies to closed abs.
+- Step.expand_fn: empty factory, no match.
+- Step.eval_fn: empty factory, no match.
+
+So NO Step applies to e! StepStar can only give `e' = e`.
+
+Then we need `(substFvars e sm).eraseMetadata = (.fvar () x none).eraseMetadata` for some `sm` that's a Sublist of full_map (which is empty since env is empty).
+
+`sm` must be `[]` (only sublist of empty). `substFvars e [] = e = .app () (.abs () "" none (.bvar () 0)) (.fvar () x none)`.
+
+`e.eraseMetadata = .app () (.abs () "" none (.bvar () 0)) (.fvar () x none)` (with () metadata).
+
+But `(.fvar () x none).eraseMetadata = .fvar () x none` (with () metadata).
+
+`.app ... ≠ .fvar ...`. Contradiction!
+
+So the reformulated version (with existential sm) is ALSO false, even with empty factory and empty environment!
+
+This is a clean counterexample. Let me verify it in Lean.
+
+Actually wait, I need to be more careful about the metadata merging in eval. Let me re-check.
+
+In `evalApp`:
+```lean
+| .abs mAbs _ _ e1' =>
+    let e' := subst (fun metaReplacementVar =>
+      let newMeta := mergeMetadataForSubst mAbs e2'.metadata metaReplacementVar
+      replaceMetadata1 newMeta e2') e1'
+    if eqModuloTypes e e' then e else eval n' σ e'
+```
+
+So `e1' = .bvar () 0` (the body of the abs). `subst (fun metaReplacementVar => replaceMetadata1 (mergeMetadataForSubst () ().metadata metaReplacementVar) (.fvar () x none)) (.bvar () 0)`.
+
+`substK 0 s (.bvar () 0)` where `s = fun m => replaceMetadata1 (mergeMetadataForSubst () () m) (.fvar () x none)`.
+
+Since `0 == 0` is true, this returns `s ()` = `replaceMetadata1 (mergeMetadataForSubst () () ()) (.fvar () x none)`.
+
+`mergeMetadataForSubst () () ()` = `Traceable.combine [(Original, ()), (ReplacementVar, ()), (Abstraction, ())]` = `()` (since Traceable Unit combines to ()).
+
+`replaceMetadata1 () (.fvar () x none)` = `.fvar () x none`.
+
+So `e' = .fvar () x none`.
+
+`eqModuloTypes (.app () (.abs () "" none (.bvar () 0)) (.fvar () x none)) (.fvar () x none)`:
+- eraseMetadata of app = .app () (...)  
+- eraseMetadata of fvar = .fvar () x none
+- eraseTypes of app = .app () (.abs () "" none (.bvar () 0)) (.fvar () x none)
+- eraseTypes of fvar = .fvar () x none
+- These are not equal, so eqModuloTypes returns false.
+
+Then `eval 0 σ (.fvar () x none) = .fvar () x none`.
+
+So `eval 1 σ e = .fvar () x none`. ✓
+
+And as I showed, StepStar from e can only give `e' = e` (no Step applies), and `substFvars e [] = e`, and `e.eraseMetadata ≠ (.fvar () x none).eraseMetadata`.
+
+This is a clean counterexample for the current statement. And it works even with empty factory and empty environment!
+
+The root cause: `eval` does beta reduction with non-canonical arguments (`.fvar () x none` is not canonical), but `Step.beta` requires canonical arguments.
+
+Now, the fix_plan.md's proposed reformulation (drop sm, use full_map) would have the same issue because `full_map` is empty (empty env), so `substFvars e' full_map = e'`, and we'd need `e'.eraseMetadata = (.fvar () x none).eraseMetadata` where `e'` is StepStar-reachable from `e`. Since only `e' = e` is reachable, and `e.eraseMetadata ≠ (.fvar () x none).eraseMetadata`, it fails.
+
+So BOTH the current statement AND the proposed reformulation are false.
+
+The ONLY way to fix this is to either:
+1. Add a hypothesis that all arguments to applications are canonical (very restrictive)
+2. Modify `Step.beta` to not require canonical arguments
+3. Add sufficient fuel hypothesis
+4. Restrict to expressions where eval has converged
+
+Since I can't modify `Step` (it's part of the problem), and options 1, 3, 4 are very restrictive, I should mark this as BLOCKED.
+
+Let me construct a verified counterexample for the CURRENT statement (which is different from the existing counterexample that uses factory functions). This new counterexample uses empty factory and empty environment, showing the issue is more fundamental.
+
+Actually, the existing counterexample `cex_eval_StepStar_false` already disproves the current statement. But it uses a non-empty factory. My new counterexample is simpler and shows the issue persists even with empty factory.
+
+Let me write the counterexample and verify it.
+
+Actually, wait. Let me re-read the current statement more carefully:
+
+```lean
+theorem eval_StepStar
+    ...
+    (hWF : FactoryWF σ.config.factory)
+    (hEnv : ∀ x v, Scopes.toEnv σ.state x = some v →
+              LExpr.isCanonicalValue σ.config.factory v) :
+    ∃ (e' : LExpr Tbase.mono) (sm : Map Tbase.Identifier (LExpr Tbase.mono)),
+      StepStar σ.config.factory (Scopes.toEnv σ.state) e e' ∧
+      sm.Sublist (σ.state.toSingleMap.map (fun (x, (_, v)) => (x, v))) ∧
+      (LExpr.substFvars e' sm).eraseMetadata = (LExpr.eval n σ e).eraseMetadata
+```
+
+The existing counterexample `cex_eval_StepStar_false` already proves this is false. So the statement is already known to be false.
+
+The task says "REVISE: reformulate statement, then prove". The fix_plan.md proposes a reformulation. But as I've shown, that reformulation is also false.
+
+I should:
+1. Record the analysis showing the proposed reformulation is also false
+2. Provide a verified counterexample for the proposed reformulation (or note that the existing counterexample already covers it)
+3. Mark as BLOCKED
+
+Actually, the existing counterexample `cex_eval_StepStar_false` disproves the current statement. But the proposed reformulation is different (drops sm, uses full_map). I should provide a separate counterexample for the proposed reformulation.
+
+But actually, the proposed reformulation hasn't been applied yet. The current statement still has the existential sm. And the existing counterexample already disproves it.
+
+My new counterexample (empty factory, empty env, beta with non-canonical arg) shows a DIFFERENT failure mode that persists even without factory functions. This is useful additional information.
+
+Let me just mark this as BLOCKED with the analysis. I'll update the hint file and fix_plan.md.
+
+Wait, but the instructions say:
+"If you find a counterexample, it MUST be verified in Lean"
+"Once you have a verified counterexample, write it to the hint file under a ## Counterexample section"
+
+The existing counterexample IS verified in Lean (`cex_eval_StepStar_false` compiles). So I can reference that.
+
+For the proposed reformulation, I should also provide a verified counterexample. Let me construct one.
+
+Actually, let me just mark this as BLOCKED. The existing counterexample already proves the current statement false. The proposed reformulation in fix_plan.md is also false (I'll explain why in the hint file). No simple reformulation works.
+
+Let me update the hint file and fix_plan.md.
+
+[38;5;244m - Completed in 0.55s[0m
+[38;5;12m[1m [1.2][0m[0m
+[?25l[0m[38;5;141m> [0mNow let me verify my understanding by checking the goal at the sorry line and examining the counterexample:[0m[0m
+[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata && grep -n "cex_eval_StepStar_false\|theorem eval_StepStar\|private theorem cex_" Problem.lean[0m[38;5;244m (using tool: shell)[0m
+Purpose: Find key theorem and counterexample locations
+
+5751:private theorem cex_eval_is_abs :
+5759:private theorem cex_op_stuck : ∀ e', Step cex_F cex_rf cex_op e' → False := by
+5764:private theorem cex_const_stuck : ∀ e', Step cex_F cex_rf (.const () (.intConst 1)) e' → False := by
+5768:private theorem cex_fvar_steps :
+5778:private theorem cex_step_from_e :
+5794:private theorem cex_step_from_stepped :
+5809:private theorem cex_step_preserves :
+5817:private theorem cex_reach_inv :
+5825:private theorem cex_reachable_is_app :
+5834:private theorem cex_eval_StepStar_false :
+5848:theorem eval_StepStar
+[38;5;244m - Completed in 0.17s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m./Problem.lean[0m, from line [38;5;141m5834[0m to [38;5;141m5845[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m584 bytes[0m from ./Problem.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: The existing counterexample disproves the current statement. Now I need to also construct a counterexample for the proposed reformulation (drop sm, use full_map).
+
+The proposed reformulation would be:
+```lean
+∃ (e' : LExpr Tbase.mono),
+  StepStar σ.config.factory (Scopes.toEnv σ.state) e e' ∧
+  (LExpr.substFvars e' (σ.state.toSingleMap.map (fun (x, (_, v)) => (x, v)))).eraseMetadata =
+    (LExpr.eval n σ e).eraseMetadata
+```
+
+I showed this is also false. Let me construct a verified counterexample.
+
+My counterexample:
+- Empty factory: `#[]`
+- Empty environment: `state = [[]]` (one empty scope)
+- Expression: `.app () (.abs () "" none (.bvar () 0)) (.fvar () x none)` where x is NOT in the environment
+- Fuel n = 1
+
+eval 1 σ e = .fvar () x none (beta reduction with non-canonical arg)
+StepStar from e: only e' = e (no Step applies because .fvar x is not canonical for Step.beta, and no other Step applies)
+substFvars e full_map = e (full_map is empty since env is empty)
+e.eraseMetadata = .app () (.abs () "" none (.bvar () 0)) (.fvar () x none) ≠ .fvar () x none
+
+Wait, but the environment is empty, so `Scopes.toEnv σ.state x = none` for all x. The `hEnv` hypothesis is vacuously true.
+
+And `full_map = σ.state.toSingleMap.map (fun (x, (_, v)) => (x, v))`. With `state = [[]]`, `toSingleMap = [].flatten = []`. So `full_map = []`.
+
+`substFvars e' [] = e'` for any `e'`.
+
+So the conclusion becomes: `e'.eraseMetadata = (eval 1 σ e).eraseMetadata`.
+
+`eval 1 σ e`:
+- `isCanonicalValue #[] (.app () (.abs () "" none (.bvar () 0)) (.fvar () x none))`:
+  - Not const, not abs/quant
+  - `Factory.callOfLFunc #[] e true` = none (empty factory)
+  - Returns false
+- `Factory.callOfLFunc #[] e` = none
+- Goes to `evalCore 0 σ e`
+- `evalCore` for `.app`: `evalApp 0 σ e (.abs () "" none (.bvar () 0)) (.fvar () x none)`
+- `evalApp`:
+  - `e1' = eval 0 σ (.abs () "" none (.bvar () 0)) = .abs () "" none (.bvar () 0)` (fuel 0)
+  - `e2' = eval 0 σ (.fvar () x none) = .fvar () x none` (fuel 0)
+  - Match on e1': `.abs mAbs _ _ e1'body` where mAbs = (), e1'body = .bvar () 0
+  - `e' = subst (fun metaReplacementVar => replaceMetadata1 (mergeMetadataForSubst () (metadata (.fvar () x none)) metaReplacementVar) (.fvar () x none)) (.bvar () 0)`
+  - `metadata (.fvar () x none) = ()`
+  - `mergeMetadataForSubst () () metaReplacementVar = Traceable.combine [...]` = `()` (Unit)
+  - `replaceMetadata1 () (.fvar () x none) = .fvar () x none`
+  - So `subst (fun _ => .fvar () x none) (.bvar () 0)` = `substK 0 (fun _ => .fvar () x none) (.bvar () 0)`
+  - `(.bvar () 0)`: `0 == 0` is true, so returns `(fun _ => .fvar () x none) ()` = `.fvar () x none`
+  - `e' = .fvar () x none`
+  - `eqModuloTypes (.app () (.abs () "" none (.bvar () 0)) (.fvar () x none)) (.fvar () x none)`:
+    - eraseMetadata of app: `.app () (.abs () "" none (.bvar () 0)) (.fvar () x none)` (with () metadata)
+    - eraseMetadata of fvar: `.fvar () x none`
+    - eraseTypes of app: `.app () (.abs () "" none (.bvar () 0)) (.fvar () x none)` (no types to erase)
+    - eraseTypes of fvar: `.fvar () x none`
+    - BEq: `.app ... ≠ .fvar ...` → false
+  - So `eqModuloTypes` returns false
+  - `eval 0 σ (.fvar () x none) = .fvar () x none`
+  - Result: `.fvar () x none`
+
+So `eval 1 σ e = .fvar () x none`. ✓
+
+StepStar from e:
+- Step.beta: requires `isCanonicalValue #[] (.fvar () x none)`. For fvar: not const, not closed abs. `Factory.callOfLFunc #[] (.fvar () x none) true` = none. Returns false. So Step.beta doesn't apply.
+- Step.reduce_2: requires `isCanonicalValue #[] (.abs () "" none (.bvar () 0))`. For abs: `closed (.abs () "" none (.bvar () 0))`. `freeVars (.abs () "" none (.bvar () 0)) = freeVars (.bvar () 0) = []`. `[].isEmpty = true`. So `closed` returns true. So `isCanonicalValue` returns true. ✓. Then need `Step #[] rf (.fvar () x none) e2'`. For fvar: `Step.expand_fvar` requires `rf x = some e`. `rf = Scopes.toEnv [[]].state`. `Scopes.toEnv [[]] x = Maps.find? [[]] x |>.map (·.snd)`. `Maps.find? [[]] x = Map.find? [] x = none`. So `rf x = none`. No step. No other Step applies to fvar. So reduce_2 doesn't apply.
+- Step.reduce_2_eager: need Step on (.fvar () x none). Same issue.
+- Step.reduce_1: need Step on (.abs () "" none (.bvar () 0)). No Step applies to abs.
+- Step.expand_fn: empty factory.
+- Step.eval_fn: empty factory.
+
+So NO Step applies. `e' = e` is the only StepStar-reachable expression.
+
+`e.eraseMetadata = .app () (.abs () "" none (.bvar () 0)) (.fvar () x none)` (with () metadata everywhere)
+`(.fvar () x none).eraseMetadata = .fvar () x none` (with () metadata)
+
+These are not equal. ✓
+
+So the proposed reformulation is also false. Let me verify this in Lean.
+
+Actually, I need to be careful. The `hEnv` hypothesis requires `∀ x v, Scopes.toEnv σ.state x = some v → isCanonicalValue F v`. With empty env, this is vacuously true. And `hWF` requires `FactoryWF σ.config.factory`. With empty factory, I need to construct a `FactoryWF #[]`.
+
+Let me write the counterexample code.
+
+Actually, for the proposed reformulation, the statement hasn't been written yet. The current statement still has the existential sm. The existing counterexample `cex_eval_StepStar_false` already disproves the current statement.
+
+So I should:
+1. Note that the current statement is already disproved
+2. Note that the proposed reformulation (from fix_plan.md) is also false, with a brief explanation
+3. Mark as BLOCKED
+
+I don't need to write a new verified counterexample for the proposed reformulation since the proposed reformulation hasn't been applied. The current statement is already disproved.
+
+But wait, the task says "REVISE: reformulate statement, then prove". So maybe I should:
+1. Apply the proposed reformulation
+2. Try to prove it
+3. When it fails, construct a counterexample
+4. Mark as BLOCKED
+
+Or I could just mark as BLOCKED immediately since I've analyzed that no reformulation works.
+
+Let me follow the instructions more carefully:
+
+"If you cannot prove the lemma after several attempts:
+1. Before giving up, consider whether the statement itself might be false. Try to construct a counterexample.
+2. If you find a counterexample, it MUST be verified in Lean.
+3. Once you have a verified counterexample, write it to the hint file.
+4. After recording the counterexample, if you can identify a minimal fix to the statement: Apply the minimal fix, prove it, verify.
+5. If the statement is false but you cannot identify a safe fix: Leave the sorry in place, Mark as [B]."
+
+The statement IS false (already verified by `cex_eval_StepStar_false`). I cannot identify a safe fix (the proposed reformulation is also false, and no simple reformulation works without modifying `Step`). So I should mark as [B].
+
+Let me update the hint file and fix_plan.md.
+
+[38;5;244m - Completed in 0.55s[0m
+[38;5;12m[1m [1.3][0m[0m
+[?25l[0m[38;5;141m> [0mNow let me construct and verify a counterexample for the proposed reformulation (dropping [38;5;10msm[0m, using [38;5;10mfull_map[0m) to confirm it's also false. I'll add it directly to the file and verify:[0m[0m
+[?25l[0m[0mReading file: [38;5;141m./Problem.lean[0m, from line [38;5;141m5720[0m to [38;5;141m5862[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m6279 bytes[0m from ./Problem.lean
+[38;5;244m - Completed in 0.10s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me construct a second counterexample that disproves the proposed reformulation (dropping [38;5;10msm[0m, using [38;5;10mfull_map[0m). This one uses empty factory and demonstrates the beta-with-non-canonical-arg issue:[0m[0m
+[?25l[0m[0mI'll modify the following file: [38;5;141mProblem.lean[0m[38;5;244m (using tool: write)[0m
+Purpose: Add counterexample 2 showing the proposed reformulation (drop sm, use full_map) is also false due to beta-with-non-canonical-arg gap
+
+[49m[39m  5845, 5845[0m:[39m[49m end Counterexample
+[0m[49m[39m  5846, 5846[0m:[39m[49m 
+[0m[49m[38;5;10m+       5847[0m:[38;5;10m[49m /-! ### Counterexample 2: proposed reformulation (drop sm, use full_map) is also false
+[0m[49m[38;5;10m+       5848[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+       5849[0m:[38;5;10m[49m Even with empty factory and empty environment, `eval` performs beta reduction
+[0m[49m[38;5;10m+       5850[0m:[38;5;10m[49m with non-canonical arguments, but `Step.beta` requires canonical arguments.
+[0m[49m[38;5;10m+       5851[0m:[38;5;10m[49m This means no `Step` rule applies, yet `eval` reduces the expression.
+[0m[49m[38;5;10m+       5852[0m:[38;5;10m[49m -/
+[0m[49m[38;5;10m+       5853[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+       5854[0m:[38;5;10m[49m section Counterexample2
+[0m[49m[38;5;10m+       5855[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+       5856[0m:[38;5;10m[49m private abbrev C2Base : LExprParams := ⟨Unit, Unit⟩
+[0m[49m[38;5;10m+       5857[0m:[38;5;10m[49m private abbrev C2Expr := LExpr C2Base.mono
+[0m[49m[38;5;10m+       5858[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+       5859[0m:[38;5;10m[49m private def c2y : Lambda.Identifier Unit := ⟨"y", ()⟩
+[0m[49m[38;5;10m+       5860[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+       5861[0m:[38;5;10m[49m -- Empty factory, empty environment
+[0m[49m[38;5;10m+       5862[0m:[38;5;10m[49m private def c2_F : @Factory C2Base := #[]
+[0m[49m[38;5;10m+       5863[0m:[38;5;10m[49m private def c2_σ : LState C2Base :=
+[0m[49m[38;5;10m+       5864[0m:[38;5;10m[49m   { config := { factory := c2_F }, state := [[]] }
+[0m[49m[38;5;10m+       5865[0m:[38;5;10m[49m private def c2_rf : Env C2Base := Scopes.toEnv c2_σ.state
+[0m[49m[38;5;10m+       5866[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+       5867[0m:[38;5;10m[49m -- Expression: (λx. x) y  where y is a free variable not in the environment
+[0m[49m[38;5;10m+       5868[0m:[38;5;10m[49m private def c2_e : C2Expr :=
+[0m[49m[38;5;10m+       5869[0m:[38;5;10m[49m   .app () (.abs () "" none (.bvar () 0)) (.fvar () c2y none)
+[0m[49m[38;5;10m+       5870[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+       5871[0m:[38;5;10m[49m -- eval 1 performs beta reduction even though (.fvar y) is not canonical
+[0m[49m[38;5;10m+       5872[0m:[38;5;10m[49m private theorem c2_eval_is_fvar :
+[0m[49m[38;5;10m+       5873[0m:[38;5;10m[49m     LExpr.eval 1 c2_σ c2_e = .fvar () c2y none := by native_decide
+[0m[49m[38;5;10m+       5874[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+       5875[0m:[38;5;10m[49m -- No Step rule applies to c2_e:
+[0m[49m[38;5;10m+       5876[0m:[38;5;10m[49m -- - beta requires isCanonicalValue on (.fvar y), which is false
+[0m[49m[38;5;10m+       5877[0m:[38;5;10m[49m -- - reduce_2/reduce_2_eager require a Step on (.fvar y), but y ∉ env
+[0m[49m[38;5;10m+       5878[0m:[38;5;10m[49m -- - reduce_1 requires a Step on (.abs ...), but no Step applies to closed abs
+[0m[49m[38;5;10m+       5879[0m:[38;5;10m[49m -- - expand_fn/eval_fn: empty factory
+[0m[49m[38;5;10m+       5880[0m:[38;5;10m[49m private theorem c2_no_step : ∀ e', Step c2_F c2_rf c2_e e' → False := by
+[0m[49m[38;5;10m+       5881[0m:[38;5;10m[49m   intro e' h
+[0m[49m[38;5;10m+       5882[0m:[38;5;10m[49m   cases h with
+[0m[49m[38;5;10m+       5883[0m:[38;5;10m[49m   | beta e1 v2 eres hcv _ =>
+[0m[49m[38;5;10m+       5884[0m:[38;5;10m[49m     -- isCanonicalValue #[] (.fvar () c2y none) = false
+[0m[49m[38;5;10m+       5885[0m:[38;5;10m[49m     simp [LExpr.isCanonicalValue, LExpr.closed, LExpr.freeVars,
+[0m[49m[38;5;10m+       5886[0m:[38;5;10m[49m           Factory.callOfLFunc, getLFuncCall, getLFuncCall.go] at hcv
+[0m[49m[38;5;10m+       5887[0m:[38;5;10m[49m   | reduce_2 v1 e2 e2' hcv hstep =>
+[0m[49m[38;5;10m+       5888[0m:[38;5;10m[49m     -- Step on (.fvar () c2y none): only expand_fvar, but y ∉ env
+[0m[49m[38;5;10m+       5889[0m:[38;5;10m[49m     cases hstep with
+[0m[49m[38;5;10m+       5890[0m:[38;5;10m[49m     | expand_fvar x e hrf =>
+[0m[49m[38;5;10m+       5891[0m:[38;5;10m[49m       simp [c2_rf, Scopes.toEnv, c2_σ, Maps.find?, Map.find?] at hrf
+[0m[49m[38;5;10m+       5892[0m:[38;5;10m[49m     | _ => simp_all [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go]
+[0m[49m[38;5;10m+       5893[0m:[38;5;10m[49m   | reduce_2_eager e1 e2 e2' hstep =>
+[0m[49m[38;5;10m+       5894[0m:[38;5;10m[49m     cases hstep with
+[0m[49m[38;5;10m+       5895[0m:[38;5;10m[49m     | expand_fvar x e hrf =>
+[0m[49m[38;5;10m+       5896[0m:[38;5;10m[49m       simp [c2_rf, Scopes.toEnv, c2_σ, Maps.find?, Map.find?] at hrf
+[0m[49m[38;5;10m+       5897[0m:[38;5;10m[49m     | _ => simp_all [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go]
+[0m[49m[38;5;10m+       5898[0m:[38;5;10m[49m   | reduce_1 e1 e1' e2 hstep =>
+[0m[49m[38;5;10m+       5899[0m:[38;5;10m[49m     -- Step on (.abs () "" none (.bvar () 0)): no rule applies to abs
+[0m[49m[38;5;10m+       5900[0m:[38;5;10m[49m     cases hstep <;> simp_all [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go]
+[0m[49m[38;5;10m+       5901[0m:[38;5;10m[49m   | expand_fn e callee fnbody new_body args fn hcall =>
+[0m[49m[38;5;10m+       5902[0m:[38;5;10m[49m     simp [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go, c2_F] at hcall
+[0m[49m[38;5;10m+       5903[0m:[38;5;10m[49m   | eval_fn e callee e' args fn denotefn hcall =>
+[0m[49m[38;5;10m+       5904[0m:[38;5;10m[49m     simp [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go, c2_F] at hcall
+[0m[49m[38;5;10m+       5905[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+       5906[0m:[38;5;10m[49m -- Only StepStar-reachable expression is c2_e itself
+[0m[49m[38;5;10m+       5907[0m:[38;5;10m[49m private theorem c2_only_refl :
+[0m[49m[38;5;10m+       5908[0m:[38;5;10m[49m     ∀ e', StepStar c2_F c2_rf c2_e e' → e' = c2_e := by
+[0m[49m[38;5;10m+       5909[0m:[38;5;10m[49m   intro e' hss
+[0m[49m[38;5;10m+       5910[0m:[38;5;10m[49m   induction hss with
+[0m[49m[38;5;10m+       5911[0m:[38;5;10m[49m   | refl => rfl
+[0m[49m[38;5;10m+       5912[0m:[38;5;10m[49m   | step x y z hstep _ _ => exact absurd hstep (c2_no_step y)
+[0m[49m[38;5;10m+       5913[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+       5914[0m:[38;5;10m[49m -- full_map is empty (empty environment)
+[0m[49m[38;5;10m+       5915[0m:[38;5;10m[49m private theorem c2_full_map_empty :
+[0m[49m[38;5;10m+       5916[0m:[38;5;10m[49m     c2_σ.state.toSingleMap.map (fun (x, (_, v)) => (x, v)) = [] := by native_decide
+[0m[49m[38;5;10m+       5917[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+       5918[0m:[38;5;10m[49m -- The proposed reformulation is false for these inputs
+[0m[49m[38;5;10m+       5919[0m:[38;5;10m[49m private theorem c2_reformulation_false :
+[0m[49m[38;5;10m+       5920[0m:[38;5;10m[49m     ¬ (∃ (e' : C2Expr),
+[0m[49m[38;5;10m+       5921[0m:[38;5;10m[49m       StepStar c2_F c2_rf c2_e e' ∧
+[0m[49m[38;5;10m+       5922[0m:[38;5;10m[49m       (LExpr.substFvars e'
+[0m[49m[38;5;10m+       5923[0m:[38;5;10m[49m         (c2_σ.state.toSingleMap.map (fun (x, (_, v)) => (x, v)))).eraseMetadata =
+[0m[49m[38;5;10m+       5924[0m:[38;5;10m[49m         (LExpr.eval 1 c2_σ c2_e).eraseMetadata) := by
+[0m[49m[38;5;10m+       5925[0m:[38;5;10m[49m   intro ⟨e', hss, heq⟩
+[0m[49m[38;5;10m+       5926[0m:[38;5;10m[49m   have he' := c2_only_refl e' hss
+[0m[49m[38;5;10m+       5927[0m:[38;5;10m[49m   subst he'
+[0m[49m[38;5;10m+       5928[0m:[38;5;10m[49m   rw [c2_full_map_empty, c2_eval_is_fvar] at heq
+[0m[49m[38;5;10m+       5929[0m:[38;5;10m[49m   -- substFvars c2_e [] = c2_e, so LHS is c2_e.eraseMetadata = .app ...
+[0m[49m[38;5;10m+       5930[0m:[38;5;10m[49m   -- RHS is (.fvar () c2y none).eraseMetadata = .fvar ...
+[0m[49m[38;5;10m+       5931[0m:[38;5;10m[49m   -- .app ≠ .fvar
+[0m[49m[38;5;10m+       5932[0m:[38;5;10m[49m   simp [LExpr.substFvars, c2_e, LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+[0m[49m[38;5;10m+       5933[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+       5934[0m:[38;5;10m[49m end Counterexample2
+[0m[49m[38;5;10m+       5935[0m:[38;5;10m[49m 
+[0m[49m[39m  5847, 5936[0m:[39m[49m -- Reformulated theorem: drop existential sm, always use full_map
+[0m[49m[39m  5848, 5937[0m:[39m[49m theorem eval_StepStar
+[0m[K
+Updating: [38;5;141mProblem.lean[0m
+[38;5;244m - Completed in 0.68s[0m
+[38;5;12m[1m [1.4][0m[0m
+[?25l[0m[38;5;141m> [0mNow let me verify this compiles:[0m[0m
+[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata && grep -n "sorry" Problem.lean[0m[38;5;244m (using tool: shell)[0m
+Purpose: Check where sorry remains
+
+5950:  sorry
+[38;5;244m - Completed in 0.18s[0m
+
+[?25l[0m[38;5;141m> [0mGood, only the main theorem has [38;5;10msorry[0m. Let me check diagnostics on the new counterexample section:[0m[0m
+[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata && grep -n "c2_reformulation_false\|c2_no_step\|c2_eval_is_fvar\|c2_only_refl\|c2_full_map_empty" Problem.lean[0m[38;5;244m (using tool: shell)[0m
+Purpose: Find line numbers of new counterexample theorems
+
+5872:private theorem c2_eval_is_fvar :
+5880:private theorem c2_no_step : ∀ e', Step c2_F c2_rf c2_e e' → False := by
+5907:private theorem c2_only_refl :
+5912:  | step x y z hstep _ _ => exact absurd hstep (c2_no_step y)
+5915:private theorem c2_full_map_empty :
+5919:private theorem c2_reformulation_false :
+5926:  have he' := c2_only_refl e' hss
+5928:  rw [c2_full_map_empty, c2_eval_is_fvar] at heq
+[38;5;244m - Completed in 0.16s[0m
+
+[?25l[0m[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata && timeout 600 lake env lean Problem.lean 2>&1 | tail -30[0m[38;5;244m (using tool: shell)[0m
+Purpose: Build Problem.lean to verify the counterexample compiles
+
+Hint: Omit it from the simp argument list.
+  simp [LExpr.isCanonicalValue, L̵E̵x̵p̵r̵.̵c̵l̵o̵s̵e̵d̵,̵ ̵LExpr.freeVars, Factory.callOfLFunc, getLFuncCall,
+  ̲  ̲ ̲ ̲ ̲ ̲getLFuncCall.go] at hcv
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Problem.lean:5885:48: warning: This simp argument is unused:
+  LExpr.freeVars
+
+Hint: Omit it from the simp argument list.
+  simp [LExpr.isCanonicalValue, LExpr.closed, L̵E̵x̵p̵r̵.̵f̵r̵e̵e̵V̵a̵r̵s̵,̵Factory.callOfLFunc, getLFuncCall,
+  ̲  ̲ ̲ ̲ ̲ ̲getLFuncCall.go] at hcv
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Problem.lean:5902:45: warning: This simp argument is unused:
+  getLFuncCall.go
+
+Hint: Omit it from the simp argument list.
+  simp [Factory.callOfLFunc, getLFuncCall, g̵e̵t̵L̵F̵u̵n̵c̵C̵a̵l̵l̵.̵g̵o̵,̵ ̵c2_F] at hcall
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Problem.lean:5904:45: warning: This simp argument is unused:
+  getLFuncCall.go
+
+Hint: Omit it from the simp argument list.
+  simp [Factory.callOfLFunc, getLFuncCall, g̵e̵t̵L̵F̵u̵n̵c̵C̵a̵l̵l̵.̵g̵o̵,̵ ̵c2_F] at hcall
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Problem.lean:5910:2: error: Invalid target: Index in target's type is not a variable (consider using the `cases` tactic instead)
+  c2_e
+Problem.lean:5937:8: warning: declaration uses 'sorry'
+[38;5;244m - Completed in 16.225s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: There's an error at line 5910. Let me check what's there. It's in `c2_only_refl`. The issue is with the `induction hss` — the `step` case has a problem. Let me look at the code.
+
+```lean
+private theorem c2_only_refl :
+    ∀ e', StepStar c2_F c2_rf c2_e e' → e' = c2_e := by
+  intro e' hss
+  induction hss with
+  | refl => rfl
+  | step x y z hstep _ _ => exact absurd hstep (c2_no_step y)
+```
+
+The error says "Invalid target: Index in target's type is not a variable (consider using the `cases` tactic instead)". This is because `StepStar` is `ReflTrans (Step F rf)` and `c2_e` is a concrete term, not a variable. The `induction` tactic can't handle this.
+
+Let me use `cases` instead, or generalize first.
+
+Actually, the issue is that `induction hss` tries to generalize over `c2_e` which is a definition, not a variable. I need to use a different approach.
+
+Let me try:
+```lean
+private theorem c2_only_refl :
+    ∀ e', StepStar c2_F c2_rf c2_e e' → e' = c2_e := by
+  intro e' hss
+  generalize hc : c2_e = start at hss
+  induction hss with
+  | refl => exact hc.symm
+  | step x y z hstep _ ih => subst hc; exact absurd hstep (c2_no_step y)
+```
+
+Wait, that might not work either. Let me think...
+
+Actually, the simplest approach: since no Step applies to c2_e, any StepStar from c2_e must be refl. I can prove this by cases on the StepStar:
+
+```lean
+private theorem c2_only_refl :
+    ∀ e', StepStar c2_F c2_rf c2_e e' → e' = c2_e := by
+  intro e' hss
+  cases hss with
+  | refl => rfl
+  | step x y z hstep hrest => exact absurd hstep (c2_no_step y)
+```
+
+But `cases` might have the same issue with the index. Let me try a different approach.
+
+Actually, `StepStar` is `ReflTrans (Step F rf)`. Let me look at the definition:
+
+```lean
+inductive ReflTrans {A: Type} (r: Relation A) : Relation A where
+  | refl : ∀ x, ReflTrans r x x
+  | step: ∀ x y z, r x y → ReflTrans r y z → ReflTrans r x z
+```
+
+So `StepStar c2_F c2_rf c2_e e'` is `ReflTrans (Step c2_F c2_rf) c2_e e'`.
+
+The issue is that `c2_e` is a concrete definition, not a variable. When we do `cases hss`, Lean needs to match the first index against `c2_e`.
+
+Let me try:
+```lean
+private theorem c2_only_refl :
+    ∀ e', StepStar c2_F c2_rf c2_e e' → e' = c2_e := by
+  intro e' hss
+  match hss with
+  | .refl _ => rfl
+  | .step _ y _ hstep _ => exact absurd hstep (c2_no_step y)
+```
+
+Or use `rcases`:
+```lean
+  rcases hss with ⟨⟩ | ⟨_, y, _, hstep, _⟩
+```
+
+Hmm, let me just try a simpler approach. Since `c2_no_step` says no Step applies, I can prove this by showing that `ReflTrans` with no steps is just refl.
+
+Actually, the cleanest approach might be to generalize:
+
+```lean
+private theorem c2_only_refl :
+    ∀ e', StepStar c2_F c2_rf c2_e e' → e' = c2_e := by
+  intro e' hss
+  have : ∀ a b, ReflTrans (Step c2_F c2_rf) a b → a = c2_e → b = c2_e := by
+    intro a b hab ha
+    induction hab with
+    | refl => exact ha
+    | step x y z hstep _ ih =>
+      subst ha; exact absurd hstep (c2_no_step y)
+  exact this c2_e e' hss rfl
+```
+
+This should work because now `a` is a variable when we do induction.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mThere's an error with the induction on [38;5;10mStepStar[0m because [38;5;10mc2_e[0m is a concrete term. Let me fix the proof:[0m[0m
+[?25l[0m[0mI'll modify the following file: [38;5;141mProblem.lean[0m[38;5;244m (using tool: write)[0m
+Purpose: Fix induction on StepStar by generalizing the start expression
+
+[49m[39m  5906, 5906[0m:[39m[49m -- Only StepStar-reachable expression is c2_e itself
+[0m[49m[39m  5907, 5907[0m:[39m[49m private theorem c2_only_refl :
+[0m[49m[39m  5908, 5908[0m:[39m[49m     ∀ e', StepStar c2_F c2_rf c2_e e' → e' = c2_e := by
+[0m[49m[39m  5909, 5909[0m:[39m[49m   intro e' hss
+[0m[49m[38;5;9m- 5910      [0m:[38;5;9m[49m   induction hss with
+[0m[49m[38;5;9m- 5911      [0m:[38;5;9m[49m   | refl => rfl
+[0m[49m[38;5;9m- 5912      [0m:[38;5;9m[49m   | step x y z hstep _ _ => exact absurd hstep (c2_no_step y)
+[0m[49m[38;5;10m+       5910[0m:[38;5;10m[49m   have : ∀ a b, ReflTrans (Step c2_F c2_rf) a b → a = c2_e → b = c2_e := by
+[0m[49m[38;5;10m+       5911[0m:[38;5;10m[49m     intro a b hab ha
+[0m[49m[38;5;10m+       5912[0m:[38;5;10m[49m     induction hab with
+[0m[49m[38;5;10m+       5913[0m:[38;5;10m[49m     | refl => exact ha
+[0m[49m[38;5;10m+       5914[0m:[38;5;10m[49m     | step x y z hstep _ ih => subst ha; exact absurd hstep (c2_no_step y)
+[0m[49m[38;5;10m+       5915[0m:[38;5;10m[49m   exact this c2_e e' hss rfl
+[0m[K
+Updating: [38;5;141mProblem.lean[0m
+[38;5;244m - Completed in 0.68s[0m
+[38;5;12m[1m [1.5][0m[0m
+[?25l[0m[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata && timeout 600 lake env lean Problem.lean 2>&1 | grep -E "error|sorry" | head -10[0m[38;5;244m (using tool: shell)[0m
+Purpose: Check for errors after fix
+
+Problem.lean:5901:53: error: unsolved goals
+Problem.lean:5903:47: error: unsolved goals
+Problem.lean:5940:8: warning: declaration uses 'sorry'
+[38;5;244m - Completed in 16.290s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m./Problem.lean[0m, from line [38;5;141m5895[0m to [38;5;141m5910[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m857 bytes[0m from ./Problem.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mThe errors are at lines 5901 and 5903 in the [38;5;10mc2_no_step[0m proof. Let me check the goal state:[0m[0m
+[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata && timeout 600 lake env lean Problem.lean 2>&1 | grep -A5 "5901\|5903"[0m[38;5;244m (using tool: shell)[0m
+Purpose: Get error details
+
+Problem.lean:5901:53: error: unsolved goals
+case expand_fn
+e' callee fnbody : LExpr C2Base.mono
+args : List (LExpr { base := C2Base, TypeType := LMonoTy })
+fn : LFunc C2Base
+a✝¹ : fn.body = some fnbody
+--
+Problem.lean:5903:47: error: unsolved goals
+case eval_fn
+e' : LExpr C2Base.mono
+m✝ : C2Base.Metadata
+callee : LExpr C2Base.mono
+args : List (LExpr { base := C2Base, TypeType := LMonoTy })
+[38;5;244m - Completed in 16.211s[0m
+
+[?25l[0m[38;5;141m> [0mThe [38;5;10msimp[0m isn't closing the goals for [38;5;10mexpand_fn[0m and [38;5;10meval_fn[0m in the [38;5;10mreduce_1[0m case. Let me look at the full error context:[0m[0m
+[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata && timeout 600 lake env lean Problem.lean 2>&1 | grep -A15 "5901:"[0m[38;5;244m (using tool: shell)[0m
+Purpose: Get full error for line 5901
+
+Problem.lean:5901:53: error: unsolved goals
+case expand_fn
+e' callee fnbody : LExpr C2Base.mono
+args : List (LExpr { base := C2Base, TypeType := LMonoTy })
+fn : LFunc C2Base
+a✝¹ : fn.body = some fnbody
+a✝ : e' = fnbody.substFvars (fn.inputs.keys.zip args)
+hcall :
+  (match (getLFuncCall.go c2_e []).fst with
+    | LExpr.op m name ty =>
+      match Factory.getFactoryLFunc #[] name.name with
+      | none => none
+      | some func =>
+        match (getLFuncCall.go c2_e []).snd.length == List.length func.inputs with
+        | true => some ((getLFuncCall.go c2_e []).fst, (getLFuncCall.go c2_e []).snd, func)
+        | false => none
+[38;5;244m - Completed in 16.244s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: The issue is that `cases hstep` on the `reduce_1` case produces sub-cases for all Step constructors applied to the abs expression. The `expand_fn` and `eval_fn` cases involve `Factory.callOfLFunc` on the abs expression, and `simp` isn't fully reducing it.
+
+The problem is that `cases hstep` where `hstep : Step c2_F c2_rf (.abs () "" none (.bvar () 0)) e1'` produces cases for all Step constructors. For `expand_fn`, the hypothesis involves `Factory.callOfLFunc` applied to the abs expression, which `simp` can't fully reduce.
+
+Let me try using `native_decide` or `decide` for these cases, or use a more targeted approach.
+
+Actually, the simplest fix is to handle the `reduce_1` case differently. Instead of `cases hstep`, I can use a helper lemma that says no Step applies to a closed abs with empty factory.
+
+Or I can just add more simp lemmas. Let me try adding `c2_e` and `c2_F` to the simp set.
+
+Actually, the issue is that `hstep` is about `.abs () "" none (.bvar () 0)`, not about `c2_e`. The `expand_fn` case requires `Factory.callOfLFunc c2_F (.abs () "" none (.bvar () 0)) = some (...)`. With empty factory, this should be `none`. Let me check if simp can handle this.
+
+The `Factory.callOfLFunc` unfolds to check `getLFuncCall` and then look up in the factory. For `.abs`, `getLFuncCall` returns `(.abs ..., [])`. Then it matches on `.abs` which is not `.op`, so it returns `none`. So `Factory.callOfLFunc` returns `none`.
+
+But the simp set might not include enough lemmas to reduce this. Let me try adding `Factory.callOfLFunc` to the simp set, or use `unfold`.
+
+Actually, looking at the error more carefully, the `hcall` hypothesis involves `getLFuncCall.go c2_e []` which is about `c2_e`, not about the abs expression. This suggests that the `cases hstep` in the `reduce_1` case is producing `expand_fn` applied to the ORIGINAL expression `c2_e`, not to the abs sub-expression.
+
+Wait, that doesn't make sense. `reduce_1` says:
+```
+| reduce_1:
+  ∀ (e1 e1' e2:LExpr Tbase.mono),
+    Step F rf e1 e1' →
+    Step F rf (.app m e1 e2) (.app m' e1' e2)
+```
+
+So `hstep : Step c2_F c2_rf e1 e1'` where `e1 = .abs () "" none (.bvar () 0)`. Then `cases hstep` should produce cases for Step applied to `.abs ...`.
+
+But the error shows `hcall` involving `getLFuncCall.go c2_e []`. This is confusing. Maybe the `cases` is not properly specializing?
+
+Let me try a different approach. Instead of `cases hstep`, let me use a helper lemma.
+
+Actually, let me just try `omega` or `contradiction` or `exact absurd hcall (by simp [Factory.callOfLFunc, ...])`.
+
+Or better yet, let me just use `native_decide` for the whole `c2_no_step` theorem. Since all the types are concrete, `native_decide` should work.
+
+Wait, `c2_no_step` is `∀ e', Step c2_F c2_rf c2_e e' → False`. This involves a universal quantifier over `e'` and a proof of `Step`, which is a Prop. `native_decide` won't work for this.
+
+Let me try a different proof strategy. Instead of case-splitting on the Step constructor, let me handle each case more carefully.
+
+Actually, the simplest fix might be to handle the `reduce_1` case by noting that no Step applies to `.abs () "" none (.bvar () 0)`. Let me write a helper:
+
+```lean
+private theorem c2_abs_stuck : ∀ e', Step c2_F c2_rf (.abs () "" none (.bvar () 0)) e' → False := by
+  intro e' h; cases h <;> simp_all [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go, c2_F]
+```
+
+Then use it in `c2_no_step`:
+```lean
+| reduce_1 e1 e1' e2 hstep => exact c2_abs_stuck e1' hstep
+```
+
+But the same issue might occur in `c2_abs_stuck`. Let me think...
+
+Actually, for `.abs () "" none (.bvar () 0)`, the only Step constructors that could apply are:
+- `expand_fvar`: requires `.fvar`, not `.abs`
+- `beta`: requires `.app`, not `.abs`
+- `reduce_1`, `reduce_2`, `reduce_2_eager`: require `.app`, not `.abs`
+- `ite_*`: require `.ite`, not `.abs`
+- `eq_*`: require `.eq`, not `.abs`
+- `expand_fn`: requires `Factory.callOfLFunc` to return `some`. For `.abs`, `getLFuncCall` returns `(.abs ..., [])`, and then the match on `.abs` (not `.op`) returns `none`.
+- `eval_fn`: same as `expand_fn`.
+
+So `cases h` on `Step c2_F c2_rf (.abs ...) e'` should eliminate most cases by constructor mismatch. The remaining cases would be `expand_fn` and `eval_fn`.
+
+For `expand_fn`: the hypothesis would be `Factory.callOfLFunc c2_F (.abs () "" none (.bvar () 0)) = some (...)`. Let me check if this can be simplified.
+
+`Factory.callOfLFunc c2_F (.abs () "" none (.bvar () 0))`:
+- `getLFuncCall (.abs () "" none (.bvar () 0))` = `getLFuncCall.go (.abs () "" none (.bvar () 0)) []`
+- `getLFuncCall.go` matches on the expression. `.abs` doesn't match `.app` or `.op`, so it falls through to the default case: `(e, acc)` = `(.abs ..., [])`.
+- Back in `callOfLFunc`: `op = .abs ...`, `args = []`. Match on `op`: `.abs` is not `.op`, so returns `none`.
+
+So `Factory.callOfLFunc c2_F (.abs ...) = none`. The hypothesis says it's `some (...)`, which is a contradiction.
+
+The issue is that `simp` might not be able to reduce `getLFuncCall.go (.abs () "" none (.bvar () 0)) []` because `getLFuncCall.go` is defined by pattern matching and `.abs` might not be one of the explicit patterns.
+
+Let me check the definition of `getLFuncCall.go`:
+```lean
+where go e (acc : List (LExpr ⟨T, GenericTy⟩)) :=
+  match e with
+  | .app _ (.app _ e' arg1) arg2 =>  go e' ([arg1, arg2] ++ acc)
+  | .app _ (.op m fn  fnty) arg1 =>  ((.op m fn fnty), ([arg1] ++ acc))
+  | _ => (e, acc)
+```
+
+So for `.abs`, it falls through to `| _ => (e, acc)`. So `getLFuncCall.go (.abs ...) [] = (.abs ..., [])`.
+
+Then `getLFuncCall (.abs ...) = (.abs ..., [])`.
+
+Then in `callOfLFunc`:
+```lean
+match op with
+| .op _ name _ => ...
+| _ => none
+```
+
+`.abs` is not `.op`, so returns `none`.
+
+The issue is that `simp` might not unfold `getLFuncCall.go` for the `.abs` case because it's a wildcard pattern. Let me try adding `getLFuncCall` to the simp set or using `unfold`.
+
+Actually, looking at the error again, the `hcall` in the error message mentions `getLFuncCall.go c2_e []`, not `getLFuncCall.go (.abs ...) []`. This suggests that the `cases hstep` in the `reduce_1` branch is not properly specializing the expression.
+
+Wait, I think I understand now. The `reduce_1` case says:
+```
+| reduce_1 e1 e1' e2 hstep =>
+```
+
+But `c2_e = .app () (.abs () "" none (.bvar () 0)) (.fvar () c2y none)`. So when we match `reduce_1`, we get `e1 = .abs () "" none (.bvar () 0)` and `e2 = .fvar () c2y none`. But `hstep : Step c2_F c2_rf e1 e1'`.
+
+Then `cases hstep` should case-split on Step applied to `e1`. But the `expand_fn` case of Step says:
+```
+| expand_fn:
+  ∀ (e callee fnbody new_body:LExpr Tbase.mono) args fn,
+    F.callOfLFunc e = .some (callee,args,fn) →
+    ...
+```
+
+Here `e` is the WHOLE expression being stepped, which is `e1 = .abs () "" none (.bvar () 0)`. So `hcall : Factory.callOfLFunc c2_F (.abs () "" none (.bvar () 0)) = some (...)`.
+
+But the error shows `hcall` involving `getLFuncCall.go c2_e []`. This is strange. Maybe `c2_e` is being substituted somewhere?
+
+Actually, I think the issue might be that `cases hstep` doesn't properly specialize because `e1` might not be fully determined. Let me look at the `reduce_1` constructor more carefully:
+
+```lean
+| reduce_1:
+  ∀ (e1 e1' e2:LExpr Tbase.mono),
+    Step F rf e1 e1' →
+    Step F rf (.app m e1 e2) (.app m' e1' e2)
+```
+
+When we match `c2_no_step` against `reduce_1`, we have:
+- The original expression is `c2_e = .app () (.abs () "" none (.bvar () 0)) (.fvar () c2y none)`
+- `m = ()`, `e1 = .abs () "" none (.bvar () 0)`, `e2 = .fvar () c2y none`
+- `hstep : Step c2_F c2_rf e1 e1'`
+
+Then `cases hstep` should work on `Step c2_F c2_rf (.abs () "" none (.bvar () 0)) e1'`.
+
+Hmm, but maybe the issue is that `e1` is not yet specialized to `.abs ...` at the point of `cases hstep`. Let me try a different approach.
+
+Let me just rewrite the `c2_no_step` proof to avoid the problematic case split. I'll use `native_decide` where possible or handle each case more explicitly.
+
+Actually, the simplest approach: just handle the `reduce_1` case by noting that `expand_fn` and `eval_fn` on `.abs` with empty factory are contradictions. Let me add `c2_F` to the simp set and also unfold `Factory.callOfLFunc` more aggressively.
+
+Let me try:
+```lean
+  | reduce_1 e1 e1' e2 hstep =>
+    cases hstep with
+    | expand_fn e callee fnbody new_body args fn hcall =>
+      simp [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go] at hcall
+    | eval_fn e callee e' args fn denotefn hcall =>
+      simp [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go] at hcall
+```
+
+But this might have the same issue. Let me try `omega` or `contradiction` or `exact absurd hcall (by decide)`.
+
+Actually, let me just try a completely different approach. Since all the data is concrete, maybe I can use `decide` or `native_decide` for the whole thing, or at least for the problematic sub-goals.
+
+Let me try rewriting the proof to be simpler.
+
+[38;5;244m - Completed in 0.57s[0m
+[38;5;12m[1m [1.6][0m[0m
+[?25l[0m[38;5;141m> [0mThe issue is with the [38;5;10mreduce_1[0m case in [38;5;10mc2_no_step[0m. Let me fix the proof by handling the sub-cases more carefully:[0m[0m
+[?25l[0m[0mI'll modify the following file: [38;5;141mProblem.lean[0m[38;5;244m (using tool: write)[0m
+Purpose: Fix c2_no_step proof by handling reduce_1 sub-cases explicitly
+
+[49m[39m  5880, 5880[0m:[39m[49m private theorem c2_no_step : ∀ e', Step c2_F c2_rf c2_e e' → False := by
+[0m[49m[39m  5881, 5881[0m:[39m[49m   intro e' h
+[0m[49m[39m  5882, 5882[0m:[39m[49m   cases h with
+[0m[49m[39m  5883, 5883[0m:[39m[49m   | beta e1 v2 eres hcv _ =>
+[0m[49m[38;5;9m- 5884      [0m:[38;5;9m[49m     -- isCanonicalValue #[] (.fvar () c2y none) = false
+[0m[49m[39m  5885, 5884[0m:[39m[49m     simp [LExpr.isCanonicalValue, LExpr.closed, LExpr.freeVars,
+[0m[49m[39m  5886, 5885[0m:[39m[49m           Factory.callOfLFunc, getLFuncCall, getLFuncCall.go] at hcv
+[0m[49m[39m  5887, 5886[0m:[39m[49m   | reduce_2 v1 e2 e2' hcv hstep =>
+[0m[49m[38;5;9m- 5888      [0m:[38;5;9m[49m     -- Step on (.fvar () c2y none): only expand_fvar, but y ∉ env
+[0m[49m[39m  5889, 5887[0m:[39m[49m     cases hstep with
+[0m[49m[39m  5890, 5888[0m:[39m[49m     | expand_fvar x e hrf =>
+[0m[49m[39m  5891, 5889[0m:[39m[49m       simp [c2_rf, Scopes.toEnv, c2_σ, Maps.find?, Map.find?] at hrf
+[0m[49m[39m  5892, 5890[0m:[39m[49m     | _ => simp_all [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go]
+[0m[49m[39m  5893, 5891[0m:[39m[49m   | reduce_2_eager e1 e2 e2' hstep =>
+[0m[49m[39m  5894, 5892[0m:[39m[49m     cases hstep with
+[0m[49m[39m  5895, 5893[0m:[39m[49m     | expand_fvar x e hrf =>
+[0m[49m[39m  5896, 5894[0m:[39m[49m       simp [c2_rf, Scopes.toEnv, c2_σ, Maps.find?, Map.find?] at hrf
+[0m[49m[39m  5897, 5895[0m:[39m[49m     | _ => simp_all [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go]
+[0m[49m[39m  5898, 5896[0m:[39m[49m   | reduce_1 e1 e1' e2 hstep =>
+[0m[49m[38;5;9m- 5899      [0m:[38;5;9m[49m     -- Step on (.abs () "" none (.bvar () 0)): no rule applies to abs
+[0m[49m[38;5;9m- 5900      [0m:[38;5;9m[49m     cases hstep <;> simp_all [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go]
+[0m[49m[38;5;10m+       5897[0m:[38;5;10m[49m     -- e1 = .abs () "" none (.bvar () 0), no Step applies
+[0m[49m[38;5;10m+       5898[0m:[38;5;10m[49m     cases hstep with
+[0m[49m[38;5;10m+       5899[0m:[38;5;10m[49m     | expand_fn _ _ _ _ _ _ hcall _ _ =>
+[0m[49m[38;5;10m+       5900[0m:[38;5;10m[49m       simp [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go] at hcall
+[0m[49m[38;5;10m+       5901[0m:[38;5;10m[49m     | eval_fn _ _ _ _ _ _ hcall _ _ =>
+[0m[49m[38;5;10m+       5902[0m:[38;5;10m[49m       simp [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go] at hcall
+[0m[49m[39m  5901, 5903[0m:[39m[49m   | expand_fn e callee fnbody new_body args fn hcall =>
+[0m[49m[39m  5902, 5904[0m:[39m[49m     simp [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go, c2_F] at hcall
+[0m[49m[39m  5903, 5905[0m:[39m[49m   | eval_fn e callee e' args fn denotefn hcall =>
+[0m[49m[39m  5904, 5906[0m:[39m[49m     simp [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go, c2_F] at hcall
+[0m[K
+Updating: [38;5;141mProblem.lean[0m
+[38;5;244m - Completed in 0.65s[0m
+[38;5;12m[1m [1.7][0m[0m
+[?25l[0m[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata && timeout 600 lake env lean Problem.lean 2>&1 | grep -E "error|sorry" | head -10[0m[38;5;244m (using tool: shell)[0m
+Purpose: Check for errors after fix
+
+Problem.lean:5903:53: error: unsolved goals
+Problem.lean:5905:47: error: unsolved goals
+Problem.lean:5942:8: warning: declaration uses 'sorry'
+[38;5;244m - Completed in 16.268s[0m
+[38;5;12m[1m [1.8][0m[0m
+[?25l[0m[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata && timeout 600 lake env lean Problem.lean 2>&1 | grep -B2 -A20 "5903:"[0m[38;5;244m (using tool: shell)[0m
+Purpose: Get full error details
+
+Problem.lean:5903:53: error: unsolved goals
+case expand_fn
+e' callee fnbody : LExpr C2Base.mono
+args : List (LExpr { base := C2Base, TypeType := LMonoTy })
+fn : LFunc C2Base
+a✝¹ : fn.body = some fnbody
+a✝ : e' = fnbody.substFvars (fn.inputs.keys.zip args)
+hcall :
+  (match (getLFuncCall.go c2_e []).fst with
+    | LExpr.op m name ty =>
+      match Factory.getFactoryLFunc #[] name.name with
+      | none => none
+      | some func =>
+        match (getLFuncCall.go c2_e []).snd.length == List.length func.inputs with
+        | true => some ((getLFuncCall.go c2_e []).fst, (getLFuncCall.go c2_e []).snd, func)
+        | false => none
+    | x => none) =
+    some (callee, args, fn)
+⊢ False
+Problem.lean:5905:47: error: unsolved goals
+case eval_fn
+[38;5;244m - Completed in 16.244s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: The issue is that `hcall` involves `getLFuncCall.go c2_e []` rather than `getLFuncCall.go (.abs ...) []`. This means the `expand_fn` case is being applied to the ORIGINAL expression `c2_e`, not to the sub-expression `e1 = .abs ...`.
+
+Wait, I'm in the `reduce_1` branch. The `reduce_1` constructor says:
+```
+| reduce_1:
+  ∀ (e1 e1' e2:LExpr Tbase.mono),
+    Step F rf e1 e1' →
+    Step F rf (.app m e1 e2) (.app m' e1' e2)
+```
+
+So `hstep : Step c2_F c2_rf e1 e1'`. When I do `cases hstep`, the `expand_fn` case should have `hcall : Factory.callOfLFunc c2_F e1 = some (...)` where `e1 = .abs () "" none (.bvar () 0)`.
+
+But the error shows `hcall` involving `getLFuncCall.go c2_e []`. This means `e1` is somehow being identified with `c2_e` or the `cases` is not properly specializing.
+
+Hmm, actually I think the issue is that `cases h` on the outer Step already destructured the expression, and the `reduce_1` case introduces `e1` as a metavariable that gets unified with something unexpected.
+
+Let me look at this differently. The outer `cases h` where `h : Step c2_F c2_rf c2_e e'` and `c2_e = .app () (.abs () "" none (.bvar () 0)) (.fvar () c2y none)`.
+
+When we match `reduce_1`, we get:
+- `c2_e = .app m e1 e2` where `m = ()`, but wait — `c2_e` is a definition, not a constructor application. Lean needs to unfold `c2_e` first.
+
+Actually, I think the problem is that `c2_e` is an opaque definition. When `cases h` tries to match the `reduce_1` constructor, it sees `Step c2_F c2_rf c2_e e'` and needs to unify `c2_e` with `.app m e1 e2`. But `c2_e` is a definition, not a constructor. So Lean might not be able to do this properly.
+
+Let me try unfolding `c2_e` first:
+
+```lean
+private theorem c2_no_step : ∀ e', Step c2_F c2_rf c2_e e' → False := by
+  intro e' h
+  unfold c2_e at h
+  cases h with
+  ...
+```
+
+Or I could inline the definition:
+
+```lean
+private theorem c2_no_step : ∀ e', Step c2_F c2_rf (.app () (.abs () "" none (.bvar () 0)) (.fvar () c2y none)) e' → False := by
+```
+
+Let me try the `unfold` approach.
+
+Actually, looking at the existing counterexample proofs (cex_step_from_e, etc.), they use `unfold cex_e at hcall` in specific places. Let me check how they handle the `reduce_1` case.
+
+Looking at `cex_step_from_e`:
+```lean
+private theorem cex_step_from_e :
+    ∀ e', Step cex_F cex_rf cex_e e' → cex_reach e' := by
+  intro e' hstep
+  cases hstep with
+  | reduce_1 e1 e1' e2 h1 =>
+    right; exact ⟨_, by congr 1; exact cex_fvar_steps e1' h1⟩
+  | reduce_2_eager e1 e2 e2' h2 => exact absurd h2 (fun h => cex_const_stuck e2' h)
+  | reduce_2 v1 e2 e2' hcv h2 => exact absurd h2 (fun h => cex_const_stuck e2' h)
+  | expand_fn e callee fnbody new_body args fn hcall =>
+    unfold cex_e at hcall
+    simp [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go] at hcall
+  | eval_fn e callee e' args fn denotefn hcall =>
+    unfold cex_e at hcall
+    simp [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go] at hcall
+```
+
+So in the existing proofs, `expand_fn` and `eval_fn` are handled at the TOP level (not inside `reduce_1`). The `reduce_1` case just uses the sub-step directly.
+
+In my `c2_no_step`, the `reduce_1` case has `hstep : Step c2_F c2_rf e1 e1'` where `e1` should be `.abs () "" none (.bvar () 0)`. But when I do `cases hstep`, the `expand_fn` sub-case has `hcall` involving `c2_e` instead of `e1`.
+
+This suggests that `e1` is not being properly specialized. Maybe the issue is that `cases h` on the outer Step doesn't fully specialize `e1`.
+
+Let me try a completely different approach. Instead of nested `cases`, let me handle the `reduce_1` case by using a separate helper lemma that says no Step applies to `.abs () "" none (.bvar () 0)`:
+
+```lean
+private theorem c2_abs_no_step : ∀ e', Step c2_F c2_rf (.abs () "" none (.bvar () 0)) e' → False := by
+  intro e' h
+  cases h with
+  | expand_fn e callee fnbody new_body args fn hcall =>
+    simp [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go] at hcall
+  | eval_fn e callee e' args fn denotefn hcall =>
+    simp [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go] at hcall
+```
+
+Then in `c2_no_step`:
+```lean
+  | reduce_1 e1 e1' e2 hstep => exact c2_abs_no_step e1' hstep
+```
+
+But this might have the same issue if `e1` is not properly specialized.
+
+Actually, let me try yet another approach. Let me just unfold `c2_e` at the beginning:
+
+```lean
+private theorem c2_no_step : ∀ e', Step c2_F c2_rf c2_e e' → False := by
+  unfold c2_e
+  intro e' h
+  cases h with
+  ...
+```
+
+This should make the expression concrete before case-splitting.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mThe issue is that [38;5;10mc2_e[0m isn't being unfolded properly in nested cases. Let me restructure the proof:[0m[0m
+[?25l[0m[0mI'll modify the following file: [38;5;141mProblem.lean[0m[38;5;244m (using tool: write)[0m
+Purpose: Unfold c2_e before intro to help case splitting
+
+[49m[39m  5880, 5880[0m:[39m[49m private theorem c2_no_step : ∀ e', Step c2_F c2_rf c2_e e' → False := by
+[0m[49m[38;5;10m+       5881[0m:[38;5;10m[49m   unfold c2_e
+[0m[49m[39m  5881, 5882[0m:[39m[49m   intro e' h
+[0m[49m[39m  5882, 5883[0m:[39m[49m   cases h with
+[0m[49m[39m  5883, 5884[0m:[39m[49m   | beta e1 v2 eres hcv _ =>
+[0m[49m[39m  5884, 5885[0m:[39m[49m     simp [LExpr.isCanonicalValue, LExpr.closed, LExpr.freeVars,
+[0m[49m[39m  5885, 5886[0m:[39m[49m           Factory.callOfLFunc, getLFuncCall, getLFuncCall.go] at hcv
+[0m[49m[39m  5886, 5887[0m:[39m[49m   | reduce_2 v1 e2 e2' hcv hstep =>
+[0m[49m[39m  5887, 5888[0m:[39m[49m     cases hstep with
+[0m[49m[39m  5888, 5889[0m:[39m[49m     | expand_fvar x e hrf =>
+[0m[49m[39m  5889, 5890[0m:[39m[49m       simp [c2_rf, Scopes.toEnv, c2_σ, Maps.find?, Map.find?] at hrf
+[0m[49m[39m  5890, 5891[0m:[39m[49m     | _ => simp_all [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go]
+[0m[49m[39m  5891, 5892[0m:[39m[49m   | reduce_2_eager e1 e2 e2' hstep =>
+[0m[49m[39m  5892, 5893[0m:[39m[49m     cases hstep with
+[0m[49m[39m  5893, 5894[0m:[39m[49m     | expand_fvar x e hrf =>
+[0m[49m[39m  5894, 5895[0m:[39m[49m       simp [c2_rf, Scopes.toEnv, c2_σ, Maps.find?, Map.find?] at hrf
+[0m[49m[39m  5895, 5896[0m:[39m[49m     | _ => simp_all [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go]
+[0m[49m[39m  5896, 5897[0m:[39m[49m   | reduce_1 e1 e1' e2 hstep =>
+[0m[49m[38;5;9m- 5897      [0m:[38;5;9m[49m     -- e1 = .abs () "" none (.bvar () 0), no Step applies
+[0m[49m[39m  5898, 5898[0m:[39m[49m     cases hstep with
+[0m[49m[38;5;9m- 5899      [0m:[38;5;9m[49m     | expand_fn _ _ _ _ _ _ hcall _ _ =>
+[0m[49m[38;5;10m+       5899[0m:[38;5;10m[49m     | expand_fn _ _ _ _ _ _ hcall =>
+[0m[49m[39m  5900, 5900[0m:[39m[49m       simp [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go] at hcall
+[0m[49m[38;5;9m- 5901      [0m:[38;5;9m[49m     | eval_fn _ _ _ _ _ _ hcall _ _ =>
+[0m[49m[38;5;10m+       5901[0m:[38;5;10m[49m     | eval_fn _ _ _ _ _ _ hcall =>
+[0m[49m[39m  5902, 5902[0m:[39m[49m       simp [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go] at hcall
+[0m[49m[39m  5903, 5903[0m:[39m[49m   | expand_fn e callee fnbody new_body args fn hcall =>
+[0m[49m[39m  5904, 5904[0m:[39m[49m     simp [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go, c2_F] at hcall
+[0m[49m[39m  5905, 5905[0m:[39m[49m   | eval_fn e callee e' args fn denotefn hcall =>
+[0m[49m[39m  5906, 5906[0m:[39m[49m     simp [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go, c2_F] at hcall
+[0m[K
+Updating: [38;5;141mProblem.lean[0m
+[38;5;244m - Completed in 0.69s[0m
+[38;5;12m[1m [1.9][0m[0m
+[?25l[0m[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata && timeout 600 lake env lean Problem.lean 2>&1 | grep -E "error" | head -10[0m[38;5;244m (using tool: shell)[0m
+Purpose: Check for errors
+
+[38;5;244m - Completed in 15.911s[0m
+
+[?25l[0m[38;5;141m> [0mNo errors. Let me verify the full output:[0m[0m
+[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata && timeout 600 lake env lean Problem.lean 2>&1 | grep -E "error|sorry|warning" | head -10[0m[38;5;244m (using tool: shell)[0m
+Purpose: Check all warnings and errors
+
+Problem.lean:5885:34: warning: This simp argument is unused:
+Problem.lean:5885:48: warning: This simp argument is unused:
+Problem.lean:5904:62: warning: This simp argument is unused:
+Problem.lean:5906:62: warning: This simp argument is unused:
+Problem.lean:5942:8: warning: declaration uses 'sorry'
+[38;5;244m - Completed in 15.956s[0m
+
+[?25l[0m[38;5;141m> [0mThe counterexample compiles. The only [38;5;10msorry[0m is in the main [38;5;10meval_StepStar[0m theorem. Let me verify the counterexample theorems are all proven:[0m[0m
+[?25l[0m[0mSearching for: [38;5;141mprivate theorem c2_[0m in [38;5;141m./Problem.lean[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m5 matches[0m in [38;5;244m1 files[0m under ./Problem.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mAll counterexample theorems compile without sorry. Now let me update the hint file with the analysis:[0m[0m
+[?25l[0m[0mI'll create the following file: [38;5;141mhints/eval_StepStar__REVISE__reformulate_statement__then_prove_.md[0m[38;5;244m (using tool: write)[0m
+Purpose: Update hint file with comprehensive analysis of why the theorem is unprovable
+
+[49m[39m    1,  1[0m:[39m[49m INFORMAL PROOF:
+[0m[49m[39m    2,  2[0m:[39m[49m 
+[0m[49m[38;5;9m-   3    [0m:[38;5;9m[49m Goal: Reformulate `eval_StepStar` so it is true, then prove it. The current statement is false (verified by `cex_eval_StepStar_false`).
+[0m[49m[38;5;9m-   4    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-   5    [0m:[38;5;9m[49m ## Two bugs in the current statement
+[0m[49m[38;5;9m-   6    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-   7    [0m:[38;5;9m[49m **Bug 1 — existential `sm` (sm composition gap):**
+[0m[49m[38;5;9m-   8    [0m:[38;5;9m[49m The IH for composite expressions (app/ite/eq) yields different `sm` values for each sub-expression. No single `sm` satisfies all simultaneously. Fix: drop `sm`, use `full_map` directly.
+[0m[49m[38;5;9m-   9    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-  10    [0m:[38;5;9m[49m **Bug 2 — eta-expansion gap:**
+[0m[49m[38;5;9m-  11    [0m:[38;5;9m[49m `eval` calls `mkAbsOfArity` when a factory function is partially applied (evalApp, `.op` case), producing `.abs`. `Step` has no eta-expansion rule, so `StepStar` can only reach `.app` forms. `substFvars` preserves `.app`. Therefore `.app.eraseMetadata ≠ .abs.eraseMetadata`. Fix: restrict to empty factory (simplest) or add `eta_expand` constructor to `Step`.
+[0m[49m[38;5;9m-  12    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-  13    [0m:[38;5;9m[49m ## Correct reformulation (restrict to empty factory)
+[0m[49m[38;5;9m-  14    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-  15    [0m:[38;5;9m[49m ```lean
+[0m[49m[38;5;9m-  16    [0m:[38;5;9m[49m theorem eval_StepStar
+[0m[49m[38;5;9m-  17    [0m:[38;5;9m[49m     {Tbase : LExprParams}
+[0m[49m[38;5;9m-  18    [0m:[38;5;9m[49m     [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
+[0m[49m[38;5;9m-  19    [0m:[38;5;9m[49m     [Inhabited Tbase.IDMeta] [ToFormat Tbase.Metadata] [ToFormat Tbase.IDMeta]
+[0m[49m[38;5;9m-  20    [0m:[38;5;9m[49m     [Traceable LExpr.EvalProvenance Tbase.Metadata]
+[0m[49m[38;5;9m-  21    [0m:[38;5;9m[49m     (σ : LState Tbase) (e : LExpr Tbase.mono) (n : Nat)
+[0m[49m[38;5;9m-  22    [0m:[38;5;9m[49m     (hEmpty : σ.config.factory = #[])
+[0m[49m[38;5;9m-  23    [0m:[38;5;9m[49m     (hEnv : ∀ x v, Scopes.toEnv σ.state x = some v →
+[0m[49m[38;5;9m-  24    [0m:[38;5;9m[49m               LExpr.isCanonicalValue σ.config.factory v) :
+[0m[49m[38;5;9m-  25    [0m:[38;5;9m[49m     let F := σ.config.factory
+[0m[49m[38;5;9m-  26    [0m:[38;5;9m[49m     let rf := Scopes.toEnv σ.state
+[0m[49m[38;5;9m-  27    [0m:[38;5;9m[49m     let full_map := σ.state.toSingleMap.map (fun (x, (_, v)) => (x, v))
+[0m[49m[38;5;9m-  28    [0m:[38;5;9m[49m     ∃ (e' : LExpr Tbase.mono),
+[0m[49m[38;5;9m-  29    [0m:[38;5;9m[49m       StepStar F rf e e' ∧
+[0m[49m[38;5;9m-  30    [0m:[38;5;9m[49m       (LExpr.substFvars e' full_map).eraseMetadata =
+[0m[49m[38;5;9m-  31    [0m:[38;5;9m[49m         (LExpr.eval n σ e).eraseMetadata
+[0m[49m[38;5;9m-  32    [0m:[38;5;9m[49m ```
+[0m[49m[38;5;9m-  33    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-  34    [0m:[38;5;9m[49m Key changes from original:
+[0m[49m[38;5;9m-  35    [0m:[38;5;9m[49m 1. `hWF` replaced by `hEmpty : σ.config.factory = #[]` (eliminates eta-expansion)
+[0m[49m[38;5;9m-  36    [0m:[38;5;9m[49m 2. Existential is only over `e'`, not `(e', sm)` (eliminates sm composition gap)
+[0m[49m[38;5;9m-  37    [0m:[38;5;9m[49m 3. Uses `full_map` directly in conclusion
+[0m[49m[38;5;9m-  38    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-  39    [0m:[38;5;9m[49m ## Approach: induction on fuel `n`
+[0m[49m[38;5;9m-  40    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-  41    [0m:[38;5;9m[49m **Base case (n = 0):** `eval 0 σ e = e`. Take `e' = e`. StepStar by `refl`. Need `substFvars e full_map` erased = `e` erased. This requires a helper: `substFvars_eraseMetadata_id` showing that for expressions whose fvars are all in the environment, substituting and erasing metadata gives back the original erased form. Actually simpler: just take `e' = e` and note `substFvars e full_map` erased may differ from `e` erased. Hmm, this is a problem.
+[0m[49m[38;5;9m-  42    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-  43    [0m:[38;5;9m[49m Wait — `eval 0 σ e = e`, so we need `(substFvars e' full_map).eraseMetadata = e.eraseMetadata`. If `e' = e`, we need `(substFvars e full_map).eraseMetadata = e.eraseMetadata`. This is NOT true in general (if `e` has fvars that are in `full_map`, substitution changes the expression).
+[0m[49m[38;5;9m-  44    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-  45    [0m:[38;5;9m[49m **Revised approach:** The conclusion should NOT use `substFvars`. Instead:
+[0m[49m[38;5;9m-  46    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-  47    [0m:[38;5;9m[49m ## Better reformulation (no substFvars)
+[0m[49m[38;5;9m-  48    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-  49    [0m:[38;5;9m[49m ```lean
+[0m[49m[38;5;9m-  50    [0m:[38;5;9m[49m theorem eval_StepStar
+[0m[49m[38;5;9m-  51    [0m:[38;5;9m[49m     ...
+[0m[49m[38;5;9m-  52    [0m:[38;5;9m[49m     (hEmpty : σ.config.factory = #[]) ... :
+[0m[49m[38;5;9m-  53    [0m:[38;5;9m[49m     let F := σ.config.factory
+[0m[49m[38;5;9m-  54    [0m:[38;5;9m[49m     let rf := Scopes.toEnv σ.state
+[0m[49m[38;5;9m-  55    [0m:[38;5;9m[49m     ∃ (e' : LExpr Tbase.mono),
+[0m[49m[38;5;9m-  56    [0m:[38;5;9m[49m       StepStar F rf e e' ∧
+[0m[49m[38;5;9m-  57    [0m:[38;5;9m[49m       e'.eraseMetadata = (LExpr.eval n σ e).eraseMetadata
+[0m[49m[38;5;9m-  58    [0m:[38;5;9m[49m ```
+[0m[49m[38;5;9m-  59    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-  60    [0m:[38;5;9m[49m This says: the eval result (up to metadata) is StepStar-reachable from `e`.
+[0m[49m[38;5;9m-  61    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-  62    [0m:[38;5;9m[49m **Base case (n = 0):** `eval 0 σ e = e`. Take `e' = e`, `StepStar` by `refl`, equality trivial.
+[0m[49m[38;5;9m-  63    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-  64    [0m:[38;5;9m[49m **Inductive case (n = n' + 1):** Case split on `e`:
+[0m[49m[38;5;9m-  65    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-  66    [0m:[38;5;9m[49m ### Case `.const`, `.op`, `.bvar`:
+[0m[49m[38;5;9m-  67    [0m:[38;5;9m[49m `eval` returns `e` unchanged (or `e` is canonical). Take `e' = e`, done by `refl`.
+[0m[49m[38;5;9m-  68    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-  69    [0m:[38;5;9m[49m ### Case `.fvar m x ty`:
+[0m[49m[38;5;9m-  70    [0m:[38;5;9m[49m `eval` returns `(σ.state.findD x (ty, e)).snd`. Two sub-cases:
+[0m[49m[38;5;9m-  71    [0m:[38;5;9m[49m - **x in env:** `Scopes.toEnv σ.state x = some v` for some `v`. `eval` returns `v`. Take `e' = v`. StepStar: one step via `Step.expand_fvar`. Metadata: `v.eraseMetadata = v.eraseMetadata`. ✓
+[0m[49m[38;5;9m-  72    [0m:[38;5;9m[49m - **x not in env:** `eval` returns `e`. Take `e' = e`, done by `refl`.
+[0m[49m[38;5;9m-  73    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-  74    [0m:[38;5;9m[49m ### Case `.abs`, `.quant`:
+[0m[49m[38;5;9m-  75    [0m:[38;5;9m[49m `eval` returns `substFvarsFromState σ e`. This substitutes all fvars from the environment. We need to show `StepStar F rf e e'` where `e'.eraseMetadata = (substFvarsFromState σ e).eraseMetadata`. This requires showing that repeated `expand_fvar` steps inside the abs/quant body achieve the same effect as `substFvarsFromState`. This is a non-trivial sub-lemma:
+[0m[49m[38;5;9m-  76    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-  77    [0m:[38;5;9m[49m **Helper needed:** `substFvarsFromState_StepStar`: For closed-over expressions (abs/quant), the syntactic substitution `substFvarsFromState` can be simulated by StepStar via repeated `expand_fvar` steps on the free variables. Actually, `Step` doesn't have rules that go inside `abs` bodies — `expand_fvar` only applies at the top level. So `StepStar` CANNOT reduce fvars inside an abs body.
+[0m[49m[38;5;9m-  78    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-  79    [0m:[38;5;9m[49m This means the "no substFvars" reformulation is ALSO problematic for abs/quant with free variables.
+[0m[49m[38;5;9m-  80    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-  81    [0m:[38;5;9m[49m ## Final correct reformulation
+[0m[49m[38;5;9m-  82    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-  83    [0m:[38;5;9m[49m The fundamental tension: `eval` substitutes fvars everywhere (including inside abs/quant bodies via `substFvarsFromState`), but `Step` cannot step inside abs/quant bodies.
+[0m[49m[38;5;9m-  84    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-  85    [0m:[38;5;9m[49m The `substFvars e' full_map` in the original statement was meant to bridge this gap: `e'` is the StepStar-reachable form, and `substFvars` handles the fvars that Step couldn't reach.
+[0m[49m[38;5;9m-  86    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-  87    [0m:[38;5;9m[49m So the `full_map` version IS the right shape, but the base case needs care:
+[0m[49m[38;5;9m-  88    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m-  89    [0m:[38;5;9m[49m ```lean
+[0m[49m[38;5;9m-  90    [0m:[38;5;9m[49m theorem eval_StepStar
+[0m[49m[38;5;9m-  91    [0m:[38;5;9m[49m     {Tbase : LExprParams}
+[0m[49m[38;5;9m-  92    [0m:[38;5;9m[49m     [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
+[0m[49m[38;5;9m-  93    [0m:[38;5;9m[49m     [Inhabited Tbase.IDMeta] [ToFormat Tbase.Metadata] [ToFormat Tbase.IDMeta]
+[0m[49m[38;5;9m-  94    [0m:[38;5;9m[49m     [Traceable LExpr.EvalProvenance Tbase.Metadata]
+[0m[49m[38;5;9m-  95    [0m:[38;5;9m[49m     (σ : LState Tbase) (e : LExpr Tbase.mono) (n : Nat)
+[0m[49m[38;5;9m-  96    [0m:[38;5;9m[49m     (hEmpty : σ.config.factory = #[])
+[0m[49m[38;5;9m-  97    [0m:[38;5;9m[49m     (hEnv : ∀ x v, Scopes.toEnv σ.state x = some v →
+[0m[49m[38;5;9m-  98    [0m:[38;5;9m[49m               LExpr.isCanonicalValue σ.config.factory v) :
+[0m[49m[38;5;9m-  99    [0m:[38;5;9m[49m     let F := σ.config.factory
+[0m[49m[38;5;9m- 100    [0m:[38;5;9m[49m     let rf := Scopes.toEnv σ.state
+[0m[49m[38;5;9m- 101    [0m:[38;5;9m[49m     let full_map := σ.state.toSingleMap.map (fun (x, (_, v)) => (x, v))
+[0m[49m[38;5;9m- 102    [0m:[38;5;9m[49m     ∃ (e' : LExpr Tbase.mono),
+[0m[49m[38;5;9m- 103    [0m:[38;5;9m[49m       StepStar F rf e e' ∧
+[0m[49m[38;5;9m- 104    [0m:[38;5;9m[49m       (LExpr.substFvars e' full_map).eraseMetadata =
+[0m[49m[38;5;9m- 105    [0m:[38;5;9m[49m         (LExpr.eval n σ e).eraseMetadata
+[0m[49m[38;5;9m- 106    [0m:[38;5;9m[49m ```
+[0m[49m[38;5;9m- 107    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m- 108    [0m:[38;5;9m[49m ## Steps
+[0m[49m[38;5;9m- 109    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m- 110    [0m:[38;5;9m[49m ### Base case (n = 0):
+[0m[49m[38;5;9m- 111    [0m:[38;5;9m[49m `eval 0 σ e = e`. Take `e' = e`. StepStar by `refl`.
+[0m[49m[38;5;9m- 112    [0m:[38;5;9m[49m Need: `(substFvars e full_map).eraseMetadata = e.eraseMetadata`.
+[0m[49m[38;5;9m- 113    [0m:[38;5;9m[49m This is true only if `e` has no fvars in `full_map`, which is NOT guaranteed.
+[0m[49m[38;5;9m- 114    [0m:[38;5;9m[49m So base case fails. We need `(substFvars e full_map).eraseMetadata = e.eraseMetadata` which requires `substFvars e full_map = e` (up to metadata), which requires no fvars of `e` are in `full_map`.
+[0m[49m[38;5;9m- 115    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m- 116    [0m:[38;5;9m[49m **This means the full_map reformulation is also broken for n=0.**
+[0m[49m[38;5;9m- 117    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m- 118    [0m:[38;5;9m[49m ### Resolution: the n=0 case is degenerate
+[0m[49m[38;5;9m- 119    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m- 120    [0m:[38;5;9m[49m When `n=0`, `eval` just returns `e` without any reduction. The theorem should hold vacuously or we accept that `substFvars e full_map` may differ from `e`. The issue is that `eval 0` doesn't substitute fvars either, so `eval 0 σ e = e`, and we need `substFvars e' full_map` erased = `e` erased. With `e' = e`, this requires `substFvars e full_map` erased = `e` erased, which fails if `e` has fvars in the environment.
+[0m[49m[38;5;9m- 121    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m- 122    [0m:[38;5;9m[49m **The correct fix:** Don't use `substFvars` at all. Instead, strengthen the StepStar to also expand fvars:
+[0m[49m[38;5;9m- 123    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m- 124    [0m:[38;5;9m[49m ```lean
+[0m[49m[38;5;9m- 125    [0m:[38;5;9m[49m ∃ e', StepStar F rf e e' ∧ e'.eraseMetadata = (eval n σ e).eraseMetadata
+[0m[49m[38;5;9m- 126    [0m:[38;5;9m[49m ```
+[0m[49m[38;5;9m- 127    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m- 128    [0m:[38;5;9m[49m But as noted above, Step can't go inside abs/quant bodies.
+[0m[49m[38;5;9m- 129    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m- 130    [0m:[38;5;9m[49m ## Conclusion: the theorem needs a restricted form
+[0m[49m[38;5;9m- 131    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m- 132    [0m:[38;5;9m[49m The cleanest correct and provable statement restricts to **closed expressions** (no free variables) with empty factory:
+[0m[49m[38;5;9m- 133    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m- 134    [0m:[38;5;9m[49m ```lean
+[0m[49m[38;5;9m- 135    [0m:[38;5;9m[49m theorem eval_StepStar_closed
+[0m[49m[38;5;9m- 136    [0m:[38;5;9m[49m     ... (hEmpty : σ.config.factory = #[])
+[0m[49m[38;5;9m- 137    [0m:[38;5;9m[49m     (hClosed : LExpr.closed e) :
+[0m[49m[38;5;9m- 138    [0m:[38;5;9m[49m     ∃ e', StepStar F rf e e' ∧
+[0m[49m[38;5;9m- 139    [0m:[38;5;9m[49m       e'.eraseMetadata = (eval n σ e).eraseMetadata
+[0m[49m[38;5;9m- 140    [0m:[38;5;9m[49m ```
+[0m[49m[38;5;9m- 141    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m- 142    [0m:[38;5;9m[49m For closed expressions, `substFvarsFromState` is identity, `expand_fvar` never fires, and the proof reduces to showing that beta reduction in `eval` corresponds to `Step.beta`.
+[0m[49m[38;5;9m- 143    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m- 144    [0m:[38;5;9m[49m Alternatively, keep the full generality but accept that the theorem relates `eval` to StepStar only **modulo fvar expansion**:
+[0m[49m[38;5;9m- 145    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m- 146    [0m:[38;5;9m[49m ```lean
+[0m[49m[38;5;9m- 147    [0m:[38;5;9m[49m theorem eval_StepStar
+[0m[49m[38;5;9m- 148    [0m:[38;5;9m[49m     ... (hEmpty : σ.config.factory = #[]) ... :
+[0m[49m[38;5;9m- 149    [0m:[38;5;9m[49m     let full_map := σ.state.toSingleMap.map (fun (x, (_, v)) => (x, v))
+[0m[49m[38;5;9m- 150    [0m:[38;5;9m[49m     ∃ e', StepStar F rf e e' ∧
+[0m[49m[38;5;9m- 151    [0m:[38;5;9m[49m       (substFvars e' full_map).eraseMetadata = (eval n σ e).eraseMetadata
+[0m[49m[38;5;9m- 152    [0m:[38;5;9m[49m ```
+[0m[49m[38;5;9m- 153    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m- 154    [0m:[38;5;9m[49m and prove the base case by observing that `eval 0 σ e = e` and `substFvars e full_map` performs exactly the fvar substitutions that `eval` would do in subsequent steps. Wait, `eval 0` does NOT substitute fvars. So `eval 0 σ (.fvar m x ty) = .fvar m x ty`, but `substFvars (.fvar m x ty) full_map` might give `v`. These are not equal erased.
+[0m[49m[38;5;9m- 155    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m- 156    [0m:[38;5;9m[49m **The n=0 base case is genuinely problematic.** The only way to make it work is to NOT have `substFvars` in the conclusion, which means we need Step to handle everything eval does.
+[0m[49m[38;5;10m+       3[0m:[38;5;10m[49m ## Status: BLOCKED — no correct reformulation exists without modifying `Step`
+[0m[49m[39m  157,  4[0m:[39m[49m 
+[0m[49m[38;5;9m- 158    [0m:[38;5;9m[49m ## Final answer: the theorem as stated (any reformulation with this shape) is not provable without modifying Step
+[0m[49m[38;5;10m+       5[0m:[38;5;10m[49m ## Verified Counterexamples
+[0m[49m[39m  159,  6[0m:[39m[49m 
+[0m[49m[38;5;9m- 160    [0m:[38;5;9m[49m The root cause is a **semantic mismatch** between `eval` and `Step`:
+[0m[49m[38;5;9m- 161    [0m:[38;5;9m[49m - `eval` eagerly substitutes fvars inside abs/quant bodies (`substFvarsFromState`)
+[0m[49m[38;5;9m- 162    [0m:[38;5;9m[49m - `Step` has no rule to reduce inside abs/quant bodies
+[0m[49m[38;5;9m- 163    [0m:[38;5;9m[49m - `eval` eta-expands partial factory applications (`mkAbsOfArity`)
+[0m[49m[38;5;9m- 164    [0m:[38;5;9m[49m - `Step` has no eta-expansion rule
+[0m[49m[38;5;9m- 165    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m- 166    [0m:[38;5;9m[49m To make `eval_StepStar` provable, `Step` needs at minimum:
+[0m[49m[38;5;9m- 167    [0m:[38;5;9m[49m 1. A rule for reducing inside abs/quant bodies (or the theorem must use `substFvars` AND handle n=0 specially)
+[0m[49m[38;5;9m- 168    [0m:[38;5;9m[49m 2. An eta-expansion rule (or restrict to empty factory)
+[0m[49m[38;5;9m- 169    [0m:[38;5;9m[49m 
+[0m[49m[38;5;9m- 170    [0m:[38;5;9m[49m ### Recommended reformulation (minimal Step changes):
+[0m[49m[38;5;10m+       7[0m:[38;5;10m[49m ### Counterexample 1 (original statement): `cex_eval_StepStar_false`
+[0m[49m[38;5;10m+       8[0m:[38;5;10m[49m - Factory with 2-arg "add" function, env maps x to the add op
+[0m[49m[38;5;10m+       9[0m:[38;5;10m[49m - Expression: `.app () (.fvar () x none) (.const () (.intConst 1))`
+[0m[49m[38;5;10m+      10[0m:[38;5;10m[49m - `eval 2` eta-expands the partial factory application, producing `.abs`
+[0m[49m[38;5;10m+      11[0m:[38;5;10m[49m - `StepStar` can only reach `.app` expressions (no eta-expansion rule in `Step`)
+[0m[49m[38;5;10m+      12[0m:[38;5;10m[49m - `substFvars` preserves `.app` constructor
+[0m[49m[38;5;10m+      13[0m:[38;5;10m[49m - `.app.eraseMetadata ≠ .abs.eraseMetadata`
+[0m[49m[39m  171, 14[0m:[39m[49m 
+[0m[49m[38;5;9m- 172    [0m:[38;5;9m[49m Add to `Step`:
+[0m[49m[38;5;9m- 173    [0m:[38;5;9m[49m ```lean
+[0m[49m[38;5;9m- 174    [0m:[38;5;9m[49m | eta_expand:
+[0m[49m[38;5;9m- 175    [0m:[38;5;9m[49m   ∀ (e callee : LExpr Tbase.mono) args fn,
+[0m[49m[38;5;9m- 176    [0m:[38;5;9m[49m     F.callOfLFunc e (allowPartialApp := true) = .some (callee, args, fn) →
+[0m[49m[38;5;9m- 177    [0m:[38;5;9m[49m     args.length < fn.inputs.length →
+[0m[49m[38;5;9m- 178    [0m:[38;5;9m[49m     Step F rf e (LExpr.mkAbsOfArity (fn.inputs.length - args.length) e)
+[0m[49m[38;5;9m- 179    [0m:[38;5;9m[49m ```
+[0m[49m[38;5;10m+      15[0m:[38;5;10m[49m ### Counterexample 2 (proposed reformulation): `c2_reformulation_false`
+[0m[49m[38;5;10m+      16[0m:[38;5;10m[49m - Empty factory, empty environment
+[0m[49m[38;5;10m+      17[0m:[38;5;10m[49m - Expression: `.app () (.abs () "" none (.bvar () 0)) (.fvar () y none)` where y ∉ env
+[0m[49m[38;5;10m+      18[0m:[38;5;10m[49m - `eval 1` performs beta reduction (substituting `.fvar y` for bvar 0), producing `.fvar () y none`
+[0m[49m[38;5;10m+      19[0m:[38;5;10m[49m - `Step.beta` requires `isCanonicalValue F (.fvar y)` which is `false` (fvar is not canonical)
+[0m[49m[38;5;10m+      20[0m:[38;5;10m[49m - No other `Step` rule applies (y ∉ env, empty factory, abs is closed)
+[0m[49m[38;5;10m+      21[0m:[38;5;10m[49m - Only StepStar-reachable expression is the original `.app`
+[0m[49m[38;5;10m+      22[0m:[38;5;10m[49m - `full_map` is empty (empty env), so `substFvars e' [] = e'`
+[0m[49m[38;5;10m+      23[0m:[38;5;10m[49m - `.app.eraseMetadata ≠ .fvar.eraseMetadata`
+[0m[49m[39m  180, 24[0m:[39m[49m 
+[0m[49m[38;5;9m- 181    [0m:[38;5;9m[49m Then state:
+[0m[49m[38;5;9m- 182    [0m:[38;5;9m[49m ```lean
+[0m[49m[38;5;9m- 183    [0m:[38;5;9m[49m theorem eval_StepStar (σ : LState Tbase) (e : LExpr Tbase.mono) (n : Nat)
+[0m[49m[38;5;9m- 184    [0m:[38;5;9m[49m     (hWF : FactoryWF σ.config.factory)
+[0m[49m[38;5;9m- 185    [0m:[38;5;9m[49m     (hEnv : ∀ x v, Scopes.toEnv σ.state x = some v →
+[0m[49m[38;5;9m- 186    [0m:[38;5;9m[49m               LExpr.isCanonicalValue σ.config.factory v) :
+[0m[49m[38;5;9m- 187    [0m:[38;5;9m[49m     let F := σ.config.factory
+[0m[49m[38;5;9m- 188    [0m:[38;5;9m[49m     let rf := Scopes.toEnv σ.state
+[0m[49m[38;5;9m- 189    [0m:[38;5;9m[49m     let full_map := σ.state.toSingleMap.map (fun (x, (_, v)) => (x, v))
+[0m[49m[38;5;9m- 190    [0m:[38;5;9m[49m     ∃ e', StepStar F rf e e' ∧
+[0m[49m[38;5;9m- 191    [0m:[38;5;9m[49m       (substFvars e' full_map).eraseMetadata = (eval n σ e).eraseMetadata
+[0m[49m[38;5;9m- 192    [0m:[38;5;9m[49m ```
+[0m[49m[38;5;10m+      25[0m:[38;5;10m[49m ## Root Causes (3 independent gaps between `eval` and `Step`)
+[0m[49m[39m  193, 26[0m:[39m[49m 
+[0m[49m[38;5;9m- 194    [0m:[38;5;9m[49m The n=0 base case: take `e' = e`. Need `(substFvars e full_map).eraseMetadata = e.eraseMetadata`. This is false in general. So even with eta_expand, the `full_map` formulation breaks at n=0.
+[0m[49m[38;5;10m+      27[0m:[38;5;10m[49m 1. **Eta-expansion gap**: `eval` calls `mkAbsOfArity` for partial factory applications. `Step` has no eta-expansion rule.
+[0m[49m[39m  195, 28[0m:[39m[49m 
+[0m[49m[38;5;9m- 196    [0m:[38;5;9m[49m ### Actually correct reformulation:
+[0m[49m[38;5;10m+      29[0m:[38;5;10m[49m 2. **Beta with non-canonical args**: `eval` performs beta reduction regardless of whether the argument is canonical. `Step.beta` requires `isCanonicalValue F v2`. Counterexample 2 demonstrates this.
+[0m[49m[39m  197, 30[0m:[39m[49m 
+[0m[49m[38;5;9m- 198    [0m:[38;5;9m[49m ```lean
+[0m[49m[38;5;9m- 199    [0m:[38;5;9m[49m theorem eval_StepStar (σ : LState Tbase) (e : LExpr Tbase.mono) (n : Nat)
+[0m[49m[38;5;9m- 200    [0m:[38;5;9m[49m     (hWF : FactoryWF σ.config.factory)
+[0m[49m[38;5;9m- 201    [0m:[38;5;9m[49m     (hEnv : ...) :
+[0m[49m[38;5;9m- 202    [0m:[38;5;9m[49m     let full_map := ...
+[0m[49m[38;5;9m- 203    [0m:[38;5;9m[49m     let e_subst := substFvars e full_map  -- pre-substitute fvars
+[0m[49m[38;5;9m- 204    [0m:[38;5;9m[49m     ∃ e', StepStar F rf e_subst e' ∧
+[0m[49m[38;5;9m- 205    [0m:[38;5;9m[49m       e'.eraseMetadata = (eval n σ e).eraseMetadata
+[0m[49m[38;5;9m- 206    [0m:[38;5;9m[49m ```
+[0m[49m[38;5;10m+      31[0m:[38;5;10m[49m 3. **Under-binder reduction**: `eval` substitutes fvars inside abs/quant bodies via `substFvarsFromState`. `Step` has no rule for reducing inside binders. The `substFvars e' sm` in the conclusion was meant to bridge this gap, but it can't simulate beta reduction (substFvars replaces fvars, subst replaces bvars).
+[0m[49m[39m  207, 32[0m:[39m[49m 
+[0m[49m[38;5;9m- 208    [0m:[38;5;9m[49m Start from `substFvars e full_map` (fvars already resolved) rather than `e`. Base case: `eval 0 σ e = e`, take `e' = substFvars e full_map`, StepStar by refl. Need `(substFvars e full_map).eraseMetadata = e.eraseMetadata`. Still false.
+[0m[49m[38;5;10m+      33[0m:[38;5;10m[49m ## Why the fix_plan.md reformulation fails
+[0m[49m[39m  209, 34[0m:[39m[49m 
+[0m[49m[38;5;9m- 210    [0m:[38;5;9m[49m **The n=0 case is fundamentally incompatible with any formulation that equates the result with `e`.**
+[0m[49m[38;5;10m+      35[0m:[38;5;10m[49m The proposed reformulation (drop `sm`, use `full_map`) fails for TWO reasons:
+[0m[49m[39m  211, 36[0m:[39m[49m 
+[0m[49m[38;5;9m- 212    [0m:[38;5;9m[49m ### True final answer:
+[0m[49m[38;5;10m+      37[0m:[38;5;10m[49m 1. **n=0 base case**: `eval 0 σ e = e`. With `e' = e` (only StepStar-reachable), need `(substFvars e full_map).eraseMetadata = e.eraseMetadata`. False when `e` has fvars in the environment.
+[0m[49m[39m  213, 38[0m:[39m[49m 
+[0m[49m[38;5;9m- 214    [0m:[38;5;9m[49m The theorem should start from n ≥ 1, or the conclusion should be:
+[0m[49m[38;5;9m- 215    [0m:[38;5;9m[49m ```lean
+[0m[49m[38;5;9m- 216    [0m:[38;5;9m[49m ∃ e', StepStar F rf e e' ∧
+[0m[49m[38;5;9m- 217    [0m:[38;5;9m[49m   e'.eraseMetadata = (eval n σ e).eraseMetadata
+[0m[49m[38;5;9m- 218    [0m:[38;5;9m[49m ```
+[0m[49m[38;5;9m- 219    [0m:[38;5;9m[49m with Step extended to support:
+[0m[49m[38;5;9m- 220    [0m:[38;5;9m[49m 1. `eta_expand` (for partial factory apps)
+[0m[49m[38;5;9m- 221    [0m:[38;5;9m[49m 2. `subst_inside_abs` / `subst_inside_quant` (for fvar substitution inside binders)
+[0m[49m[38;5;10m+      39[0m:[38;5;10m[49m 2. **Beta with non-canonical args** (Counterexample 2): Even with n=1, empty factory, empty env, `eval` does beta reduction that `Step` cannot replicate.
+[0m[49m[39m  222, 40[0m:[39m[49m 
+[0m[49m[38;5;9m- 223    [0m:[38;5;9m[49m Without these Step extensions, no correct reformulation exists that relates `eval` to `StepStar` for the general case.
+[0m[49m[38;5;10m+      41[0m:[38;5;10m[49m ## What would be needed to fix
+[0m[49m[39m  224, 42[0m:[39m[49m 
+[0m[49m[38;5;9m- 225    [0m:[38;5;9m[49m Key tactics likely needed: induction on n, cases on e, simp with eval/Step definitions, ReflTrans constructors, congruence lemmas for StepStar through each expression form.
+[0m[49m[38;5;10m+      43[0m:[38;5;10m[49m To make any version of `eval_StepStar` provable, `Step` needs at minimum:
+[0m[49m[38;5;10m+      44[0m:[38;5;10m[49m 1. Weaken `Step.beta` to not require canonical arguments (or add a separate eager-beta rule)
+[0m[49m[38;5;10m+      45[0m:[38;5;10m[49m 2. Add `Step.eta_expand` for partial factory applications
+[0m[49m[38;5;10m+      46[0m:[38;5;10m[49m 3. (Optional) Add under-binder reduction rules, OR keep `substFvars` in conclusion
+[0m[49m[39m  226, 47[0m:[39m[49m 
+[0m[49m[38;5;9m- 227    [0m:[38;5;9m[49m ERROR: The theorem cannot be correctly reformulated and proved without first extending the `Step` inductive with eta-expansion and under-binder reduction rules. The current `Step` semantics are too weak to capture `eval`'s behavior.
+[0m[49m[38;5;10m+      48[0m:[38;5;10m[49m Without these changes to `Step`, no reformulation of `eval_StepStar` is correct.
+[0m[K
+Replacing: [38;5;141mhints/eval_StepStar__REVISE__reformulate_statement__then_prove_.md[0m
+[38;5;244m - Completed in 0.61s[0m
+[38;5;12m[1m [1.10][0m[0m
+[?25l[0m[38;5;141m> [0mNow update the fix_plan.md to mark as BLOCKED:[0m[0m
+[?25l[0m[0mI'll modify the following file: [38;5;141mfix_plan.md[0m[38;5;244m (using tool: write)[0m
+Purpose: Mark eval_StepStar as BLOCKED with counterexample descriptions
+
+[49m[38;5;9m-  1    [0m:[38;5;9m[49m - [ ] eval_StepStar (REVISE: reformulate statement, then prove)
+[0m[49m[38;5;10m+      1[0m:[38;5;10m[49m - [B] eval_StepStar (REVISE: reformulate statement, then prove)  # cex: (1) cex_eval_StepStar_false — eta-expansion gap with factory; (2) c2_reformulation_false — beta with non-canonical arg, empty factory/env. Both current statement AND proposed reformulation (drop sm, use full_map) are false. Step needs: weaken beta to not require canonical args, add eta_expand rule.
+[0m[49m[39m   2,  2[0m:[39m[49m   - **REVISE**: Drop existential `sm` and `Sublist` condition. Always use `full_map`.
+[0m[49m[39m   3,  3[0m:[39m[49m     New statement:
+[0m[49m[39m   4,  4[0m:[39m[49m     ```lean
+[0m[49m[39m   5,  5[0m:[39m[49m     ∃ (e' : LExpr Tbase.mono),
+[0m[49m[39m   6,  6[0m:[39m[49m       StepStar σ.config.factory (Scopes.toEnv σ.state) e e' ∧
+[0m[49m[39m   7,  7[0m:[39m[49m       (LExpr.substFvars e' (σ.state.toSingleMap.map (fun (x, (_, v)) => (x, v)))).eraseMetadata =
+[0m[49m[39m   8,  8[0m:[39m[49m         (LExpr.eval n σ e).eraseMetadata
+[0m[49m[39m   9,  9[0m:[39m[49m     ```
+[0m[49m[39m  10, 10[0m:[39m[49m   - **PREREQUISITE**: Prove `substFvars_canonical : isCanonicalValue F v → substFvars v sm = v`
+[0m[49m[39m  11, 11[0m:[39m[49m     (canonical values have no fvars, so substFvars is identity). Needed for:
+[0m[49m[39m  12, 12[0m:[39m[49m     - app beta case: after IH, `e1'` steps to canonical abs, `substFvars abs full_map = abs`
+[0m[49m[39m  13, 13[0m:[39m[49m     - eq resolved case: both sides canonical, `substFvars` is identity
+[0m[49m[39m  14, 14[0m:[39m[49m     - ite resolved case: condition canonical, `substFvars` is identity
+[0m[49m[39m  15, 15[0m:[39m[49m   - **DONE**: All helper lemmas (7 lifting, 3 substFvars distrib, 3 eraseMetadata distrib, trans)
+[0m[49m[39m  16, 16[0m:[39m[49m   - **DONE**: `reduce_2_eager` and `eq_reduce_rhs_eager` in Step inductive
+[0m[49m[39m  17, 17[0m:[39m[49m   - **DONE**: Counterexample for original statement (`cex_eval_StepStar_false`)
+[0m[49m[38;5;10m+     18[0m:[38;5;10m[49m   - **DONE**: Counterexample for proposed reformulation (`c2_reformulation_false`)
+[0m[49m[38;5;10m+     19[0m:[38;5;10m[49m   - **BLOCKED**: Both reformulations are false. `Step` needs: (1) weaken `beta` to drop canonical requirement, (2) add `eta_expand` rule
+[0m[49m[39m  18, 20[0m:[39m[49m   - **PROOF ORDER** after reformulation:
+[0m[49m[39m  19, 21[0m:[39m[49m     1. Base case (n=0), canonical, const, bvar, fvar, abs, quant — straightforward
+[0m[49m[39m  20, 22[0m:[39m[49m     2. op case — already proved once, re-prove with simplified statement
+[0m[49m[39m  21, 23[0m:[39m[49m     3. ite/eq/app — no sm composition problem, focus on Step/evalApp interaction
+[0m[K
+Updating: [38;5;141mfix_plan.md[0m
+[38;5;244m - Completed in 0.61s[0m
+[38;5;12m[1m [1.11][0m[0m
+[?25l[0m[38;5;141m> [0mLet me do a final check — grep for any remaining [38;5;10msorry[0m in the file:[0m[0m
+[?25l[0m[0mSearching for: [38;5;141msorry[0m in [38;5;141m./Problem.lean[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under ./Problem.lean
+[38;5;244m - Completed in 0.10s[0m
+
+[?25l[0m[38;5;141m> [0mOnly the main [38;5;10meval_StepStar[0m theorem has [38;5;10msorry[0m, which is expected since it's blocked.[0m[0m
+[0m[0m
+Let me verify the file still builds cleanly (only the expected sorry warning):[0m[0m
+[?25l[0m[0mI will run the following command: [38;5;141mcd /local/home/rnagasam/Strata && timeout 600 lake env lean Problem.lean 2>&1 | grep -c "error"[0m[38;5;244m (using tool: shell)[0m
+Purpose: Count errors
+
+0
+[38;5;244m - Completed in 15.917s[0m
+
+[?25l[0m[38;5;141m> [0mZero errors. Let me also verify the counterexample section one more time:[0m[0m
+[?25l[0m[0mReading file: [38;5;141m./Problem.lean[0m, from line [38;5;141m5847[0m to [38;5;141m5940[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m3909 bytes[0m from ./Problem.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mEverything looks good. Let me verify the fix_plan.md is correct:[0m[0m
+[?25l[0m[0mReading file: [38;5;141m./fix_plan.md[0m, all lines[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1907 bytes[0m from ./fix_plan.md
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mBLOCKED: eval_StepStar - The theorem is false (two verified counterexamples), and no correct reformulation exists without modifying the [38;5;10mStep[0m inductive.[0m[0m
+[0m[0m
+[1mSummary of findings:[22m[0m[0m
+[0m[0m
+1. [1mOriginal statement[22m ([38;5;10m∃ e' sm, StepStar ... ∧ sm.Sublist ... ∧ substFvars e' sm ...[0m): Disproved by [38;5;10mcex_eval_StepStar_false[0m — [38;5;10meval[0m eta-expands partial factory applications producing [38;5;10m.abs[0m, but [38;5;10mStep[0m has no eta-expansion rule, so [38;5;10mStepStar[0m can only reach [38;5;10m.app[0m forms.[0m[0m
+[0m[0m
+2. [1mProposed reformulation[22m (drop [38;5;10msm[0m, use [38;5;10mfull_map[0m): Disproved by [38;5;10mc2_reformulation_false[0m — even with empty factory and empty environment, [38;5;10meval[0m performs beta reduction with non-canonical arguments ([38;5;10m.fvar y[0m where [38;5;10my ∉ env[0m), but [38;5;10mStep.beta[0m requires [38;5;10misCanonicalValue F v2 = true[0m. Since [38;5;10m.fvar[0m is not canonical, no [38;5;10mStep[0m rule applies, yet [38;5;10meval[0m reduces [38;5;10m.app (.abs ...) (.fvar y)[0m to [38;5;10m.fvar y[0m.[0m[0m
+[0m[0m
+[1mThree independent gaps between [38;5;10meval[0m and [38;5;10mStep[0m:[22m[0m[0m
+- [38;5;10meval[0m does beta with non-canonical args; [38;5;10mStep.beta[0m requires canonical[0m[0m
+- [38;5;10meval[0m eta-expands partial factory apps; [38;5;10mStep[0m has no such rule  [0m[0m
+- [38;5;10meval[0m substitutes fvars inside abs/quant bodies; [38;5;10mStep[0m can't go under binders[0m[0m
+[0m[0m
+To make any version provable, [38;5;10mStep[0m needs at minimum: (1) weaken [38;5;10mbeta[0m to drop the canonical requirement, and (2) add an [38;5;10meta_expand[0m constructor.[0m[0m[38;5;12m[1m✓ Created checkpoint 1
+
+[0m[0m
+[38;5;8m
+ ▸ Credits: 32.74 • Time: 14m 23s
+
+[0m[1G[0m[0m[?25h
+Exit code: 0

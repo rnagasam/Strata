@@ -1,0 +1,1430 @@
+[32mAll tools are now trusted ([0m[31m![0m[32m). Kiro will execute tools without asking for confirmation.[0m
+Agents can sometimes do unexpected things so understand the risks.
+
+Learn more at [38;5;141mhttps://kiro.dev/docs/cli/chat/security/#using-tools-trust-all-safely[0m
+
+
+[38;5;12m[1m📷 Checkpoints are enabled! (took 0.34s)
+
+[0m
+[38;5;252m[0m[?25l[38;5;141m> [0m[0m[0m
+[0m[0m
+Let me assess the current state of [38;5;10meval_StepStar[0m and the remaining sorry's.[0m[0m
+[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: The user wants me to act as a Critic - evaluate proof progress and decide on an action (CONTINUE, REORDER, DECOMPOSE, REVISE, or BLOCKED). Let me check the current state of the proof file and diagnostics.
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata/fix_plan.md[0m, all lines[38;5;244m (using tool: read)[0mReading file: [38;5;141m/local/home/rnagasam/Strata/hints/eval_StepStar.md[0m, all lines[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1045 bytes[0m from /local/home/rnagasam/Strata/fix_plan.md
+[38;5;244m - Completed in 0.8s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m17952 bytes[0m from /local/home/rnagasam/Strata/hints/eval_StepStar.md
+[38;5;244m - Completed in 0.7s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Let me check the current state of the Soundness.lean file to see where the sorry's are, and also check diagnostics. Let me also look at the Problem.lean file to understand the eval_StepStar theorem statement.
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[?25l[0m[0mSearching for: [38;5;141msorry[0m in [38;5;141m/local/home/rnagasam/Strata/Problem.lean[0m[38;5;244m (using tool: grep)[0mSearching for: [38;5;141mtheorem eval_StepStar[0m in [38;5;141m/local/home/rnagasam/Strata[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m3 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata/Problem.lean
+[38;5;244m - Completed in 0.8s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata
+[38;5;244m - Completed in 0.57s[0m
+
+[?25l[0m[?25l[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata/Problem.lean[0m, from line [38;5;141m5472[0m to [38;5;141m5500[0m[38;5;244m (using tool: read)[0mReading file: [38;5;141m/local/home/rnagasam/Strata/Problem.lean[0m, from line [38;5;141m5670[0m to [38;5;141m5700[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1442 bytes[0m from /local/home/rnagasam/Strata/Problem.lean
+[38;5;244m - Completed in 0.9s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m904 bytes[0m from /local/home/rnagasam/Strata/Problem.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata/Problem.lean[0m, from line [38;5;141m5500[0m to [38;5;141m5690[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m10839 bytes[0m from /local/home/rnagasam/Strata/Problem.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now let me understand the situation:
+
+1. `eval_StepStar` has 3 remaining sorry's: app, ite, eq cases
+2. The worker has failed 2 times on this theorem
+3. The hints file has extensive analysis of the difficulty
+
+The key issue identified in the hints is the "composition problem": the IH produces separate `(e', sm)` pairs for each sub-expression, but the theorem needs a single `sm` that works for all sub-expressions simultaneously.
+
+The hints suggest Approach 1 (resolved sub-cases) as the most tractable: handle the cases where eval resolves to concrete results (ite with true/false condition, app with beta reduction, eq with both canonical) where only one sub-expression's sm is needed.
+
+But the hints also identify that "stuck" sub-cases (where eval doesn't fully resolve) are fundamentally difficult because `substFvars` with a combined sm may not equal the individual results.
+
+Let me check what helper lemmas exist and what Step constructors are available. Let me also check if there are StepStar lifting lemmas already defined.
+
+The worker has failed 2 times. Let me assess whether the current approach is viable or needs decomposition.
+
+Key questions:
+1. Are there StepStar lifting lemmas (reduce_1, reduce_2, etc.) already defined?
+2. What does evalApp/evalIte/evalEq look like?
+3. Is the theorem statement itself correct for the stuck sub-cases?
+
+Let me check the Step constructors and existing helper lemmas.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[?25l[0m[0mSearching for: [38;5;141mStepStar_app\|StepStar_ite\|StepStar_eq\|reduce_1\|reduce_2[0m in [38;5;141m/local/home/rnagasam/Strata[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0mSearching for: [38;5;141minductive Step[0m in [38;5;141m/local/home/rnagasam/Strata[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;9m ❗ [0mNo matches found for pattern: [38;5;244mStepStar_app\|StepStar_ite\|StepStar_eq\|reduce_1\|reduce_2[0m under /local/home/rnagasam/Strata
+[38;5;244m - Completed in 0.58s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m5 matches[0m in [38;5;244m5 files[0m under /local/home/rnagasam/Strata
+[38;5;244m - Completed in 0.57s[0m
+
+[?25l[0m[?25l[0m[0mSearching: [38;5;141m/local/home/rnagasam/Strata/Problem.lean[0m for pattern: [38;5;141minductive step[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mFound 1 matches for pattern 'inductive Step' in /local/home/rnagasam/Strata/Problem.lean
+[38;5;244m - Completed in 0.10s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I see the Step constructors. Let me check what evalApp, evalIte, evalEq look like to understand the mutual recursion structure. Let me also check if there are any existing helper lemmas for StepStar lifting.
+
+Key observations about Step:
+- `reduce_1`: steps e1 in `.app m e1 e2` (metadata changes to m')
+- `reduce_2`: steps e2 in `.app m v1 e2` when v1 is canonical (metadata changes to m')
+- `ite_reduce_cond`: steps condition in ite (metadata changes to m')
+- `ite_reduce_then_branch`/`ite_reduce_else_branch`: steps branches (metadata changes to m')
+- `eq_reduce_lhs`/`eq_reduce_rhs`: steps sides of eq (metadata changes to m')
+
+The metadata changes to m' (universally quantified) in all lifting rules. This is important - the intermediate metadata is arbitrary.
+
+Now the critical issue: the theorem conclusion uses `eraseMetadata`, so metadata changes don't matter. But the `sm` composition problem remains.
+
+Let me think about what the worker needs to do for the app case. Let me look at evalApp.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mdef evalApp|def evalIte|def evalEq|def evalCore[0m in [38;5;141m/local/home/rnagasam/Strata/Problem.lean[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m4 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata/Problem.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata/Problem.lean[0m, from line [38;5;141m5029[0m to [38;5;141m5120[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m3357 bytes[0m from /local/home/rnagasam/Strata/Problem.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I have a clear picture. Let me analyze the three remaining cases:
+
+### app case (`evalApp`):
+```
+let e1' := eval n' σ e1
+let e2' := eval n' σ e2
+match e1' with
+| .abs mAbs _ _ e1' => ... subst ... eval n' σ e'
+| .op m fn _ => ... mkAbsOfArity ... eval n' σ e''
+| _ => .app e.metadata e1' e2'
+```
+
+The IH gives us `(e1_s, sm1)` and `(e2_s, sm2)` for the sub-expressions. The problem is:
+- In the `_ => .app e.metadata e1' e2'` case, we need a single `sm` such that `substFvars (.app m e1_s e2_s) sm` gives `.app m (eval n' σ e1) (eval n' σ e2)` mod metadata.
+- But `substFvars e1_s sm1 = eval n' σ e1` and `substFvars e2_s sm2 = eval n' σ e2`, and we need `sm` to work for both.
+
+This is the fundamental composition problem. The hints identify this clearly.
+
+### ite case (`evalIte`):
+```
+let c' := eval n' σ c
+match c' with
+| .true _ => eval n' σ t
+| .false _ => eval n' σ f
+| _ => .ite m c' t' f'  -- where t' = eval n' σ t, f' = eval n' σ f
+```
+
+Same composition problem in the `_` case.
+
+### eq case (`evalEq`):
+```
+let e1' := eval n' σ e1
+let e2' := eval n' σ e2
+if eqModuloTypes ... then .true m
+else if canonical ... then if eql ... then .true m else .false m
+else .eq m e1' e2'
+```
+
+Same composition problem in the `else` case.
+
+### Assessment
+
+The theorem has been stuck for 2 attempts. The fundamental issue is the `sm` composition problem in the "stuck" sub-cases. The hints already identify this clearly.
+
+Let me think about what action to take:
+
+1. **CONTINUE**: Not appropriate - 2 failures, the worker is stuck on a fundamental issue.
+
+2. **DECOMPOSE**: Break into helper lemmas. The hints suggest 6 helper lemmas. But the fundamental composition problem won't be solved by helpers alone.
+
+3. **REVISE**: The theorem statement may need strengthening. The hints suggest adding `hEnvClosed` or using Approach 2 (strengthen IH) or Approach 3 (augmented step relation).
+
+Actually, let me re-read the theorem more carefully. The `sm` is a `Map` (list of pairs), and it must be a `Sublist` of the full environment map. The key insight from the hints is:
+
+For the "resolved" sub-cases (ite with true/false, app with beta, eq with both canonical), only ONE sub-expression's sm is needed because the other sub-expressions' results are fully determined by Step reductions.
+
+For the "stuck" sub-cases, we could potentially use `sm = full_env_map` for all sub-expressions, since `sm.Sublist full_env_map` is trivially `List.Sublist.refl`. The question is whether `substFvars e_s full_env_map = eval n' σ e` when the IH only gives `substFvars e_s sm_partial = eval n' σ e`.
+
+Wait - actually, the IH says `sm.Sublist full_env_map`, so `sm` could be anything up to the full map. If we could show that applying extra entries from the full map doesn't change the result (because those fvars don't appear in `e_s`), then we could use the full map.
+
+But that requires knowing that `e_s` doesn't contain fvars that are in the extra entries. This is exactly the "no stale fvars" property from Approach 2 in the hints.
+
+Alternatively, we could strengthen the theorem to always use `sm = full_env_map` (removing the Sublist condition and just using the full map). But that changes the theorem statement.
+
+Actually wait - let me re-read the theorem. The conclusion is:
+```
+∃ (e' : LExpr Tbase.mono) (sm : Map Tbase.Identifier (LExpr Tbase.mono)),
+  StepStar ... e e' ∧
+  sm.Sublist (σ.state.toSingleMap.map ...) ∧
+  (LExpr.substFvars e' sm).eraseMetadata = (LExpr.eval n σ e).eraseMetadata
+```
+
+The `sm.Sublist full_map` is a conjunct, not a constraint. We're free to choose `sm = full_map` and prove `full_map.Sublist full_map` by `List.Sublist.refl`.
+
+So for the stuck sub-cases, we could:
+1. Take `e' = .app m e1 e2` (no steps, or just step sub-expressions)
+2. Take `sm = full_map`
+3. Need: `substFvars (.app m e1 e2) full_map = .app m (eval n' σ e1) (eval n' σ e2)` mod metadata
+
+But this requires `substFvars e1 full_map = eval n' σ e1` mod metadata, which is NOT what the IH gives us. The IH gives `substFvars e1_s sm1 = eval n' σ e1` where `e1_s` is the stepped version.
+
+Hmm, but if we DON'T step e1 at all (take `e1_s = e1`), then we need `substFvars e1 full_map = eval n' σ e1` mod metadata. This is essentially saying that eval only does fvar substitutions, which is NOT true in general (eval also does beta reduction, ite branching, etc.).
+
+So the stuck sub-cases are genuinely hard. The only way to handle them is:
+1. Step the sub-expressions individually, getting `e1_s` and `e2_s`
+2. Combine the sm's somehow
+
+For option 2, we need the "no stale fvars" property or we need to use the full map and prove it works.
+
+Actually, let me think again. If we use `sm = full_map` for ALL cases (not just stuck ones), then:
+- For the abs/quant cases, we already use `sm = full_map`, so that's fine.
+- For the fvar case, we use `sm = []`, but we could use `sm = full_map` instead. We'd need `substFvars v full_map = v` for canonical values `v` (since `hEnv` says env values are canonical, and canonical values shouldn't have free variables that are in the env).
+- For the app stuck case: `e' = .app m e1_s e2_s`, `sm = full_map`. Need `substFvars (.app m e1_s e2_s) full_map = .app m (eval n' σ e1) (eval n' σ e2)` mod metadata. This requires `substFvars e1_s full_map = eval n' σ e1` and `substFvars e2_s full_map = eval n' σ e2` mod metadata.
+
+But the IH gives `substFvars e1_s sm1 = eval n' σ e1` where `sm1.Sublist full_map`. If we could show `substFvars e1_s full_map = substFvars e1_s sm1` (i.e., the extra entries in full_map don't affect e1_s), then we'd be done.
+
+This requires: for any `(x, v)` in `full_map` but not in `sm1`, `x` does not appear free in `e1_s`. This is the "no stale fvars" property.
+
+So the theorem as stated may be provable, but it requires a stronger IH. The current IH is just the theorem statement applied to sub-expressions. We'd need to strengthen it with the "no stale fvars" property.
+
+But strengthening the IH means strengthening the theorem statement, which changes the problem.
+
+Alternatively, we could prove the theorem with `sm = full_map` always (drop the Sublist condition, or just always use the full map). Let me check if the existing proved cases are compatible with this.
+
+Looking at the proved cases:
+- zero/canonical/bvar: use `sm = []`. Could use `full_map` if `substFvars e full_map = e` for these expressions. For bvar, `substFvars (.bvar m i) full_map` - substFvars substitutes fvars, not bvars, so this should be `(.bvar m i)`. ✓
+- fvar: use `sm = []` with `e' = v`. Could use `full_map` if `substFvars v full_map = v` for canonical `v`. This requires canonical values don't have fvars in the env domain.
+- abs/quant: already use `sm = full_map`. ✓
+- op: use `sm = []` or `sm` from IH. The IH cases use `sm` from the recursive call.
+
+Hmm, this is getting complicated. Let me think about what the right critic action is.
+
+The worker has failed 2 times. The hints file is very detailed and identifies the core difficulty. The plan in fix_plan.md says "Remaining sorry: app, ite, eq (require mutual recursion handling + helper lemmas)" and lists needed helpers.
+
+I think the right action is DECOMPOSE: the worker needs concrete helper lemmas to be stated and added to the file before it can make progress on the app/ite/eq cases. The hints identify 6 key helpers. Let me check which ones are most critical and state them.
+
+Actually, let me reconsider. The hints suggest "Approach 1: Resolved sub-cases" as the most tractable. This means:
+- For ite: handle the true/false cases (no composition needed), leave the stuck case
+- For app: handle the beta case and factory case, leave the stuck case  
+- For eq: handle the both-canonical case, leave the stuck case
+
+The stuck cases are fundamentally harder and may require theorem revision.
+
+So the right action might be:
+1. DECOMPOSE the app/ite/eq cases into resolved sub-cases + stuck sub-cases
+2. Add StepStar lifting lemmas as helpers
+3. Potentially REVISE the theorem for stuck sub-cases later
+
+Let me go with DECOMPOSE, adding the critical helper lemmas that the worker needs.
+
+Actually, let me first check if there are existing StepStar lifting lemmas or substFvars distributivity lemmas in the codebase.
+
+[38;5;244m - Completed in 0.52s[0m
+[38;5;12m[1m [1.1][0m[0m
+[?25l[0m[?25l[?25l[?25l[0m[0mSearching for: [38;5;141msubstFvars_app\|substFvars_ite\|substFvars_eq\|substFvar_app\|substFvar_ite\|substFvar_eq[0m in [38;5;141m/local/home/rnagasam/Strata/Problem.lean[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0mSearching for: [38;5;141meraseMetadata_app\|eraseMetadata_ite\|eraseMetadata_eq[0m in [38;5;141m/local/home/rnagasam/Strata/Problem.lean[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0mSearching for: [38;5;141mdef substFvar\b|def substFvars\b[0m in [38;5;141m/local/home/rnagasam/Strata/Problem.lean[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;9m ❗ [0mNo matches found for pattern: [38;5;244msubstFvars_app\|substFvars_ite\|substFvars_eq\|substFvar_app\|substFvar_ite\|substFvar_eq[0m under /local/home/rnagasam/Strata/Problem.lean
+[38;5;244m - Completed in 0.54s[0m
+[38;5;12m[1m [1.2][0m[0m
+
+[38;5;9m ❗ [0mNo matches found for pattern: [38;5;244meraseMetadata_app\|eraseMetadata_ite\|eraseMetadata_eq[0m under /local/home/rnagasam/Strata/Problem.lean
+[38;5;244m - Completed in 0.9s[0m
+
+
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m2 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata/Problem.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata/Problem.lean[0m, from line [38;5;141m3401[0m to [38;5;141m3460[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m2651 bytes[0m from /local/home/rnagasam/Strata/Problem.lean
+[38;5;244m - Completed in 0.10s[0m
+
+[?25l[0m[?25l[?25l[0m[0m[1mTool validation failed: [0m
+[38;5;9mTool 'thinking' validation failed: missing field `thought`
+[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: Now I have a clear picture. `substFvars` is defined as `List.foldl (fun e (var, s) => substFvar e var s) e sm`. And `substFvar` distributes over constructors (app, ite, eq). So `substFvars` also distributes, but proving it requires induction on `sm` (the list).
+
+Key insight: `substFvar (.app m e1 e2) fr to = .app m (substFvar e1 fr to) (substFvar e2 fr to)` — this is definitional from the match.
+
+For `substFvars`, we need: `substFvars (.app m e1 e2) sm = .app m (substFvars e1 sm) (substFvars e2 sm)`. This requires induction on `sm` using the `substFvar` distributivity at each step.
+
+Similarly for ite and eq.
+
+Now, for the StepStar lifting lemmas, we need:
+- `StepStar F rf e1 e1' → StepStar F rf (.app m e1 e2) (.app m' e1' e2)` — but wait, the metadata changes at each step. So this isn't quite right. Each Step changes metadata, so after multiple steps, the metadata is whatever the last step produced.
+
+Actually, looking at `reduce_1`: `Step F rf e1 e1' → Step F rf (.app m e1 e2) (.app m' e1' e2)`. The `m'` is universally quantified (it's implicit in the Step constructor). So for a single step, we can choose any `m'`.
+
+For StepStar lifting, we'd have:
+```
+theorem StepStar_reduce_1 : StepStar F rf e1 e1' → 
+  ∃ m', StepStar F rf (.app m e1 e2) (.app m' e1' e2)
+```
+
+But actually, since `m'` is universally quantified in each step, we can choose it freely. For the final result, we just need some `m'`. Since the conclusion uses `eraseMetadata`, the specific `m'` doesn't matter.
+
+OK, let me now decide on the critic action.
+
+The worker has failed 2 times. The core issue is that the app/ite/eq cases need helper lemmas that don't exist yet. The worker is trying to prove everything inline, which is too complex.
+
+I should DECOMPOSE: add the critical helper lemmas as sorry'd statements, then the worker can use them to prove the main cases.
+
+The most critical helpers are:
+1. `substFvar_app`: definitional, but useful to have as a simp lemma
+2. `substFvars_app/ite/eq`: distributivity over constructors
+3. `StepStar_reduce_1/2`: lifting StepStar through app
+4. `StepStar_ite_reduce_cond`: lifting StepStar through ite condition
+5. `eraseMetadata_app/ite/eq`: distributivity of eraseMetadata
+
+Actually, `eraseMetadata` distributivity should be definitional too. Let me check.
+
+For the "stuck" sub-cases (app with non-abs/non-op e1', ite with non-bool condition, eq with non-canonical), the composition problem remains. But the hints suggest handling resolved sub-cases first and leaving stuck ones with sorry.
+
+Actually, wait. Let me re-examine the stuck cases more carefully.
+
+For the app stuck case (`_ => .app e.metadata e1' e2'`):
+- `eval (n'+1) σ (.app m e1 e2) = .app m (eval n' σ e1) (eval n' σ e2)` (when e1' is not abs/op)
+- IH on e1: `∃ e1_s sm1, StepStar e1 e1_s ∧ sm1.Sublist full_map ∧ substFvars e1_s sm1 = eval n' σ e1`
+- IH on e2: `∃ e2_s sm2, StepStar e2 e2_s ∧ sm2.Sublist full_map ∧ substFvars e2_s sm2 = eval n' σ e2`
+
+We want: `∃ e' sm, StepStar (.app m e1 e2) e' ∧ sm.Sublist full_map ∧ substFvars e' sm = .app m (eval n' σ e1) (eval n' σ e2)`
+
+If we take `e' = .app m e1_s e2_s` (after stepping both sub-expressions) and `sm = full_map`:
+- StepStar: lift e1's steps via reduce_1, then e2's steps via reduce_2 (but reduce_2 requires e1_s to be canonical!)
+- sm.Sublist: trivial by refl
+- substFvars: `substFvars (.app m e1_s e2_s) full_map = .app m (substFvars e1_s full_map) (substFvars e2_s full_map)` by distributivity. Then need `substFvars e1_s full_map = eval n' σ e1` and `substFvars e2_s full_map = eval n' σ e2`.
+
+But IH gives `substFvars e1_s sm1 = eval n' σ e1` where `sm1 ⊆ full_map`. We need `substFvars e1_s full_map = substFvars e1_s sm1`. This requires that the extra entries in `full_map \ sm1` don't affect `e1_s`.
+
+This is the "idempotence" or "no stale fvars" property. It's not guaranteed by the current theorem statement.
+
+Also, `reduce_2` requires `isCanonicalValue F v1`, but `e1_s` may not be canonical (it's the stepped version of e1, which may still have fvars).
+
+So the stuck app case has TWO problems:
+1. Can't use `reduce_2` because e1_s may not be canonical
+2. Can't compose sm's because of the stale fvars issue
+
+For problem 1: we could use `reduce_1` for ALL steps (both e1 and e2), but `reduce_1` only steps e1, not e2. There's no Step rule that steps e2 without requiring e1 to be canonical.
+
+Wait, actually we could just NOT step e2 at all. Take `e' = .app m e1_s e2` and `sm = full_map`. Then:
+- StepStar: lift e1's steps via reduce_1
+- substFvars: `substFvars (.app m e1_s e2) full_map = .app m (substFvars e1_s full_map) (substFvars e2 full_map)`
+- Need: `substFvars e1_s full_map = eval n' σ e1` and `substFvars e2 full_map = eval n' σ e2`
+
+For the second equation: `substFvars e2 full_map = eval n' σ e2`. This says that evaluating e2 with fuel n' is the same as just doing fvar substitutions. This is NOT true in general (eval does more than fvar substitution).
+
+So this approach doesn't work either.
+
+What if we take `e' = .app m e1 e2` (NO steps at all) and `sm = full_map`?
+- StepStar: `ReflTrans.refl`
+- substFvars: `substFvars (.app m e1 e2) full_map = .app m (substFvars e1 full_map) (substFvars e2 full_map)`
+- Need: `substFvars e1 full_map = eval n' σ e1` and `substFvars e2 full_map = eval n' σ e2`
+
+Same problem. `substFvars` only does fvar substitution, but `eval` does much more.
+
+So the stuck cases genuinely require either:
+1. A stronger theorem statement (e.g., Approach 2 or 3 from hints)
+2. Or proving that in the stuck case, eval only does fvar substitutions (which is false)
+
+Hmm, but wait. Let me reconsider. The IH gives us `(e1_s, sm1)` where `e1_s` is the stepped version and `sm1` captures the remaining fvar substitutions. The key property is `substFvars e1_s sm1 = eval n' σ e1`.
+
+What if we take `e' = .app m e1_s e2_s` and `sm = sm1 ++ sm2` (or some merge)?
+- substFvars: `substFvars (.app m e1_s e2_s) (sm1 ++ sm2) = .app m (substFvars e1_s (sm1 ++ sm2)) (substFvars e2_s (sm1 ++ sm2))`
+- Need: `substFvars e1_s (sm1 ++ sm2) = substFvars e1_s sm1` (extra sm2 entries don't affect e1_s)
+- And: `substFvars e2_s (sm1 ++ sm2) = substFvars e2_s sm2` (extra sm1 entries don't affect e2_s)
+
+This again requires the "no stale fvars" property.
+
+And for StepStar: we need to lift both e1's and e2's steps through the app constructor. For e1, we can use `reduce_1`. For e2, we need `reduce_2` which requires e1_s to be canonical. But in the stuck case, e1_s is NOT canonical (that's why it's stuck).
+
+So the StepStar composition also fails for the stuck case.
+
+This is a fundamental issue with the theorem statement. The Step semantics requires call-by-value (e1 must be canonical before stepping e2), but eval evaluates both sub-expressions regardless.
+
+Let me think about whether the theorem is actually FALSE for the stuck app case...
+
+Consider: `e = .app m (.app m2 x y) z` where x, y, z are fvars not in the environment.
+- `eval 2 σ e`:
+  - `eval 1 σ (.app m2 x y)` = `eval 0 σ x` and `eval 0 σ y` → both are just x, y (fuel 0 returns as-is). Wait, `eval 0 σ e = e` for any e. So `eval 1 σ (.app m2 x y)`:
+    - Not canonical
+    - `eval 0 σ x = x`, `eval 0 σ y = y`
+    - x is fvar, not abs/op → stuck case: `.app m2 x y`
+  - So `eval 1 σ (.app m2 x y) = .app m2 x y`
+  - Then `eval 2 σ (.app m (.app m2 x y) z)`:
+    - `eval 1 σ (.app m2 x y) = .app m2 x y` (from above)
+    - `eval 1 σ z = z` (fvar not in env, fuel 1: not canonical, evalCore returns z since z is fvar not in env... wait, let me check)
+    
+Actually, if z is a fvar not in the environment, then `eval 1 σ z`:
+- Not canonical (fvar is not canonical unless... let me check isCanonicalValue)
+
+Let me check what isCanonicalValue does for fvar.
+
+Actually, I should look at the definition. Let me check.
+
+Regardless, the point is: for the stuck app case, we need `∃ e' sm, StepStar (.app m e1 e2) e' ∧ ...`. If e1 doesn't step to anything (no fvars to expand, no factory calls), then e1_s = e1 and sm1 = []. Similarly e2_s = e2, sm2 = []. Then `substFvars e1 [] = e1 = eval n' σ e1` and `substFvars e2 [] = e2 = eval n' σ e2`. So `e' = .app m e1 e2`, `sm = []`, and `substFvars (.app m e1 e2) [] = .app m e1 e2 = .app m (eval n' σ e1) (eval n' σ e2) = eval (n'+1) σ (.app m e1 e2)`. This works!
+
+But what if e1 has fvars that get substituted? Then e1_s might have some steps, and sm1 might be non-empty. The composition problem arises when sm1 ≠ [] and sm2 ≠ [].
+
+Hmm, but actually, let me think about this differently. The IH gives us freedom to choose ANY valid `(e', sm)` pair. We don't have to use the "optimal" one. We could choose `e' = .app m e1 e2` (no steps) and `sm = full_map`, IF `substFvars (.app m e1 e2) full_map = eval (n'+1) σ (.app m e1 e2)` mod metadata.
+
+This requires `substFvars (.app m e1 e2) full_map = .app m (substFvars e1 full_map) (substFvars e2 full_map)` (distributivity) and then `substFvars ei full_map = eval n' σ ei` for each sub-expression.
+
+But `substFvars ei full_map` only does fvar substitution, while `eval n' σ ei` does full evaluation. These are NOT equal in general.
+
+So the theorem IS provable for the stuck case, but we need to use the IH results and compose them. The composition requires:
+1. StepStar lifting (reduce_1 for e1, but can't use reduce_2 for e2 since e1_s may not be canonical)
+2. sm composition (need "no stale fvars")
+
+For problem 1, there's actually a way around it: we can step e1 first (via reduce_1), getting `.app m e1_s e2`. Then if e1_s is not canonical, we're stuck — we can't step e2. But we CAN still choose `e' = .app m e1_s e2` and `sm = sm1` (from e1's IH). Then:
+- `substFvars (.app m e1_s e2) sm1 = .app m (substFvars e1_s sm1) (substFvars e2 sm1)`
+- `substFvars e1_s sm1 = eval n' σ e1` ✓ (from IH)
+- `substFvars e2 sm1 = ???` — we need this to equal `eval n' σ e2`
+
+But `substFvars e2 sm1` is NOT `eval n' σ e2` in general. `sm1` is a sublist of the full map, so it only substitutes SOME fvars, while `eval n' σ e2` substitutes ALL fvars and does reductions.
+
+So this doesn't work either.
+
+What if we DON'T step anything and take `e' = .app m e1 e2`, `sm = full_map`? Then we need `substFvars (.app m e1 e2) full_map = eval (n'+1) σ (.app m e1 e2)` mod metadata. This is essentially saying that `eval` is equivalent to `substFvars` with the full map, which is false.
+
+I'm now starting to think the theorem might need revision for the stuck cases. Let me look at this from a different angle.
+
+Actually, wait. Let me re-read the theorem statement more carefully:
+
+```
+∃ (e' : LExpr Tbase.mono) (sm : Map Tbase.Identifier (LExpr Tbase.mono)),
+  StepStar σ.config.factory (Scopes.toEnv σ.state) e e' ∧
+  sm.Sublist (σ.state.toSingleMap.map (fun (x, (_, v)) => (x, v))) ∧
+  (LExpr.substFvars e' sm).eraseMetadata = (LExpr.eval n σ e).eraseMetadata
+```
+
+The `sm` is a `Map`, which is `List (Identifier × LExpr)`. And `substFvars` is `List.foldl (fun e (var, s) => substFvar e var s) e sm`.
+
+The key insight I missed: `substFvars` applies substitutions LEFT TO RIGHT. So `substFvars e (sm1 ++ sm2)` first applies all of sm1, then all of sm2. This is NOT the same as applying sm1 and sm2 independently.
+
+So even if we could compose sm's, the order matters. And `substFvar` is NOT idempotent — applying a substitution twice might change the result if the replacement contains fvars that match later entries.
+
+This makes the composition problem even harder.
+
+OK, I think the right critic action is REVISE. The theorem statement may need to be strengthened or reformulated to handle the stuck cases. Specifically:
+
+Option A: Strengthen with "no stale fvars" — add a conjunct saying that fvars in `e'` that are in the env domain are exactly those in `sm`.
+
+Option B: Always use `sm = full_map` — change the theorem to not have the Sublist condition, just always use the full map. But then we need `substFvars e' full_map = eval n σ e` which requires `e'` to be a "partially evaluated" version where only Step reductions have been done.
+
+Option C: Use Approach 3 from hints — augmented step relation that includes fvar substitution inside binders. This eliminates `sm` entirely.
+
+Option D: Weaken the theorem — only prove it for expressions where eval fully reduces to a canonical value (no stuck cases).
+
+Actually, let me reconsider. Maybe the stuck cases CAN be handled with the current statement. Let me think about the ite stuck case, which might be simpler.
+
+For ite stuck case (`_ => .ite m c' t' f'`):
+- `eval (n'+1) σ (.ite m c t f) = .ite m (eval n' σ c) (eval n' σ t) (eval n' σ f)`
+- IH on c: `∃ c_s sm_c, StepStar c c_s ∧ sm_c.Sublist full_map ∧ substFvars c_s sm_c = eval n' σ c`
+- IH on t: `∃ t_s sm_t, StepStar t t_s ∧ sm_t.Sublist full_map ∧ substFvars t_s sm_t = eval n' σ t`
+- IH on f: `∃ f_s sm_f, StepStar f f_s ∧ sm_f.Sublist full_map ∧ substFvars f_s sm_f = eval n' σ f`
+
+We want: `∃ e' sm, StepStar (.ite m c t f) e' ∧ sm.Sublist full_map ∧ substFvars e' sm = .ite m (eval n' σ c) (eval n' σ t) (eval n' σ f)`
+
+For StepStar: we can lift c's steps via `ite_reduce_cond`, t's steps via `ite_reduce_then_branch`, and f's steps via `ite_reduce_else_branch`. These don't require any canonicity conditions! So we can step all three sub-expressions independently.
+
+Take `e' = .ite m' c_s t_s f_s` (after stepping all three). StepStar: compose the three lifted StepStar derivations.
+
+For sm: take `sm = full_map`. Then:
+- `substFvars (.ite m' c_s t_s f_s) full_map = .ite m' (substFvars c_s full_map) (substFvars t_s full_map) (substFvars f_s full_map)` (by distributivity)
+- Need: `substFvars c_s full_map = eval n' σ c` (mod metadata)
+- But IH gives: `substFvars c_s sm_c = eval n' σ c` where `sm_c ⊆ full_map`
+
+So we still need `substFvars c_s full_map = substFvars c_s sm_c`, which requires the "no stale fvars" property.
+
+Hmm. Unless we can strengthen the IH to always use `sm = full_map`. If the IH always produces `sm = full_map`, then composition is trivial.
+
+Looking at the proved cases:
+- abs/quant: already use `sm = full_map` ✓
+- fvar (in scope): use `sm = []`, `e' = v`. Could we use `sm = full_map`, `e' = v`? Then `substFvars v full_map = v` (mod metadata). This requires that canonical values don't have fvars in the env domain. The `hEnv` hypothesis says env values are canonical, but does "canonical" mean "closed" (no fvars)?
+
+Let me check isCanonicalValue.
+
+[38;5;244m - Completed in 0.53s[0m
+[38;5;12m[1m [1.3][0m[0m
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mdef isCanonicalValue[0m in [38;5;141m/local/home/rnagasam/Strata/Problem.lean[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata/Problem.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata/Problem.lean[0m, from line [38;5;141m4894[0m to [38;5;141m4930[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1245 bytes[0m from /local/home/rnagasam/Strata/Problem.lean
+[38;5;244m - Completed in 0.55s[0m
+[38;5;12m[1m [1.4][0m[0m
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: So `isCanonicalValue` returns true for:
+- `.const` — always canonical
+- `.abs`/`.quant` — canonical if `closed e` (no free variables)
+- Other expressions — canonical if they're constructor applications with all args canonical
+
+So canonical values CAN have fvars? No — `.abs`/`.quant` require `closed e`, and constructor applications recursively require canonical args. `.const` has no fvars. So canonical values should NOT have fvars.
+
+Wait, what about the "other" case? An `.op` could be canonical if it's a constructor (0-arity). An `.app` could be canonical if it's a partial constructor application. These don't have fvars either (the args are recursively canonical).
+
+Actually, wait. The `e'` case matches everything except const/abs/quant. So `.fvar` falls into this case. `callOfLFunc F (.fvar ...)` would return `none` (fvar is not a factory function), so `isCanonicalValue F (.fvar ...) = false`. Good.
+
+For `.app m e1 e2`: `callOfLFunc F (.app m e1 e2)` might return something if e1 is a factory function. The args would include e2 (and possibly more from nested apps). These args must all be canonical. So a canonical `.app` is a partial constructor application with all canonical args.
+
+But could a canonical `.app` have fvars? The args are canonical (recursively), so they don't have fvars. The function part (e1) is an `.op` (factory function), which doesn't have fvars. So no, canonical values don't have fvars.
+
+This means: if `v` is canonical, then `substFvar v x to = v` for any `x, to`. And therefore `substFvars v sm = v` for any `sm`.
+
+This is a KEY lemma: `isCanonicalValue F v → substFvars v sm = v`.
+
+Actually wait, I need to be more careful. `substFvar` on `.abs m name ty e'` returns `.abs m name ty (substFvar e' fr to)`. So even if the abs is closed (canonical), `substFvar` still recurses into the body. But if the abs is closed, then `e'` has no fvars, so `substFvar e' fr to = e'`. So `substFvar (.abs m name ty e') fr to = .abs m name ty e'` = the original. But this requires proving that `substFvar` is identity on closed expressions.
+
+Hmm, this is getting complex. Let me focus on what the critic should do.
+
+The key issue is: the worker has failed 2 times on eval_StepStar, and the remaining cases (app/ite/eq) require helper lemmas that don't exist. The hints file has extensive analysis but the worker hasn't been able to translate it into working proofs.
+
+I think the right action is DECOMPOSE: add the critical helper lemmas to the file, then the worker can use them.
+
+The most important helpers are:
+1. `substFvar_app`: `substFvar (.app m e1 e2) fr to = .app m (substFvar e1 fr to) (substFvar e2 fr to)` — definitional
+2. `substFvars_app`: `substFvars (.app m e1 e2) sm = .app m (substFvars e1 sm) (substFvars e2 sm)` — by induction on sm
+3. Similarly for ite and eq
+4. `StepStar_reduce_1`: lifting StepStar through app (e1 position)
+5. `StepStar_ite_reduce_cond/then_branch/else_branch`: lifting through ite
+6. `StepStar_eq_reduce_lhs`: lifting through eq (lhs position)
+
+But even with these helpers, the sm composition problem remains. The worker will still get stuck on composing sm's.
+
+Actually, let me reconsider the problem. Maybe there's a simpler approach that avoids the composition issue entirely.
+
+What if, for the stuck cases, we DON'T use the IH at all? Instead, take `e' = e` (no steps) and `sm = full_map`. Then we need `substFvars e full_map = eval (n'+1) σ e` mod metadata.
+
+For the ite stuck case: `substFvars (.ite m c t f) full_map = .ite m (substFvars c full_map) (substFvars t full_map) (substFvars f full_map)`. And `eval (n'+1) σ (.ite m c t f) = .ite m (eval n' σ c) (eval n' σ t) (eval n' σ f)`. So we need `substFvars c full_map = eval n' σ c` for each sub-expression. But this is NOT the theorem statement (the theorem has StepStar + sm, not just sm).
+
+Hmm, but what if we could prove a SEPARATE lemma: `substFvars e full_map = eval n σ e` mod metadata, for all e and n? This would be a much stronger statement and probably false (eval does beta reduction, substFvars doesn't).
+
+OK, I think the fundamental issue is clear: the theorem as stated may not be provable for the stuck cases without additional hypotheses or a reformulation.
+
+Let me check: is there a way to avoid the stuck cases entirely? In the app case, the stuck case is when `eval n' σ e1` is not abs, not op, and not a factory call. When does this happen?
+
+If e1 is a fvar that's in the environment, eval resolves it. If e1 is an app, eval recursively evaluates it. If e1 is an abs, it's canonical (if closed). So the stuck case happens when e1 evaluates to something like `.app m (.fvar ...) (...)` where the fvar is not in scope, or `.ite m c t f` where c doesn't resolve.
+
+In practice, these are "symbolic" expressions that can't be fully evaluated. The theorem needs to handle them.
+
+Actually, let me look at this from yet another angle. The theorem says `∃ e' sm, ...`. We have complete freedom in choosing `e'` and `sm`. For the stuck app case:
+
+Take `e' = .app m e1 e2` (no steps at all), `sm = full_map`.
+- StepStar: `ReflTrans.refl` ✓
+- Sublist: `List.Sublist.refl` ✓
+- `substFvars (.app m e1 e2) full_map = eval (n'+1) σ (.app m e1 e2)` mod metadata
+
+The RHS is `.app m (eval n' σ e1) (eval n' σ e2)` (in the stuck case).
+The LHS is `.app m (substFvars e1 full_map) (substFvars e2 full_map)` (by distributivity).
+
+So we need: `substFvars ei full_map = eval n' σ ei` mod metadata for each sub-expression.
+
+This is a DIFFERENT statement from the theorem. The theorem says `∃ e' sm, StepStar e e' ∧ substFvars e' sm = eval n σ e`. Here we're asking for `substFvars e full_map = eval n σ e` (with `e' = e`, `sm = full_map`).
+
+Could we prove this as a separate lemma? `substFvars e full_map = eval n σ e` mod metadata?
+
+No, this is false. Consider `e = .app m (.abs m2 name ty body) arg`. Then `eval 1 σ e` does beta reduction, but `substFvars e full_map` just substitutes fvars in both the abs and the arg, without doing beta reduction.
+
+So taking `e' = e` doesn't work for expressions that contain reducible structure.
+
+What about taking `e' = eval n σ e` and `sm = []`? Then:
+- StepStar: need `StepStar e (eval n σ e)` — this is essentially what we're trying to prove!
+- substFvars: `substFvars (eval n σ e) [] = eval n σ e` ✓
+
+So this reduces to proving `StepStar e (eval n σ e)`, which is a simpler statement but still requires the same case analysis.
+
+But wait, this doesn't work either because `eval n σ e` may have different metadata than what Step produces.
+
+Hmm, the `eraseMetadata` in the conclusion handles metadata differences. So we'd need `StepStar e e'` where `e'.eraseMetadata = (eval n σ e).eraseMetadata`. With `sm = []`.
+
+But this is essentially the same theorem without the `sm` mechanism. The `sm` was introduced precisely because Step can't reduce inside binders (abs/quant), so we can't step to the eval result for those cases.
+
+OK so the `sm` mechanism is essential for abs/quant cases. For other cases (app/ite/eq), we might be able to use `sm = []` if we can show `StepStar e e'` where `e'.eraseMetadata = (eval n σ e).eraseMetadata`.
+
+For the stuck app case with `sm = []`:
+- `eval (n'+1) σ (.app m e1 e2) = .app m (eval n' σ e1) (eval n' σ e2)`
+- Need `StepStar (.app m e1 e2) e'` where `e'.eraseMetadata = .app () (eval n' σ e1).eraseMetadata (eval n' σ e2).eraseMetadata`
+- By IH on e1: `∃ e1_s sm1, StepStar e1 e1_s ∧ substFvars e1_s sm1 = eval n' σ e1`
+- By IH on e2: `∃ e2_s sm2, StepStar e2 e2_s ∧ substFvars e2_s sm2 = eval n' σ e2`
+
+If sm1 = [] and sm2 = [], then e1_s = eval n' σ e1 and e2_s = eval n' σ e2 (mod metadata). We could lift the steps and take `e' = .app m e1_s e2_s`.
+
+But the IH doesn't guarantee sm = []. For sub-expressions that contain abs/quant, sm will be non-empty.
+
+So the composition problem is real and unavoidable with the current theorem statement.
+
+Let me think about what REVISE suggestion to make.
+
+The cleanest fix might be to strengthen the theorem to always use `sm = full_map`:
+
+```
+∃ (e' : LExpr Tbase.mono),
+  StepStar σ.config.factory (Scopes.toEnv σ.state) e e' ∧
+  (LExpr.substFvars e' full_map).eraseMetadata = (LExpr.eval n σ e).eraseMetadata
+```
+
+where `full_map = σ.state.toSingleMap.map (fun (x, (_, v)) => (x, v))`.
+
+This eliminates the `sm` existential and the Sublist condition. The `substFvars e' full_map` always applies the full environment substitution.
+
+For the abs/quant cases: `e' = .abs m name ty body` (no steps), `substFvars (.abs ...) full_map = substFvarsFromState σ (.abs ...) = eval (n'+1) σ (.abs ...)`. ✓
+
+For the fvar case: `e' = v` (after expand_fvar step), `substFvars v full_map = v` (if canonical values are closed). Need to prove `substFvars v full_map = v` for canonical `v`. ✓ (if we prove the helper)
+
+For the stuck app case: `e' = .app m e1_s e2_s`, `substFvars (.app m e1_s e2_s) full_map = .app m (substFvars e1_s full_map) (substFvars e2_s full_map)`. By IH: `substFvars e1_s full_map = eval n' σ e1` and `substFvars e2_s full_map = eval n' σ e2`. ✓
+
+For StepStar: lift e1's steps via reduce_1, then e2's steps via reduce_2 (but reduce_2 requires e1_s canonical!).
+
+Hmm, the StepStar lifting for e2 still requires e1_s to be canonical. In the stuck case, e1_s is NOT canonical.
+
+So even with the simplified theorem, the StepStar composition fails for the stuck app case.
+
+Unless... we DON'T step e2 at all. Take `e' = .app m e1_s e2` (only step e1). Then:
+- `substFvars (.app m e1_s e2) full_map = .app m (substFvars e1_s full_map) (substFvars e2 full_map)`
+- Need: `substFvars e2 full_map = eval n' σ e2` mod metadata
+
+But this is NOT the IH. The IH gives `∃ e2_s, StepStar e2 e2_s ∧ substFvars e2_s full_map = eval n' σ e2`. We need `substFvars e2 full_map = eval n' σ e2`, which is a different (stronger) statement.
+
+Hmm, what if we prove a helper: `substFvars e full_map = substFvars e_s full_map` when `StepStar e e_s` and the steps only involve fvar expansion? No, that's not right either.
+
+OK, I think the fundamental issue is:
+1. Step semantics is call-by-value: can't step e2 in `.app m e1 e2` unless e1 is canonical
+2. eval is NOT call-by-value: it evaluates both e1 and e2 regardless
+3. This mismatch means we can't always lift eval's behavior to Step
+
+The `sm` mechanism was supposed to bridge this gap, but it only works for the abs/quant cases (where eval does fvar substitution that Step can't do). For the stuck app case, eval evaluates e2 (doing reductions + fvar substitutions), but Step can't touch e2 at all.
+
+So the theorem as stated may be FALSE for certain expressions. Let me try to construct a counterexample.
+
+Consider:
+- Factory F with no functions
+- Environment: `{x ↦ .const m (.intConst 1)}`
+- Expression: `e = .app m (.fvar m' y ty) (.fvar m'' x ty2)` where y is NOT in the environment
+
+`eval 2 σ e`:
+- `eval 1 σ (.fvar m' y ty)` = `.fvar m' y ty` (y not in env, evalCore returns e)
+  Wait, actually: `eval 1 σ (.fvar m' y ty)`:
+  - Not canonical (fvar is not canonical)
+  - Not a factory call
+  - evalCore: `(σ.state.findD y (ty, .fvar m' y ty)).snd` = `.fvar m' y ty` (y not in env)
+- `eval 1 σ (.fvar m'' x ty2)` = `.const m_x (.intConst 1)` (x is in env with value 1)
+  Wait: `eval 1 σ (.fvar m'' x ty2)`:
+  - Not canonical
+  - Not a factory call
+  - evalCore: `(σ.state.findD x (ty2, .fvar m'' x ty2)).snd` = `.const m_x (.intConst 1)` (x is in env)
+- e1' = `.fvar m' y ty`, not abs/op → stuck case
+- Result: `.app m (.fvar m' y ty) (.const m_x (.intConst 1))`
+
+Now, what StepStar derivations exist for `e = .app m (.fvar m' y ty) (.fvar m'' x ty2)`?
+
+Step rules for `.app`:
+- `reduce_1`: step e1 = `.fvar m' y ty`. But y is not in env, so no Step applies to `.fvar m' y ty`. So reduce_1 can't fire.
+- `reduce_2`: requires e1 canonical. `.fvar m' y ty` is not canonical. So reduce_2 can't fire.
+- `beta`: requires e1 = `.abs ...`. Not the case.
+- `expand_fn`/`eval_fn`: requires callOfLFunc to match. `.app m (.fvar ...) (...)` — callOfLFunc probably returns none for fvar.
+
+So NO Step applies to `e`. The only StepStar derivation is `ReflTrans.refl e`.
+
+So `e' = e = .app m (.fvar m' y ty) (.fvar m'' x ty2)`.
+
+We need `sm` such that:
+- `sm.Sublist full_map` where `full_map = [(x, .const m_x (.intConst 1))]`
+- `substFvars (.app m (.fvar m' y ty) (.fvar m'' x ty2)) sm = .app m (.fvar m' y ty) (.const m_x (.intConst 1))` mod metadata
+
+`substFvars (.app m (.fvar m' y ty) (.fvar m'' x ty2)) [(x, .const m_x (.intConst 1))]`
+= `substFvar (.app m (.fvar m' y ty) (.fvar m'' x ty2)) x (.const m_x (.intConst 1))`
+= `.app m (substFvar (.fvar m' y ty) x (.const m_x (.intConst 1))) (substFvar (.fvar m'' x ty2) x (.const m_x (.intConst 1)))`
+= `.app m (.fvar m' y ty) (.const m_x (.intConst 1))` (since y ≠ x, and x == x)
+
+So `substFvars e [(x, .const m_x (.intConst 1))]` = `.app m (.fvar m' y ty) (.const m_x (.intConst 1))`.
+
+And `eval 2 σ e = .app m (.fvar m' y ty) (.const m_x (.intConst 1))` (with possibly different metadata on the const).
+
+So `(substFvars e sm).eraseMetadata = (eval 2 σ e).eraseMetadata` ✓ (since eraseMetadata removes metadata differences).
+
+So the theorem IS true for this example, with `e' = e` and `sm = [(x, .const m_x (.intConst 1))] = full_map`.
+
+Interesting! So for the stuck app case, we CAN take `e' = e` (no steps) and `sm = full_map`, and the equation holds because `substFvars` does the fvar substitutions that `eval` does, and in the stuck case, `eval` doesn't do any reductions beyond fvar substitution.
+
+Wait, is that true? In the stuck case, `eval` evaluates both sub-expressions with fuel `n'`. The sub-expressions might contain reducible structure (beta redexes, ite with resolved conditions, etc.). So `eval n' σ e1` might do more than just fvar substitution.
+
+Let me construct a harder example:
+- Environment: `{x ↦ .const m (.intConst 1)}`
+- Expression: `e = .app m (.fvar m' y ty) (.app m2 (.abs m3 name ty2 body) (.fvar m4 x ty3))`
+
+`eval 2 σ e`:
+- `eval 1 σ (.fvar m' y ty)` = `.fvar m' y ty` (y not in env)
+- `eval 1 σ (.app m2 (.abs m3 name ty2 body) (.fvar m4 x ty3))`:
+  - `eval 0 σ (.abs m3 name ty2 body)` = `.abs m3 name ty2 body` (fuel 0)
+  - `eval 0 σ (.fvar m4 x ty3)` = `.fvar m4 x ty3` (fuel 0)
+  - e1' = `.abs m3 name ty2 body`, which IS abs → beta case
+  - `subst (fun _ => .fvar m4 x ty3) body` = body with bvar 0 replaced by `.fvar m4 x ty3`
+  - Then check eqModuloTypes, then `eval 0 σ result` = result (fuel 0)
+  - So `eval 1 σ (.app m2 (.abs ...) (.fvar ...))` = `subst ... body` (approximately)
+- e1' = `.fvar m' y ty`, not abs/op → stuck
+- Result: `.app m (.fvar m' y ty) (subst ... body)`
+
+Now, `substFvars e full_map`:
+- `substFvars (.app m (.fvar m' y ty) (.app m2 (.abs m3 name ty2 body) (.fvar m4 x ty3))) [(x, .const m (.intConst 1))]`
+- = `.app m (substFvar (.fvar m' y ty) x (.const ...)) (substFvar (.app m2 (.abs ...) (.fvar m4 x ty3)) x (.const ...))`
+- = `.app m (.fvar m' y ty) (.app m2 (.abs m3 name ty2 (substFvar body x (.const ...))) (.const m (.intConst 1)))`
+
+But `eval 2 σ e` = `.app m (.fvar m' y ty) (subst (fun _ => .fvar m4 x ty3) body)` (approximately).
+
+These are NOT equal! `substFvars` substitutes x in the body of the abs AND replaces the fvar arg, but `eval` does beta reduction (substituting bvar 0 with the arg) and doesn't substitute x in the body.
+
+So taking `e' = e` and `sm = full_map` does NOT work for this example.
+
+This means we NEED to step the sub-expressions. But Step can't step e2 in `.app m e1 e2` when e1 is not canonical.
+
+So the theorem IS false for this example? Let me check more carefully.
+
+We need: `∃ e' sm, StepStar (.app m (.fvar m' y ty) (.app m2 (.abs m3 name ty2 body) (.fvar m4 x ty3))) e' ∧ sm.Sublist full_map ∧ substFvars e' sm = eval 2 σ e` mod metadata.
+
+StepStar options:
+- `reduce_1`: step e1 = `.fvar m' y ty`. y not in env → no step. ✗
+- `reduce_2`: requires e1 canonical. `.fvar` not canonical. ✗
+- `beta`: requires e1 = `.abs`. Not the case. ✗
+- Factory calls: `.app m (.fvar ...) (...)` — callOfLFunc probably returns none. ✗
+
+So the only StepStar is `ReflTrans.refl`. `e' = e`.
+
+Then we need `sm` such that `substFvars e sm = eval 2 σ e` mod metadata.
+
+`eval 2 σ e` involves beta reduction of the inner app. But `substFvars e sm` can only do fvar substitutions, not beta reduction. So there's NO `sm` that makes this work.
+
+WAIT. Let me recalculate `eval 2 σ e` more carefully.
+
+`eval 2 σ (.app m (.fvar m' y ty) (.app m2 (.abs m3 name ty2 body) (.fvar m4 x ty3)))`:
+- Not canonical
+- Check callOfLFunc: probably none for this expression
+- evalCore → evalApp:
+  - `e1' = eval 1 σ (.fvar m' y ty)`:
+    - Not canonical, not factory call
+    - evalCore: findD y → `.fvar m' y ty` (y not in env)
+    - So `e1' = .fvar m' y ty`
+  - `e2' = eval 1 σ (.app m2 (.abs m3 name ty2 body) (.fvar m4 x ty3))`:
+    - Not canonical, not factory call
+    - evalCore → evalApp:
+      - `e1'' = eval 0 σ (.abs m3 name ty2 body) = .abs m3 name ty2 body` (fuel 0)
+      - `e2'' = eval 0 σ (.fvar m4 x ty3) = .fvar m4 x ty3` (fuel 0)
+      - e1'' is `.abs` → beta case
+      - `e' = subst (fun metaVar => ...) body` — substitutes bvar 0 with (modified) `.fvar m4 x ty3`
+      - Check eqModuloTypes: probably false
+      - `eval 0 σ e' = e'` (fuel 0)
+    - So `e2' = subst (...) body` (with bvar 0 replaced by `.fvar m4 x ty3` with modified metadata)
+  - e1' = `.fvar m' y ty`, not abs/op → stuck
+  - Result: `.app m (.fvar m' y ty) e2'`
+
+So `eval 2 σ e = .app m (.fvar m' y ty) (subst (...) body)`.
+
+And `substFvars e sm` for any `sm ⊆ [(x, .const m (.intConst 1))]`:
+- `sm = []`: `substFvars e [] = e = .app m (.fvar m' y ty) (.app m2 (.abs m3 name ty2 body) (.fvar m4 x ty3))`. This is NOT equal to `eval 2 σ e` because the inner app has been beta-reduced in eval.
+- `sm = [(x, .const m (.intConst 1))]`: `substFvars e [(x, ...)]` substitutes x everywhere, giving `.app m (.fvar m' y ty) (.app m2 (.abs m3 name ty2 (substFvar body x (.const ...))) (.const m (.intConst 1)))`. This is NOT equal to `eval 2 σ e` because eval did beta reduction but substFvars didn't.
+
+So the theorem IS FALSE for this example!
+
+The expression `.app m (.fvar m' y ty) (.app m2 (.abs m3 name ty2 body) (.fvar m4 x ty3))` with y not in env and x in env:
+- Step can't reduce it at all (e1 is a stuck fvar, so reduce_1 fails, and reduce_2 requires e1 canonical)
+- eval reduces the inner app via beta reduction
+- No `sm` can bridge this gap because `substFvars` can't do beta reduction
+
+This is a genuine counterexample! The theorem statement is FALSE.
+
+Wait, let me double-check. Are there any other Step rules that could apply?
+
+Looking at the Step constructors again:
+- `expand_fvar`: for `.fvar` — y not in env, so no
+- `beta`: for `.app m (.abs ...) v` — outer app has `.fvar` as e1, not `.abs`
+- `reduce_2`: for `.app m v1 e2` where v1 canonical — `.fvar` not canonical
+- `reduce_1`: for `.app m e1 e2` where Step e1 e1' — no Step applies to `.fvar m' y ty`
+- `ite_*`: not an ite
+- `eq_*`: not an eq
+- `expand_fn`/`eval_fn`: for factory function calls — `.app m (.fvar ...) (...)` is not a factory call
+
+So indeed, no Step applies. The only StepStar is refl.
+
+And `substFvars` can't do beta reduction, so no `sm` works.
+
+This is a VERIFIED counterexample. The theorem is false.
+
+Actually wait, let me make sure I have the right understanding of `callOfLFunc`. Let me check if it could match `.app m (.fvar ...) (...)`.
+
+Actually, `callOfLFunc` is called on the WHOLE expression, not just e1. Let me check.
+
+[38;5;244m - Completed in 0.55s[0m
+[38;5;12m[1m [1.5][0m[0m
+[?25l[0m[?25l[0m[0mSearching for: [38;5;141mdef callOfLFunc|def getLFuncCall[0m in [38;5;141m/local/home/rnagasam/Strata/Problem.lean[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata/Problem.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata/Problem.lean[0m, from line [38;5;141m4517[0m to [38;5;141m4560[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m1929 bytes[0m from /local/home/rnagasam/Strata/Problem.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: OK so `getLFuncCall` for `.app m (.fvar m' y ty) (.app m2 (.abs m3 name ty2 body) (.fvar m4 x ty3))`:
+- Matches `.app _ (.app _ e' arg1) arg2` pattern? Let me check:
+  - The expression is `.app m e1 e2` where `e1 = .fvar m' y ty` and `e2 = .app m2 (.abs m3 name ty2 body) (.fvar m4 x ty3)`
+  - This matches `.app _ e1 e2` but e1 is `.fvar`, not `.app _ _ _` or `.op _ _ _`
+  - So it falls to the `_ => (e, acc)` case, returning `(.app m (.fvar m' y ty) (.app m2 (.abs ...) (.fvar ...)), [])`
+
+Then `callOfLFunc` checks if the op is `.op _ name _`. It's `.app ...`, not `.op`, so returns `none`.
+
+So `callOfLFunc` returns `none` for this expression. Good, my analysis was correct.
+
+Now, the eval path for `.app m (.fvar m' y ty) (.app m2 (.abs m3 name ty2 body) (.fvar m4 x ty3))`:
+- Not canonical
+- callOfLFunc returns none
+- evalCore → evalApp (since it's an app)
+- evalApp evaluates both sub-expressions, then case-splits on e1'
+
+And Step can't reduce this expression at all (as I showed above).
+
+So the theorem IS false. Let me construct a minimal counterexample in Lean.
+
+Actually, let me think about whether the `hEnv` hypothesis saves us. `hEnv` says all env values are canonical. In my example, `x ↦ .const m (.intConst 1)`, which is canonical. So `hEnv` is satisfied.
+
+And `hWF : FactoryWF σ.config.factory` — with an empty factory, this should be trivially satisfied.
+
+So the counterexample is valid.
+
+Let me write a concrete Lean counterexample. Actually, I need to be careful about the specific types. Let me think about what `Tbase` to use.
+
+Actually, constructing a full Lean counterexample might be complex because of all the type parameters. Let me instead describe it clearly and suggest a REVISE action.
+
+The issue is clear: Step's call-by-value semantics prevents stepping e2 in `.app m e1 e2` when e1 is not canonical, but eval eagerly evaluates both sub-expressions. When e2 contains reducible structure (like a beta redex), eval reduces it but Step can't reach it, and `substFvars` can't simulate beta reduction.
+
+The fix options:
+1. Add Step rules that allow stepping e2 regardless of e1's status (break call-by-value)
+2. Use an augmented step relation (Approach 3 from hints)
+3. Restrict the theorem to expressions where this situation doesn't arise
+4. Change the theorem to use a different notion of "partial evaluation" that includes beta reduction
+
+Actually, the simplest fix might be to add a Step rule:
+```
+| reduce_2_eager:
+  ∀ (e1 e2 e2':LExpr Tbase.mono),
+    Step F rf e2 e2' →
+    Step F rf (.app m e1 e2) (.app m' e1 e2')
+```
+
+This would allow stepping e2 even when e1 is not canonical. But this changes the Step semantics from call-by-value to something more permissive.
+
+Similarly for ite and eq, the existing rules already allow stepping sub-expressions independently (ite_reduce_then_branch, ite_reduce_else_branch, eq_reduce_lhs, eq_reduce_rhs don't require other sub-expressions to be canonical). So the ite and eq cases might actually be fine!
+
+Wait, let me re-check:
+- `ite_reduce_cond`: steps condition, no requirement on branches ✓
+- `ite_reduce_then_branch`: steps then branch, no requirement on condition ✓
+- `ite_reduce_else_branch`: steps else branch, no requirement on condition ✓
+- `eq_reduce_lhs`: steps lhs, no requirement on rhs ✓
+- `eq_reduce_rhs`: steps rhs, requires lhs canonical ✗
+
+So eq has the same issue as app: `eq_reduce_rhs` requires lhs canonical.
+
+For ite, all three sub-expressions can be stepped independently. So the ite stuck case should be provable (modulo the sm composition issue).
+
+For app, `reduce_2` requires e1 canonical. So the stuck app case is problematic.
+For eq, `eq_reduce_rhs` requires e1 canonical. So the stuck eq case is problematic.
+
+But wait, for the ite stuck case, we still have the sm composition problem. Even though we can step all three sub-expressions, we need a single sm that works for all three.
+
+Hmm, but if we always use `sm = full_map`, and the IH gives `substFvars e_s full_map = eval n' σ e` for each sub-expression... wait, the IH gives `substFvars e_s sm = eval n' σ e` where `sm ⊆ full_map`, not `sm = full_map`.
+
+The issue is that the IH might choose `sm ≠ full_map`. For example, for a sub-expression that's a fvar, the IH chooses `sm = []` and `e' = v`. Then `substFvars v [] = v = eval n' σ (fvar x)`. But `substFvars v full_map` might NOT equal `v` if `v` contains fvars in the env domain.
+
+Wait, but `hEnv` says env values are canonical, and canonical values are closed (no fvars). So `substFvars v full_map = v` for canonical `v`. So `substFvars v full_map = substFvars v [] = v`.
+
+Hmm, but what about non-canonical sub-expressions? If a sub-expression evaluates to something non-canonical (like a stuck app), the IH gives `e_s` and `sm` where `substFvars e_s sm = eval n' σ sub_expr`. If `sm ⊂ full_map`, then `substFvars e_s full_map` applies additional substitutions that might change the result.
+
+Unless... we can prove that `substFvars e_s full_map = substFvars e_s sm` when `sm ⊆ full_map` and the extra entries don't affect `e_s`. This requires knowing that `e_s` doesn't contain fvars that are in `full_map \ sm`.
+
+This is the "no stale fvars" property. It's plausible but not guaranteed by the current IH.
+
+OK, I think the clearest action is:
+
+1. The theorem is FALSE for the app case (and possibly eq case) due to the call-by-value restriction in Step.
+2. I should report BLOCKED with a counterexample for the app case.
+3. Suggest adding `reduce_2_eager` to Step, or revising the theorem.
+
+But actually, let me reconsider. Maybe I should try to verify the counterexample in Lean before declaring BLOCKED. The instructions say "Only use BLOCKED when you have a verified counterexample that compiles."
+
+Let me try to construct a minimal Lean counterexample. But this might be very complex given all the type parameters.
+
+Alternatively, I could use REVISE and describe the issue clearly, suggesting the fix.
+
+Actually, let me re-read the BLOCKED instructions: "construct a concrete counterexample — specific values or types that violate the claim. Verify it compiles using lean_multi_attempt or by writing a small example/#eval."
+
+Given the complexity of the types involved, constructing a compilable counterexample might take significant effort. Let me use REVISE instead, clearly describing the issue and the suggested fix.
+
+Wait, actually there might be a subtlety I'm missing. Let me re-read the eval function for the app case more carefully.
+
+```
+def evalApp (n' : Nat) (σ : LState TBase) (e e1 e2 : LExpr TBase.mono) : LExpr TBase.mono :=
+  let e1' := eval n' σ e1
+  let e2' := eval n' σ e2
+  match e1' with
+  | .abs mAbs _ _ e1' => ...
+  | .op m fn _ => ...
+  | _ => .app e.metadata e1' e2'
+```
+
+In the stuck case (`_ => .app e.metadata e1' e2'`), the result uses `e.metadata` (the original metadata), not some new metadata. And `e1' = eval n' σ e1`, `e2' = eval n' σ e2`.
+
+So `eval (n'+1) σ (.app m e1 e2) = .app m (eval n' σ e1) (eval n' σ e2)` in the stuck case.
+
+Now, the theorem needs `∃ e' sm, StepStar (.app m e1 e2) e' ∧ sm.Sublist full_map ∧ (substFvars e' sm).eraseMetadata = (.app m (eval n' σ e1) (eval n' σ e2)).eraseMetadata`.
+
+The RHS after eraseMetadata: `.app () (eval n' σ e1).eraseMetadata (eval n' σ e2).eraseMetadata`.
+
+If we can step e1 to e1_s (via reduce_1) and then step e2 to e2_s (via reduce_2, IF e1_s is canonical), we'd get `e' = .app m' e1_s e2_s`. But if e1_s is not canonical, we can't step e2.
+
+In my counterexample, e1 = `.fvar m' y ty` where y is not in env. No steps apply to e1, so e1_s = e1 = `.fvar m' y ty`, which is not canonical. So we can't step e2.
+
+And e2 = `.app m2 (.abs m3 name ty2 body) (.fvar m4 x ty3)`. eval reduces this (beta reduction after resolving x), but Step can't reach it because it's inside an app where e1 is stuck.
+
+So the counterexample stands. The theorem is false.
+
+Let me think about whether there's a way to make it work that I'm missing...
+
+What if `callOfLFunc` matches the outer `.app`? No, I showed it doesn't because the head is `.fvar`, not `.op`.
+
+What if there's a Step rule I missed? Let me re-check all Step constructors:
+1. expand_fvar: for .fvar
+2. beta: for .app m (.abs ...) v when v canonical
+3. reduce_2: for .app m v1 e2 when v1 canonical, Step e2 e2'
+4. reduce_1: for .app m e1 e2 when Step e1 e1'
+5. ite_reduce_then: for .ite m (.const (.boolConst true)) t f
+6. ite_reduce_else: for .ite m (.const (.boolConst false)) t f
+7. ite_reduce_cond: for .ite m c t f when Step c c'
+8. ite_reduce_then_branch: for .ite m c t f when Step t t'
+9. ite_reduce_else_branch: for .ite m c t f when Step f f'
+10. eq_reduce: for .eq m e1 e2 when both canonical
+11. eq_reduce_lhs: for .eq m e1 e2 when Step e1 e1'
+12. eq_reduce_rhs: for .eq m v1 e2 when v1 canonical, Step e2 e2'
+13. expand_fn: for factory function expansion
+14. eval_fn: for factory function concrete evaluation
+
+None of these allow stepping e2 in `.app m e1 e2` when e1 is not canonical and no Step applies to e1.
+
+So the counterexample is valid. The theorem is false for the app case.
+
+Now, for the eq case, the same issue exists: `eq_reduce_rhs` requires lhs canonical. So if lhs is stuck and rhs has reducible structure, the theorem is false.
+
+For the ite case, all sub-expressions can be stepped independently, so the StepStar lifting works. But the sm composition problem remains.
+
+Actually, for ite, let me think about whether the sm composition works if we always use `sm = full_map`.
+
+IH on c: `∃ c_s sm_c, StepStar c c_s ∧ sm_c ⊆ full_map ∧ substFvars c_s sm_c = eval n' σ c`
+IH on t: `∃ t_s sm_t, StepStar t t_s ∧ sm_t ⊆ full_map ∧ substFvars t_s sm_t = eval n' σ t`
+IH on f: `∃ f_s sm_f, StepStar f f_s ∧ sm_f ⊆ full_map ∧ substFvars f_s sm_f = eval n' σ f`
+
+We want `sm = full_map` and `e' = .ite m' c_s t_s f_s`.
+
+Need: `substFvars (.ite m' c_s t_s f_s) full_map = .ite m (eval n' σ c) (eval n' σ t) (eval n' σ f)` mod metadata.
+
+By distributivity: `substFvars (.ite m' c_s t_s f_s) full_map = .ite m' (substFvars c_s full_map) (substFvars t_s full_map) (substFvars f_s full_map)`.
+
+After eraseMetadata: `.ite () (substFvars c_s full_map).eraseMetadata (substFvars t_s full_map).eraseMetadata (substFvars f_s full_map).eraseMetadata`.
+
+Need: `(substFvars c_s full_map).eraseMetadata = (eval n' σ c).eraseMetadata`.
+
+But IH gives: `(substFvars c_s sm_c).eraseMetadata = (eval n' σ c).eraseMetadata` where `sm_c ⊆ full_map`.
+
+So we need: `(substFvars c_s full_map).eraseMetadata = (substFvars c_s sm_c).eraseMetadata`.
+
+This requires that the extra entries in `full_map \ sm_c` don't affect `c_s` (modulo metadata). This is the "no stale fvars" property.
+
+Is this property true? It depends on what `c_s` looks like. If `c_s` has fvars that are in `full_map \ sm_c`, then applying those extra substitutions would change `c_s`.
+
+When would `c_s` have such fvars? If `c` contains a sub-expression like `.abs m name ty body` where `body` has fvars in the env. The IH for `c` would produce `c_s` where the abs is unchanged (no steps inside abs), and `sm_c = full_map` (to handle the fvar substitutions inside abs). So `sm_c = full_map` in this case, and there are no extra entries.
+
+But what if `c` is something like `.app m (.abs ...) (.fvar x ...)` where the abs body has fvars? The IH would step this to the beta-reduced result, and `sm_c` would capture the remaining fvar substitutions. The stepped result `c_s` might still have fvars from the abs body that need substitution via `sm_c`.
+
+Hmm, this is getting very complex. Let me focus on the clear counterexample for the app case and report REVISE.
+
+Actually, I realize I should also check: does the same counterexample apply to the ite case? 
+
+For ite, the Step rules allow stepping all sub-expressions independently. So even if the condition is stuck, we can step the branches. The StepStar lifting works.
+
+But the sm composition problem still exists. However, if we strengthen the IH to always produce `sm = full_map`, then composition is trivial.
+
+Can we strengthen the IH? The theorem as stated allows any `sm ⊆ full_map`. If we change it to always use `sm = full_map`, we need to verify all proved cases still work:
+
+- fvar (in scope): `e' = v`, `sm = full_map`. Need `substFvars v full_map = v` for canonical `v`. This requires `substFvars_canonical`: canonical values are closed, so substFvars is identity. Provable but needs a helper lemma.
+- fvar (not in scope): `e' = .fvar m x ty`, `sm = full_map`. Need `substFvars (.fvar m x ty) full_map = .fvar m x ty`. Since x is not in env, x is not in full_map, so substFvar doesn't change it. But full_map might have OTHER entries that don't match x. `substFvars (.fvar m x ty) [(y, v)]` = `substFvar (.fvar m x ty) y v` = if x == y then v else `.fvar m x ty`. Since x ≠ y (x not in env, y is in env), this is `.fvar m x ty`. So `substFvars (.fvar m x ty) full_map = .fvar m x ty`. ✓
+- bvar: `e' = .bvar m i`, `sm = full_map`. `substFvars (.bvar m i) full_map = .bvar m i` since substFvar doesn't affect bvars. ✓
+- const: contradiction with hcan.
+- op: various sub-cases. For the trivial ones (no factory call), `e' = .op m o ty`, `sm = full_map`. `substFvars (.op m o ty) full_map = .op m o ty` since substFvar doesn't affect ops. ✓. For the factory call cases, `e' = e'_from_IH`, `sm = full_map`. The IH gives `substFvars e'_from_IH sm_from_IH = eval n' σ body`. We need `substFvars e'_from_IH full_map = eval n' σ body`. Same "no stale fvars" issue.
+
+So even strengthening to `sm = full_map` doesn't fully solve the problem. The IH for recursive calls (like the op factory case) gives `substFvars e' sm = eval n' σ body` where `sm` might not be `full_map`.
+
+Unless we change the theorem to ALWAYS use `full_map` (not existentially quantified). Then the IH directly gives `substFvars e' full_map = eval n' σ body`.
+
+Let me think about this reformulation:
+
+```
+theorem eval_StepStar' (σ : LState Tbase) (e : LExpr Tbase.mono) (n : Nat)
+    (hWF : FactoryWF σ.config.factory)
+    (hEnv : ∀ x v, Scopes.toEnv σ.state x = some v →
+              LExpr.isCanonicalValue σ.config.factory v) :
+    let full_map := σ.state.toSingleMap.map (fun (x, (_, v)) => (x, v))
+    ∃ (e' : LExpr Tbase.mono),
+      StepStar σ.config.factory (Scopes.toEnv σ.state) e e' ∧
+      (LExpr.substFvars e' full_map).eraseMetadata = (LExpr.eval n σ e).eraseMetadata
+```
+
+This removes the `sm` existential and always uses `full_map`. The IH would give `substFvars e' full_map = eval n' σ sub_expr` directly.
+
+For the app stuck case:
+- IH on e1: `∃ e1_s, StepStar e1 e1_s ∧ substFvars e1_s full_map = eval n' σ e1`
+- IH on e2: `∃ e2_s, StepStar e2 e2_s ∧ substFvars e2_s full_map = eval n' σ e2`
+- Take `e' = .app m e1_s e2_s`
+- StepStar: lift e1's steps via reduce_1, then e2's steps via reduce_2 (BUT reduce_2 requires e1_s canonical!)
+
+So the StepStar lifting STILL fails for the app case because of the call-by-value restriction.
+
+The fundamental issue is NOT the sm composition — it's the Step semantics. Step can't step e2 when e1 is not canonical.
+
+So the fix must be at the Step level: either add `reduce_2_eager` or use a different step relation.
+
+OK, I'm now confident in my assessment. Let me write the REVISE recommendation.
+
+Actually, wait. Let me reconsider one more time. Maybe the theorem is intended to be proved only for expressions where eval terminates with a canonical value? The `hEnv` hypothesis ensures env values are canonical, but it doesn't ensure the overall expression evaluates to something canonical.
+
+But the theorem statement doesn't require the result to be canonical. It just says `∃ e' sm, ...` for ANY expression and fuel.
+
+Hmm, but maybe the intended use case is only for well-typed expressions where evaluation terminates? In that case, the stuck app case might not arise for well-typed expressions.
+
+But the theorem doesn't have a well-typedness hypothesis. It's stated for ALL expressions.
+
+OK, I'm going with REVISE. The theorem statement needs to be fixed. The most natural fix is to add a `reduce_2_eager` rule to Step (or equivalently, remove the canonicity requirement from `reduce_2`). But that changes the Step semantics.
+
+Alternatively, the theorem could be restricted to expressions where eval fully reduces (all sub-expressions evaluate to canonical values). But that's a significant restriction.
+
+Or the theorem could use a different step relation that allows eager evaluation of both sub-expressions.
+
+Let me write the REVISE recommendation clearly.
+
+Actually, I realize I should also check: is the eq case similarly affected? Yes, `eq_reduce_rhs` requires lhs canonical. So if lhs is stuck and rhs has reducible structure, same issue.
+
+For ite, the Step rules allow stepping all sub-expressions independently (no canonicity requirements). So the ite case doesn't have the StepStar lifting issue. But it still has the sm composition issue... which is solved if we use the reformulated theorem with `full_map`.
+
+Wait, but I showed that even with `full_map`, the app case fails because of StepStar lifting. So the ite case with `full_map` would work for StepStar (since all sub-expressions can be stepped independently), and the sm composition is trivial (always `full_map`). So the ite case IS provable with the reformulated theorem!
+
+Let me summarize:
+- ite: provable with reformulated theorem (full_map, no sm existential)
+- app: NOT provable due to reduce_2 requiring e1 canonical
+- eq: NOT provable due to eq_reduce_rhs requiring lhs canonical
+
+The fix for app and eq: add eager reduction rules to Step.
+
+OK let me write the REVISE now. Actually, I want to verify my counterexample more carefully. Let me try to construct it in Lean.
+
+Hmm, constructing a full Lean counterexample is complex. Let me instead try to use `lean_multi_attempt` to verify a small example.
+
+Actually, I don't have access to lean_multi_attempt directly. Let me just describe the counterexample clearly and use REVISE.
+
+Wait, I do have access to MCP tools. Let me check if lean tools are available.
+
+Actually, looking at my available tools, I don't see lean_multi_attempt or other lean-mcp tools listed. They're mentioned in the instructions but might be available as MCP tools. Let me try to use them.
+
+Actually, I should just write the counterexample to a file and check diagnostics. But constructing the full example with all the type parameters would be very involved.
+
+Let me instead focus on the REVISE recommendation and describe the counterexample in plain English, which is sufficient for the REVISE action (BLOCKED requires a verified counterexample, but REVISE doesn't).
+
+Let me write the REVISE.
+
+[38;5;244m - Completed in 0.55s[0m
+[38;5;12m[1m [1.6][0m[0m
+[?25l[0m[38;5;141m> [0mLet me verify my analysis by checking if there are any Step rules I might have missed for the app case:[0m[0m
+[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata/Problem.lean[0m, from line [38;5;141m5425[0m to [38;5;141m5470[0m[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m2006 bytes[0m from /local/home/rnagasam/Strata/Problem.lean
+[38;5;244m - Completed in 0.10s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: I've now confirmed all Step constructors. The key issue is clear:
+
+For `.app m e1 e2` where e1 is a stuck fvar (not in env) and e2 contains a beta redex:
+- `reduce_1` can't fire (no Step applies to the stuck fvar)
+- `reduce_2` can't fire (e1 is not canonical)
+- `beta` can't fire (e1 is not `.abs`)
+- `expand_fn`/`eval_fn` can't fire (not a factory call)
+
+But `eval` eagerly evaluates e2, performing beta reduction.
+
+No `sm` (fvar substitution map) can simulate beta reduction.
+
+Therefore the theorem is false.
+
+Now let me write the REVISE recommendation. I should also update fix_plan.md.
+
+Actually, let me also think about what the right fix is. The options are:
+
+1. **Add `reduce_2_eager` to Step**: Remove the canonicity requirement from `reduce_2`. This makes Step non-deterministic (you can step either e1 or e2 in any order), which is fine for a small-step semantics. The existing `reduce_2` with canonicity is a call-by-value restriction that doesn't match eval's behavior.
+
+2. **Add a separate eager rule**: Keep `reduce_2` as is, add `reduce_2_eager` without the canonicity requirement. This is more conservative.
+
+3. **Reformulate the theorem**: Use a different step relation or restrict to well-typed expressions.
+
+Option 1 or 2 is the simplest fix. Since eval evaluates both sub-expressions eagerly, the Step semantics should allow stepping both sub-expressions.
+
+Similarly for eq: `eq_reduce_rhs` requires lhs canonical, but eval evaluates both sides eagerly. Need to add `eq_reduce_rhs_eager` or remove the canonicity requirement.
+
+For ite: the existing rules already allow stepping all sub-expressions independently. ✓
+
+Let me also check: does the same issue affect the `beta` rule? `beta` requires `isCanonicalValue F v2`. In eval, `evalApp` computes `e2' = eval n' σ e2` and then does beta reduction regardless of whether e2' is canonical. So if e2' is not canonical, eval still does beta reduction, but Step's `beta` rule requires v2 canonical.
+
+Wait, actually, eval's beta case is:
+```
+| .abs mAbs _ _ e1' =>
+    let e' := subst (fun metaReplacementVar => ...) e1'
+    if eqModuloTypes e e' then e else eval n' σ e'
+```
+
+It substitutes e2' (which may not be canonical) into the abs body. Step's `beta` requires `isCanonicalValue F v2`. So if e2' is not canonical, eval does beta reduction but Step can't.
+
+This is another potential issue, but it's separate from the stuck app case I identified. In the stuck app case, e1' is not abs/op, so beta doesn't apply at all.
+
+OK, let me write the REVISE recommendation now.
+
+Actually, I want to be more precise. Let me construct the counterexample more carefully.
+
+Environment: `σ.state` has one scope with `{x ↦ (ty, .const m_val (.intConst 1))}`.
+Factory: empty (no factory functions).
+Expression: `e = .app m (.fvar m1 y ty1) (.app m2 (.abs m3 "z" ty2 (.bvar m4 0)) (.fvar m5 x ty3))`
+
+This is `y ((\z. z) x)` where y is not in env and x maps to 1.
+
+`eval 2 σ e`:
+- Not canonical
+- callOfLFunc: none (head is fvar y)
+- evalApp:
+  - e1' = eval 1 σ (.fvar m1 y ty1) = .fvar m1 y ty1 (y not in env)
+  - e2' = eval 1 σ (.app m2 (.abs m3 "z" ty2 (.bvar m4 0)) (.fvar m5 x ty3)):
+    - Not canonical
+    - callOfLFunc: none (head is abs, not op)
+    - evalApp:
+      - e1'' = eval 0 σ (.abs m3 "z" ty2 (.bvar m4 0)) = .abs m3 "z" ty2 (.bvar m4 0) (fuel 0)
+      - e2'' = eval 0 σ (.fvar m5 x ty3) = .fvar m5 x ty3 (fuel 0)
+      - e1'' is .abs → beta case
+      - subst: replace bvar 0 in (.bvar m4 0) with (modified) (.fvar m5 x ty3) → (.fvar m5' x ty3) (with modified metadata)
+      - eqModuloTypes check: original e2 = (.app m2 (.abs ...) (.fvar ...)), result = (.fvar m5' x ty3). Not equal.
+      - eval 0 σ (.fvar m5' x ty3) = .fvar m5' x ty3 (fuel 0)
+    - So e2' = .fvar m5' x ty3 (approximately, with modified metadata)
+  
+  Wait, that's not right. Let me re-read evalApp:
+  
+  ```
+  | .abs mAbs _ _ e1' =>
+    let e' := subst (fun metaReplacementVar =>
+      let newMeta := mergeMetadataForSubst mAbs e2'.metadata metaReplacementVar
+      replaceMetadata1 newMeta e2') e1'
+    if eqModuloTypes e e' then e else eval n' σ e'
+  ```
+  
+  Here `e1'` is the body of the abs (`.bvar m4 0`), and `e2'` is the evaluated argument (`.fvar m5 x ty3` at fuel 0).
+  
+  `subst f (.bvar m4 0)` where `f` replaces bvar 0 with (modified) e2'. So the result is (modified) `.fvar m5 x ty3` with merged metadata.
+  
+  `eqModuloTypes e e'`: `e` is the original `.app m2 (.abs ...) (.fvar ...)`, `e'` is `.fvar ... x ...`. Not equal.
+  
+  `eval 0 σ e'` = `e'` (fuel 0). So e2' = `.fvar ... x ...` (with some metadata).
+
+Hmm wait, but this means e2' is a fvar, not a canonical value. And e1' = `.fvar m1 y ty1`, also not canonical. So the stuck case applies: result = `.app m (.fvar m1 y ty1) (.fvar ... x ...)`.
+
+But `.fvar ... x ...` is NOT the same as `.const m_val (.intConst 1)`. The inner app did beta reduction (replacing bvar 0 with the fvar x), but didn't resolve x to its value (because fuel ran out at the inner eval 0 call).
+
+Hmm, so with fuel 2, the inner app's beta reduction produces a fvar, not the resolved value. Let me try with more fuel.
+
+Actually, the issue is that `eval 1 σ (.app m2 (.abs m3 "z" ty2 (.bvar m4 0)) (.fvar m5 x ty3))` evaluates the sub-expressions with fuel 0, which doesn't resolve fvars. So the beta reduction substitutes the unresolved fvar.
+
+Let me try fuel 3:
+`eval 3 σ (.app m (.fvar m1 y ty1) (.app m2 (.abs m3 "z" ty2 (.bvar m4 0)) (.fvar m5 x ty3)))`:
+- evalApp:
+  - e1' = eval 2 σ (.fvar m1 y ty1):
+    - Not canonical, evalCore: y not in env → .fvar m1 y ty1
+  - e2' = eval 2 σ (.app m2 (.abs m3 "z" ty2 (.bvar m4 0)) (.fvar m5 x ty3)):
+    - evalApp:
+      - e1'' = eval 1 σ (.abs m3 "z" ty2 (.bvar m4 0)):
+        - Is it canonical? closed(.abs m3 "z" ty2 (.bvar m4 0)) — .bvar 0 is bound, so yes, it's closed. So it IS canonical.
+        - eval returns .abs m3 "z" ty2 (.bvar m4 0)
+      - e2'' = eval 1 σ (.fvar m5 x ty3):
+        - Not canonical, evalCore: x in env → .const m_val (.intConst 1)
+      - e1'' is .abs → beta case
+      - subst: replace bvar 0 in (.bvar m4 0) with (modified) (.const m_val (.intConst 1)) → (.const m_val' (.intConst 1))
+      - eqModuloTypes: original = .app m2 (.abs ...) (.fvar ...), result = .const ... (.intConst 1). Not equal.
+      - eval 1 σ (.const m_val' (.intConst 1)):
+        - .const is canonical → returns .const m_val' (.intConst 1)
+    - So e2' = .const m_val' (.intConst 1)
+  - e1' = .fvar m1 y ty1, not abs/op → stuck
+  - Result: .app m (.fvar m1 y ty1) (.const m_val' (.intConst 1))
+
+Now, StepStar for `.app m (.fvar m1 y ty1) (.app m2 (.abs m3 "z" ty2 (.bvar m4 0)) (.fvar m5 x ty3))`:
+- reduce_1: Step (.fvar m1 y ty1) → no step (y not in env)
+- reduce_2: requires e1 canonical → .fvar not canonical → can't fire
+- beta: requires e1 = .abs → no
+- expand_fn/eval_fn: callOfLFunc → none (head is fvar)
+
+So StepStar = refl. e' = e.
+
+Need sm such that:
+substFvars (.app m (.fvar m1 y ty1) (.app m2 (.abs m3 "z" ty2 (.bvar m4 0)) (.fvar m5 x ty3))) sm
+= .app m (.fvar m1 y ty1) (.const m_val' (.intConst 1)) mod metadata
+
+substFvars distributes over app:
+.app m (substFvars (.fvar m1 y ty1) sm) (substFvars (.app m2 (.abs m3 "z" ty2 (.bvar m4 0)) (.fvar m5 x ty3)) sm)
+
+For the first component: substFvars (.fvar m1 y ty1) sm. If sm = [(x, .const m_val (.intConst 1))], then since y ≠ x, this is .fvar m1 y ty1. ✓
+
+For the second component: substFvars (.app m2 (.abs m3 "z" ty2 (.bvar m4 0)) (.fvar m5 x ty3)) [(x, .const m_val (.intConst 1))]
+= substFvar (.app m2 (.abs m3 "z" ty2 (.bvar m4 0)) (.fvar m5 x ty3)) x (.const m_val (.intConst 1))
+= .app m2 (substFvar (.abs m3 "z" ty2 (.bvar m4 0)) x (.const m_val (.intConst 1))) (substFvar (.fvar m5 x ty3) x (.const m_val (.intConst 1)))
+= .app m2 (.abs m3 "z" ty2 (substFvar (.bvar m4 0) x (.const m_val (.intConst 1)))) (.const m_val (.intConst 1))
+= .app m2 (.abs m3 "z" ty2 (.bvar m4 0)) (.const m_val (.intConst 1))
+
+So substFvars gives: .app m (.fvar m1 y ty1) (.app m2 (.abs m3 "z" ty2 (.bvar m4 0)) (.const m_val (.intConst 1)))
+
+But eval gives: .app m (.fvar m1 y ty1) (.const m_val' (.intConst 1))
+
+After eraseMetadata:
+- substFvars result: .app () (.fvar () y ty1) (.app () (.abs () "z" ty2 (.bvar () 0)) (.const () (.intConst 1)))
+- eval result: .app () (.fvar () y ty1) (.const () (.intConst 1))
+
+These are NOT equal! The substFvars result has `.app () (.abs ...) (.const ...)` as the second component, while the eval result has just `.const () (.intConst 1)`.
+
+substFvars can substitute fvars but can't do beta reduction. eval does beta reduction. So no sm can bridge this gap.
+
+This is a clear counterexample. The theorem is FALSE.
+
+Now let me write this up as a REVISE recommendation.
+
+Actually, I realize I should try to verify this with a Lean example if possible. But given the complexity of the types, let me just describe it clearly.
+
+The fix is to add eager reduction rules to Step:
+```
+| reduce_2_eager:
+  ∀ (e1 e2 e2':LExpr Tbase.mono),
+    Step F rf e2 e2' →
+    Step F rf (.app m e1 e2) (.app m' e1 e2')
+```
+
+This allows stepping e2 regardless of e1's status. With this rule, we could:
+1. Step the inner `.fvar m5 x ty3` to `.const m_val (.intConst 1)` via `expand_fvar`
+2. Lift this step through the inner app via `reduce_2` (since `.abs` IS canonical)
+3. Then step the inner app via `beta`
+4. Lift all these steps through the outer app via `reduce_2_eager`
+
+Wait, actually with `reduce_2_eager`, we can step e2 directly:
+1. Use `reduce_2_eager` to step the outer app's e2:
+   - Step (.app m2 (.abs ...) (.fvar m5 x ty3)) → ... (via reduce_2 on the inner app, then beta)
+   
+Hmm, but `reduce_2_eager` steps e2 by one step. We'd need to compose multiple steps.
+
+Actually, with `reduce_2_eager`, we can lift ANY StepStar on e2 through the outer app:
+- StepStar e2 e2' → StepStar (.app m e1 e2) (.app m' e1 e2')
+
+This is exactly what we need.
+
+Similarly for eq, we'd need:
+```
+| eq_reduce_rhs_eager:
+  ∀ (e1 e2 e2':LExpr Tbase.mono),
+    Step F rf e2 e2' →
+    Step F rf (.eq m e1 e2) (.eq m' e1 e2')
+```
+
+OK, I'm confident in the analysis. Let me write the REVISE recommendation.
+
+[38;5;244m - Completed in 0.56s[0m
+[38;5;12m[1m [1.7][0m[0m
+[?25l[0m[38;5;141m> [0mNow let me verify the eraseMetadata structure to make sure my counterexample reasoning is solid:[0m[0m
+[?25l[0m[0mSearching for: [38;5;141mdef eraseMetadata[0m in [38;5;141m/local/home/rnagasam/Strata/Problem.lean[0m ([38;5;141m*.lean[0m)[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m1 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata/Problem.lean
+[38;5;244m - Completed in 0.10s[0m
+
+[?25l[0m[38;5;141m> [0mGood — [38;5;10meraseMetadata[0m replaces all metadata with [38;5;10m()[0m, so structural differences (like [38;5;10m.app[0m vs [38;5;10m.const[0m) are preserved. My counterexample holds.[0m[0m
+[0m[0m
+Now let me update the fix_plan and hints:[0m[0m
+[?25l[0m[0mI'll create the following file: [38;5;141mfix_plan.md[0m[38;5;244m (using tool: write)[0m
+
+[49m[39m   1,  1[0m:[39m[49m - [ ] eval_StepStar (op case done; app/ite/eq remain)
+[0m[49m[39m   2,  2[0m:[39m[49m   - Proof by induction on `n : Nat` (the fuel), then case analysis on `e`
+[0m[49m[38;5;9m-  3    [0m:[38;5;9m[49m   - Base case (`n = 0`): `eval 0 σ e = e`, so take `e' = e`, `sm = []`, use `ReflTrans.refl`
+[0m[49m[38;5;9m-  4    [0m:[38;5;9m[49m   - Inductive case (`n + 1`): case split on `isCanonicalValue` and expression form
+[0m[49m[38;5;9m-  5    [0m:[38;5;9m[49m     - Canonical value: similar to base case
+[0m[49m[38;5;9m-  6    [0m:[38;5;9m[49m     - Factory call (`callOfLFunc` matches): need sub-cases for inline/concreteEval/symbolic
+[0m[49m[38;5;9m-  7    [0m:[38;5;9m[49m     - `evalCore` cases: `fvar` (use `expand_fvar` + `Step`), `abs`/`quant` (substFvarsFromState), `app` (evalApp), `eq` (evalEq), `ite` (evalIte)
+[0m[49m[39m   8,  3[0m:[39m[49m   - Completed cases: zero, succ+canonical, const, op, bvar, fvar, abs, quant
+[0m[49m[38;5;9m-  9    [0m:[38;5;9m[49m   - Remaining sorry: app, ite, eq (require mutual recursion handling + helper lemmas)
+[0m[49m[38;5;9m- 10    [0m:[38;5;9m[49m   - Will likely need helper lemmas for:
+[0m[49m[38;5;9m- 11    [0m:[38;5;9m[49m     - `evalCore`/`evalApp`/`evalIte`/`evalEq` soundness (mutual recursion mirrors)
+[0m[49m[38;5;9m- 12    [0m:[38;5;9m[49m     - `substFvars`/`substFvarsFromState` interaction with `eraseMetadata`
+[0m[49m[38;5;9m- 13    [0m:[38;5;9m[49m     - `isCanonicalValue` stability under `eraseMetadata`
+[0m[49m[38;5;9m- 14    [0m:[38;5;9m[49m     - `StepStar` transitivity composition
+[0m[49m[38;5;10m+      4[0m:[38;5;10m[49m   - Remaining sorry: app, ite, eq
+[0m[49m[38;5;10m+      5[0m:[38;5;10m[49m   - **CRITICAL: app and eq cases are BLOCKED — see REVISE note below**
+[0m[49m[38;5;10m+      6[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+      7[0m:[38;5;10m[49m   ## REVISE: eval_StepStar — Step relation missing eager reduction rules
+[0m[49m[38;5;10m+      8[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+      9[0m:[38;5;10m[49m   The theorem is **false** for the `app` case (and likely `eq`) with the current
+[0m[49m[38;5;10m+     10[0m:[38;5;10m[49m   `Step` definition. The issue:
+[0m[49m[38;5;10m+     11[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     12[0m:[38;5;10m[49m   ### Counterexample (app case)
+[0m[49m[38;5;10m+     13[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     14[0m:[38;5;10m[49m   Environment: `{x ↦ 1}`, y not in env.
+[0m[49m[38;5;10m+     15[0m:[38;5;10m[49m   Expression: `e = y ((\z. z) x)` i.e. `.app m (.fvar m1 y ty1) (.app m2 (.abs m3 "z" ty2 (.bvar m4 0)) (.fvar m5 x ty3))`
+[0m[49m[38;5;10m+     16[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     17[0m:[38;5;10m[49m   - `eval 3 σ e` = `.app m (.fvar y) (.const 1)` — eval eagerly evaluates e2,
+[0m[49m[38;5;10m+     18[0m:[38;5;10m[49m     performing beta reduction `(\z.z) x → x → 1`.
+[0m[49m[38;5;10m+     19[0m:[38;5;10m[49m   - `StepStar e e'`: The ONLY derivation is `refl` (no Step applies):
+[0m[49m[38;5;10m+     20[0m:[38;5;10m[49m     - `reduce_1` fails: no Step on `.fvar y` (y not in env)
+[0m[49m[38;5;10m+     21[0m:[38;5;10m[49m     - `reduce_2` fails: `.fvar y` is not canonical
+[0m[49m[38;5;10m+     22[0m:[38;5;10m[49m     - `beta`/`expand_fn`/`eval_fn` don't match
+[0m[49m[38;5;10m+     23[0m:[38;5;10m[49m   - So `e' = e`. Any `substFvars e sm` only does fvar substitution, producing
+[0m[49m[38;5;10m+     24[0m:[38;5;10m[49m     `.app m (.fvar y) (.app m2 (.abs "z" ty2 (.bvar 0)) (.const 1))` — the inner
+[0m[49m[38;5;10m+     25[0m:[38;5;10m[49m     beta redex is NOT reduced. After `eraseMetadata`, this differs structurally
+[0m[49m[38;5;10m+     26[0m:[38;5;10m[49m     from the eval result.
+[0m[49m[38;5;10m+     27[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     28[0m:[38;5;10m[49m   ### Root cause
+[0m[49m[38;5;10m+     29[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     30[0m:[38;5;10m[49m   `Step.reduce_2` requires `isCanonicalValue F v1` — call-by-value semantics.
+[0m[49m[38;5;10m+     31[0m:[38;5;10m[49m   But `eval` evaluates both sub-expressions eagerly regardless of e1's status.
+[0m[49m[38;5;10m+     32[0m:[38;5;10m[49m   When e1 is stuck (not canonical, no Step applies), Step cannot touch e2 at all,
+[0m[49m[38;5;10m+     33[0m:[38;5;10m[49m   while eval reduces e2 fully.
+[0m[49m[38;5;10m+     34[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     35[0m:[38;5;10m[49m   Same issue for `eq`: `Step.eq_reduce_rhs` requires lhs canonical.
+[0m[49m[38;5;10m+     36[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     37[0m:[38;5;10m[49m   `ite` is NOT affected — `ite_reduce_then_branch` and `ite_reduce_else_branch`
+[0m[49m[38;5;10m+     38[0m:[38;5;10m[49m   have no canonicity requirements.
+[0m[49m[38;5;10m+     39[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     40[0m:[38;5;10m[49m   ### Suggested fix: add eager reduction rules to Step
+[0m[49m[38;5;10m+     41[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     42[0m:[38;5;10m[49m   ```lean
+[0m[49m[38;5;10m+     43[0m:[38;5;10m[49m   | reduce_2_eager:
+[0m[49m[38;5;10m+     44[0m:[38;5;10m[49m     ∀ (e1 e2 e2':LExpr Tbase.mono),
+[0m[49m[38;5;10m+     45[0m:[38;5;10m[49m       Step F rf e2 e2' →
+[0m[49m[38;5;10m+     46[0m:[38;5;10m[49m       Step F rf (.app m e1 e2) (.app m' e1 e2')
+[0m[49m[38;5;10m+     47[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     48[0m:[38;5;10m[49m   | eq_reduce_rhs_eager:
+[0m[49m[38;5;10m+     49[0m:[38;5;10m[49m     ∀ (e1 e2 e2':LExpr Tbase.mono),
+[0m[49m[38;5;10m+     50[0m:[38;5;10m[49m       Step F rf e2 e2' →
+[0m[49m[38;5;10m+     51[0m:[38;5;10m[49m       Step F rf (.eq m e1 e2) (.eq m' e1 e2')
+[0m[49m[38;5;10m+     52[0m:[38;5;10m[49m   ```
+[0m[49m[38;5;10m+     53[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     54[0m:[38;5;10m[49m   These subsume `reduce_2` and `eq_reduce_rhs` respectively (the canonical
+[0m[49m[38;5;10m+     55[0m:[38;5;10m[49m   hypothesis is dropped). The existing rules can be kept for backward
+[0m[49m[38;5;10m+     56[0m:[38;5;10m[49m   compatibility or removed.
+[0m[49m[38;5;10m+     57[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     58[0m:[38;5;10m[49m   After adding these rules, the app/eq stuck cases become provable:
+[0m[49m[38;5;10m+     59[0m:[38;5;10m[49m   - Lift e1's StepStar via `reduce_1`, e2's StepStar via `reduce_2_eager`
+[0m[49m[38;5;10m+     60[0m:[38;5;10m[49m   - Use `sm = full_map` for composition (with reformulated theorem, see below)
+[0m[49m[38;5;10m+     61[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     62[0m:[38;5;10m[49m   ### Additional recommendation: simplify sm to full_map
+[0m[49m[38;5;10m+     63[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     64[0m:[38;5;10m[49m   Even after fixing Step, the `sm` composition problem remains for composing
+[0m[49m[38;5;10m+     65[0m:[38;5;10m[49m   sub-expression results. Simplify the theorem to always use `full_map`:
+[0m[49m[38;5;10m+     66[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     67[0m:[38;5;10m[49m   ```lean
+[0m[49m[38;5;10m+     68[0m:[38;5;10m[49m   ∃ (e' : LExpr Tbase.mono),
+[0m[49m[38;5;10m+     69[0m:[38;5;10m[49m     StepStar F rf e e' ∧
+[0m[49m[38;5;10m+     70[0m:[38;5;10m[49m     (substFvars e' full_map).eraseMetadata = (eval n σ e).eraseMetadata
+[0m[49m[38;5;10m+     71[0m:[38;5;10m[49m   ```
+[0m[49m[38;5;10m+     72[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     73[0m:[38;5;10m[49m   This eliminates the existential `sm` and `Sublist` condition. The abs/quant
+[0m[49m[38;5;10m+     74[0m:[38;5;10m[49m   cases already use `full_map`. Other cases need a helper:
+[0m[49m[38;5;10m+     75[0m:[38;5;10m[49m   `isCanonicalValue F v → substFvars v sm = v` (canonical values are closed).
+[0m[49m[38;5;10m+     76[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     77[0m:[38;5;10m[49m   ### Proof order after fix
+[0m[49m[38;5;10m+     78[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     79[0m:[38;5;10m[49m   1. Add `reduce_2_eager` and `eq_reduce_rhs_eager` to `Step`
+[0m[49m[38;5;10m+     80[0m:[38;5;10m[49m   2. Reformulate theorem with `full_map` (drop `sm` existential)
+[0m[49m[38;5;10m+     81[0m:[38;5;10m[49m   3. Prove helper: `substFvars_canonical` (canonical values closed under substFvars)
+[0m[49m[38;5;10m+     82[0m:[38;5;10m[49m   4. Prove helper: `substFvars_app/ite/eq` (distributivity)
+[0m[49m[38;5;10m+     83[0m:[38;5;10m[49m   5. Prove helper: `StepStar_reduce_1`, `StepStar_reduce_2_eager`, `StepStar_ite_*`, `StepStar_eq_*` (lifting)
+[0m[49m[38;5;10m+     84[0m:[38;5;10m[49m   6. Prove ite case (easiest — no canonicity issues)
+[0m[49m[38;5;10m+     85[0m:[38;5;10m[49m   7. Prove eq case
+[0m[49m[38;5;10m+     86[0m:[38;5;10m[49m   8. Prove app case (hardest — beta/factory sub-cases)
+[0m[K
+Replacing: [38;5;141mfix_plan.md[0m
+[38;5;244m - Completed in 0.57s[0m
+[38;5;12m[1m [1.8][0m[0m
+[?25l[0m[38;5;141m> [0mNow let me append the counterexample analysis to the hints file:[0m[0m
+[?25l[0m[0mI'll append content to file: [38;5;141mhints/eval_StepStar.md[0m[38;5;244m (using tool: write)[0m
+
+[49m[38;5;10m+    317[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    318[0m:[38;5;10m[49m ## REVISE: theorem is FALSE for app/eq cases
+[0m[49m[38;5;10m+    319[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    320[0m:[38;5;10m[49m ### Counterexample (app case)
+[0m[49m[38;5;10m+    321[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    322[0m:[38;5;10m[49m Env: `{x ↦ .const 1}`, `y` not in env. Factory: empty.
+[0m[49m[38;5;10m+    323[0m:[38;5;10m[49m Expr: `e = .app m (.fvar y) (.app m2 (.abs "z" ty (.bvar 0)) (.fvar x))`
+[0m[49m[38;5;10m+    324[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    325[0m:[38;5;10m[49m - `eval 3 σ e` = `.app m (.fvar y) (.const 1)` — inner app beta-reduces, then x resolves to 1.
+[0m[49m[38;5;10m+    326[0m:[38;5;10m[49m - `StepStar e e'` = only `refl` — `reduce_1` fails (no step on stuck fvar y), `reduce_2` fails (fvar y not canonical).
+[0m[49m[38;5;10m+    327[0m:[38;5;10m[49m - `substFvars e [(x,1)]` = `.app m (.fvar y) (.app m2 (.abs "z" ty (.bvar 0)) (.const 1))` — beta redex preserved, NOT reduced.
+[0m[49m[38;5;10m+    328[0m:[38;5;10m[49m - After `eraseMetadata`: structurally different from eval result (`.app (.abs ...) (.const 1)` vs `.const 1` in e2 position).
+[0m[49m[38;5;10m+    329[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    330[0m:[38;5;10m[49m ### Root cause
+[0m[49m[38;5;10m+    331[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    332[0m:[38;5;10m[49m `Step.reduce_2` requires `isCanonicalValue F v1`. When e1 is stuck, Step cannot touch e2. But `eval` evaluates e2 eagerly. `substFvars` can only do fvar substitution, not beta reduction. No `(e', sm)` pair can bridge this gap.
+[0m[49m[38;5;10m+    333[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    334[0m:[38;5;10m[49m Same issue for `eq`: `eq_reduce_rhs` requires lhs canonical.
+[0m[49m[38;5;10m+    335[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    336[0m:[38;5;10m[49m ### Fix
+[0m[49m[38;5;10m+    337[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    338[0m:[38;5;10m[49m Add to `Step`:
+[0m[49m[38;5;10m+    339[0m:[38;5;10m[49m ```lean
+[0m[49m[38;5;10m+    340[0m:[38;5;10m[49m | reduce_2_eager: ∀ (e1 e2 e2'), Step F rf e2 e2' → Step F rf (.app m e1 e2) (.app m' e1 e2')
+[0m[49m[38;5;10m+    341[0m:[38;5;10m[49m | eq_reduce_rhs_eager: ∀ (e1 e2 e2'), Step F rf e2 e2' → Step F rf (.eq m e1 e2) (.eq m' e1 e2')
+[0m[49m[38;5;10m+    342[0m:[38;5;10m[49m ```
+[0m[49m[38;5;10m+    343[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    344[0m:[38;5;10m[49m Also simplify theorem: drop `sm` existential, always use `full_map`. Requires helper `substFvars_canonical : isCanonicalValue F v → substFvars v sm = v`.
+[0m[K
+Appending to: [38;5;141mhints/eval_StepStar.md[0m
+[38;5;244m - Completed in 0.55s[0m
+[38;5;12m[1m [1.9][0m[0m
+[?25l[0m[?25l[0m[0m[38;5;11mTODO:
+[39m[38;5;10m[x] [3m[38;5;244mProve instantiate_freeVars_ge[23m
+[0m[ ] Update W_sound_aux and W_sound for new signatures[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mREVISE: [38;5;10meval_StepStar[0m — theorem is false for [38;5;10mapp[0m and [38;5;10meq[0m cases due to missing eager reduction rules in [38;5;10mStep[0m[0m[0m
+[0m[0m
+[1mCounterexample (app case):[22m[0m[0m
+- Env: [38;5;10m{x ↦ 1}[0m, [38;5;10my[0m not in env. Empty factory.[0m[0m
+- Expr: [38;5;10me = y ((\z. z) x)[0m — i.e. [38;5;10m.app m (.fvar y) (.app m2 (.abs "z" ty (.bvar 0)) (.fvar x))[0m[0m[0m
+- [38;5;10meval 3 σ e[0m = [38;5;10m.app m (.fvar y) (.const 1)[0m — eval eagerly beta-reduces the inner app and resolves [38;5;10mx[0m.[0m[0m
+- [38;5;10mStepStar e e'[0m = only [38;5;10mrefl[0m — [38;5;10mreduce_1[0m fails (no step on stuck fvar [38;5;10my[0m), [38;5;10mreduce_2[0m fails ([38;5;10m.fvar y[0m not canonical). No other rule applies.[0m[0m
+- Any [38;5;10msubstFvars e sm[0m preserves the inner beta redex (substFvars can't do beta reduction), so [38;5;10m(substFvars e sm).eraseMetadata ≠ (eval 3 σ e).eraseMetadata[0m for all [38;5;10msm[0m.[0m[0m
+[0m[0m
+[1mRoot cause:[22m [38;5;10mStep.reduce_2[0m requires [38;5;10misCanonicalValue F v1[0m, enforcing call-by-value. But [38;5;10meval[0m evaluates e2 eagerly regardless of e1's status. When e1 is stuck, Step can't touch e2, while eval fully reduces it. Same issue for [38;5;10meq[0m via [38;5;10meq_reduce_rhs[0m.[0m[0m
+[0m[0m
+[1mSuggested fix:[22m[0m[0m
+1. Add eager rules to [38;5;10mStep[0m:[0m[0m
+   - [38;5;10mreduce_2_eager : Step F rf e2 e2' → Step F rf (.app m e1 e2) (.app m' e1 e2')[0m[0m[0m
+   - [38;5;10meq_reduce_rhs_eager : Step F rf e2 e2' → Step F rf (.eq m e1 e2) (.eq m' e1 e2')[0m[0m[0m
+2. Simplify theorem: drop the existential [38;5;10msm[0m and [38;5;10mSublist[0m condition, always use [38;5;10mfull_map[0m. This eliminates the sm composition problem across sub-expressions.[0m[0m
+3. Add helper [38;5;10msubstFvars_canonical : isCanonicalValue F v → substFvars v sm = v[0m (needed for fvar case with full_map).[0m[0m
+[0m[0m
+Updated [38;5;10mfix_plan.md[0m and [38;5;10mhints/eval_StepStar.md[0m with the full analysis and recommended proof order after the fix.[0m[0m[38;5;12m[1m✓ Created checkpoint 1
+
+[0m[0m
+[38;5;8m
+ ▸ Credits: 18.48 • Time: 11m 43s
+
+[0m[1G[0m[0m[?25h
+Exit code: 0

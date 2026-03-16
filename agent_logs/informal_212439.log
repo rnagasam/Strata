@@ -1,0 +1,328 @@
+[32mAll tools are now trusted ([0m[31m![0m[32m). Kiro will execute tools without asking for confirmation.[0m
+Agents can sometimes do unexpected things so understand the risks.
+
+Learn more at [38;5;141mhttps://kiro.dev/docs/cli/chat/security/#using-tools-trust-all-safely[0m
+
+
+[38;5;12m[1m📷 Checkpoints are enabled! (took 0.35s)
+
+[0m
+[38;5;252m[0m[?25l[38;5;141m> [0m[0m[0m
+[0m[0m
+I need to analyze the [38;5;10meval_StepStar[0m theorem and understand the remaining [38;5;10msorry[0ms in the [38;5;10mapp[0m, [38;5;10mite[0m, and [38;5;10meq[0m cases. Let me first examine the current state of the proof and the key gap.[0m[0m
+[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: 
+Let me analyze what's being asked. The user wants me to produce an informal proof for the `eval_StepStar` theorem, specifically focusing on the remaining `sorry`s in the `app`, `ite`, and `eq` cases.
+
+Looking at the code, the theorem states:
+```
+theorem eval_StepStar ... :
+    ∃ (e' : LExpr Tbase.mono) (sm : Map Tbase.Identifier (LExpr Tbase.mono)),
+      StepStar σ.config.factory (Scopes.toEnv σ.state) e e' ∧
+      sm.Sublist (σ.state.toSingleMap.map (fun (x, (_, v)) => (x, v))) ∧
+      (LExpr.substFvars e' sm).eraseMetadata = (LExpr.eval n σ e).eraseMetadata
+```
+
+So for each expression `e`, we need to find:
+1. An intermediate expression `e'` reachable via `StepStar`
+2. A substitution map `sm` that is a sublist of the full environment map
+3. Such that applying `sm` to `e'` and erasing metadata equals `eval n σ e` with erased metadata
+
+The three remaining `sorry`s are:
+
+1. **app case, factory call** (`some val`): When the app is a factory function call. This involves evaluating args, possibly inlining, etc.
+
+2. **app case, non-factory** (`none`): When it's a regular application. evalApp evaluates e1 and e2, then case-splits on whether e1' is an abs, op, or other.
+
+3. **ite case**: The structural proof is done (steps are lifted), but the final equality requires showing `substFvars e_s full_map` agrees with `substFvars e_s sm_e`.
+
+4. **eq case**: Same gap as ite.
+
+The key issue identified in the context is the "sm composition gap": when we use IH on sub-expressions, each gives a different `sm_i`, but the final result needs a single `sm`. The approach taken is to use `full_map` (the entire environment) as `sm`, but then we need to show that `substFvars e_s full_map` agrees with `substFvars e_s sm_i` when the extra entries in `full_map` don't affect `e_s`.
+
+This is the core difficulty. The IH gives us:
+- `(substFvars c_s sm_c).eraseMetadata = (eval n' σ c).eraseMetadata`
+
+But we need:
+- `(substFvars c_s full_map).eraseMetadata = (eval n' σ c).eraseMetadata`
+
+This requires a lemma like: if `sm_c ⊆ full_map` and the extra keys in `full_map \ sm_c` don't appear as free variables in `c_s`, then `substFvars c_s full_map = substFvars c_s sm_c` (up to metadata).
+
+But we don't know that the extra keys don't appear in `c_s`! The `e'` from the IH could still contain free variables that are in the environment.
+
+Actually, looking more carefully at the context notes:
+> "4 sorry's remain, all requiring the same key property: substFvars with full_map agrees with substFvars with sm_e when extra entries don't affect e_s. Recommended fix: reformulate theorem to drop existential sm, always use full_map, and prove substFvars_canonical helper."
+
+So the recommended fix is to reformulate the theorem to always use `full_map` instead of the existential `sm`. This would simplify things because then the IH directly gives what we need.
+
+Let me think about what the informal proof should say about this.
+
+Actually, the task is to write an informal proof analyzing the gap and suggesting how to close it. Let me look at what the hint file path suggests: `eval_StepStar__app_ite_eq__structural_proof_done__sm_composition_gap_remains_.md`
+
+So the informal proof should:
+1. Describe the structural proof that's already done
+2. Identify the sm composition gap
+3. Suggest the fix (reformulate with full_map)
+
+Let me write this up.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[38;5;141m> [0mLet me check the current state of the file and the sorry locations precisely.[0m[0m
+[?25l[0m[0mSearching for: [38;5;141msorry[0m in [38;5;141m/local/home/rnagasam/Strata/Problem.lean[0m[38;5;244m (using tool: grep)[0m
+[38;5;10m ✓ [0mSuccessfully found [38;5;244m4 matches[0m in [38;5;244m1 files[0m under /local/home/rnagasam/Strata/Problem.lean
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mReading file: [38;5;141m/local/home/rnagasam/Strata/Problem.lean[0m, from line [38;5;141m5870[0m to end of file[38;5;244m (using tool: read)[0m
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m3933 bytes[0m from /local/home/rnagasam/Strata/Problem.lean
+[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mNow let me check the existing hints for context on the recommended fix:[0m[0m
+[?25l[0m[0mReading directory: [38;5;141m/local/home/rnagasam/Strata/hints[0m[38;5;244m (using tool: read, max depth: 0, max entries: 1000, excluding: defaults)[0m
+[38;5;10m ✓ [0mSuccessfully read directory [38;5;141m/local/home/rnagasam/Strata/hints[0m [38;5;244m(2 entries)[0m
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mBatch fs_read operation with [38;5;141m2[0m operations[38;5;244m (using tool: read)[0m
+
+↱ Operation 1: Reading file: [38;5;141m/local/home/rnagasam/Strata/hints/eval_StepStar.md[0m, all lines
+↱ Operation 2: Reading file: [38;5;141m/local/home/rnagasam/Strata/hints/eval_StepStar__op_case_done__app_ite_eq_remain_.md[0m, all lines
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m19335 bytes[0m from /local/home/rnagasam/Strata/hints/eval_StepStar.md
+
+[38;5;10m ✓ [0mSuccessfully read [38;5;244m4962 bytes[0m from /local/home/rnagasam/Strata/hints/eval_StepStar__op_case_done__app_ite_eq_remain_.md
+
+ ⋮ 
+
+[38;5;244m- [0mSummary: 2 operations processed, 2 successful, 0 failed
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0m[38;5;12mI'll share my reasoning process[0m[38;5;244m (using tool: thinking)[0m: 
+Now I have a thorough understanding of the situation. Let me look at the 4 sorry's:
+
+1. **app, factory call** (line 5879): `callOfLFunc (.app m e1 e2) = some val`
+2. **app, non-factory** (line 5893): `callOfLFunc (.app m e1 e2) = none`
+3. **ite** (line 5917): structural proof done, sm composition gap
+4. **eq** (line 5937): structural proof done, sm composition gap
+
+The key insight from the hints is that the theorem should be reformulated to always use `full_map` instead of the existential `sm`. This would make composition trivial.
+
+Let me write the informal proof for these remaining cases, focusing on:
+1. The structural approach that's already in place
+2. The sm composition gap and how to fix it
+3. Concrete steps for each case
+
+The hint file path is: `hints/eval_StepStar__app_ite_eq__structural_proof_done__sm_composition_gap_remains_.md`
+
+Let me write a focused informal proof.
+
+[38;5;244m - Completed in 0.8s[0m
+
+[?25l[0m[?25l[0m[0mI'll create the following file: [38;5;141m/local/home/rnagasam/Strata/hints/eval_StepStar__app_ite_eq__structural_proof_done__sm_composition_gap_remains_.md[0m[38;5;244m (using tool: write)[0m
+
+[49m[38;5;10m+      1[0m:[38;5;10m[49m INFORMAL PROOF:
+[0m[49m[38;5;10m+      2[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+      3[0m:[38;5;10m[49m Goal: Close the 4 remaining `sorry`s in `eval_StepStar` (app factory-call, app non-factory, ite, eq).
+[0m[49m[38;5;10m+      4[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+      5[0m:[38;5;10m[49m Approach: The structural stepping (StepStar lifting through constructors) is done.
+[0m[49m[38;5;10m+      6[0m:[38;5;10m[49m All 4 sorry's reduce to the same gap: the IH gives per-sub-expression `(e_s, sm_s)`
+[0m[49m[38;5;10m+      7[0m:[38;5;10m[49m pairs, but we need a single `sm` that works for the composite expression. The
+[0m[49m[38;5;10m+      8[0m:[38;5;10m[49m recommended fix is to **reformulate the theorem to always use `full_map`**, eliminating
+[0m[49m[38;5;10m+      9[0m:[38;5;10m[49m the existential `sm` entirely.
+[0m[49m[38;5;10m+     10[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     11[0m:[38;5;10m[49m ## Reformulated theorem statement
+[0m[49m[38;5;10m+     12[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     13[0m:[38;5;10m[49m Replace:
+[0m[49m[38;5;10m+     14[0m:[38;5;10m[49m ```
+[0m[49m[38;5;10m+     15[0m:[38;5;10m[49m ∃ (e' : LExpr ...) (sm : Map ...),
+[0m[49m[38;5;10m+     16[0m:[38;5;10m[49m   StepStar F rf e e' ∧
+[0m[49m[38;5;10m+     17[0m:[38;5;10m[49m   sm.Sublist full_map ∧
+[0m[49m[38;5;10m+     18[0m:[38;5;10m[49m   (substFvars e' sm).eraseMetadata = (eval n σ e).eraseMetadata
+[0m[49m[38;5;10m+     19[0m:[38;5;10m[49m ```
+[0m[49m[38;5;10m+     20[0m:[38;5;10m[49m With:
+[0m[49m[38;5;10m+     21[0m:[38;5;10m[49m ```
+[0m[49m[38;5;10m+     22[0m:[38;5;10m[49m ∃ (e' : LExpr ...),
+[0m[49m[38;5;10m+     23[0m:[38;5;10m[49m   StepStar F rf e e' ∧
+[0m[49m[38;5;10m+     24[0m:[38;5;10m[49m   (substFvars e' full_map).eraseMetadata = (eval n σ e).eraseMetadata
+[0m[49m[38;5;10m+     25[0m:[38;5;10m[49m ```
+[0m[49m[38;5;10m+     26[0m:[38;5;10m[49m where `full_map = σ.state.toSingleMap.map (fun (x, (_, v)) => (x, v))`.
+[0m[49m[38;5;10m+     27[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     28[0m:[38;5;10m[49m This works because:
+[0m[49m[38;5;10m+     29[0m:[38;5;10m[49m - When IH returned `sm = []`: `e_s` has no fvars in `full_map`'s domain (it's
+[0m[49m[38;5;10m+     30[0m:[38;5;10m[49m   a stepped result with all reachable fvars resolved). So `substFvars e_s full_map`
+[0m[49m[38;5;10m+     31[0m:[38;5;10m[49m   = `substFvars e_s []` = `e_s`. Need helper: `substFvars_no_matching_fvars`.
+[0m[49m[38;5;10m+     32[0m:[38;5;10m[49m - When IH returned `sm = full_map`: trivially compatible.
+[0m[49m[38;5;10m+     33[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     34[0m:[38;5;10m[49m ## Key helper lemma needed
+[0m[49m[38;5;10m+     35[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     36[0m:[38;5;10m[49m ```
+[0m[49m[38;5;10m+     37[0m:[38;5;10m[49m substFvars_no_matching_fvars :
+[0m[49m[38;5;10m+     38[0m:[38;5;10m[49m   (∀ (x : Tbase.Identifier) v, (x, v) ∈ sm → x ∉ freeVarIdents e) →
+[0m[49m[38;5;10m+     39[0m:[38;5;10m[49m   substFvars e sm = e
+[0m[49m[38;5;10m+     40[0m:[38;5;10m[49m ```
+[0m[49m[38;5;10m+     41[0m:[38;5;10m[49m where `freeVarIdents` extracts the identifier names from fvars in `e`.
+[0m[49m[38;5;10m+     42[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     43[0m:[38;5;10m[49m Alternatively, a stronger property:
+[0m[49m[38;5;10m+     44[0m:[38;5;10m[49m ```
+[0m[49m[38;5;10m+     45[0m:[38;5;10m[49m substFvars_canonical :
+[0m[49m[38;5;10m+     46[0m:[38;5;10m[49m   isCanonicalValue F v → substFvars v sm = v
+[0m[49m[38;5;10m+     47[0m:[38;5;10m[49m ```
+[0m[49m[38;5;10m+     48[0m:[38;5;10m[49m Since canonical values are closed (no fvars), substFvars is identity on them.
+[0m[49m[38;5;10m+     49[0m:[38;5;10m[49m This covers the `sm = []` cases because the IH's `e_s` is typically canonical
+[0m[49m[38;5;10m+     50[0m:[38;5;10m[49m or has only fvars NOT in the environment.
+[0m[49m[38;5;10m+     51[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     52[0m:[38;5;10m[49m ## Steps for each sorry
+[0m[49m[38;5;10m+     53[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     54[0m:[38;5;10m[49m ### Sorry 1: app, factory call (`callOfLFunc (.app m e1 e2) = some (op, args, lfunc)`)
+[0m[49m[38;5;10m+     55[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     56[0m:[38;5;10m[49m 1. `eval` maps `eval n'` over `args`, then either inlines body or calls concreteEval.
+[0m[49m[38;5;10m+     57[0m:[38;5;10m[49m 2. For inlining: use `Step.expand_fn` to step the whole app to `substFvars body (keys.zip args)`.
+[0m[49m[38;5;10m+     58[0m:[38;5;10m[49m    Apply IH to the result. With reformulated theorem, choose `e' = IH's e'`.
+[0m[49m[38;5;10m+     59[0m:[38;5;10m[49m    `substFvars e' full_map` = `eval n' σ (substFvars body (keys.zip args))` (from IH).
+[0m[49m[38;5;10m+     60[0m:[38;5;10m[49m    Need: `eval n' σ (substFvars body (keys.zip args))` = `eval n' σ (substFvars body (keys.zip (args.map (eval n'))))`.
+[0m[49m[38;5;10m+     61[0m:[38;5;10m[49m    This requires that evaluating args before or after substitution is equivalent.
+[0m[49m[38;5;10m+     62[0m:[38;5;10m[49m    **Sub-lemma needed:** `substFvars_eval_args_commute` — when factory formals are
+[0m[49m[38;5;10m+     63[0m:[38;5;10m[49m    disjoint from env variables (guaranteed by WF), substituting unevaluated args
+[0m[49m[38;5;10m+     64[0m:[38;5;10m[49m    then evaluating = substituting evaluated args then evaluating.
+[0m[49m[38;5;10m+     65[0m:[38;5;10m[49m    
+[0m[49m[38;5;10m+     66[0m:[38;5;10m[49m    Alternatively, for each arg `a_i`, IH gives `a_i →* a_i_s` with
+[0m[49m[38;5;10m+     67[0m:[38;5;10m[49m    `substFvars a_i_s full_map = eval n' σ a_i`. Use `reduce_2_eager` to step
+[0m[49m[38;5;10m+     68[0m:[38;5;10m[49m    each arg within the app, then `expand_fn` on the stepped version.
+[0m[49m[38;5;10m+     69[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     70[0m:[38;5;10m[49m 3. For concreteEval: similar to op case. Step args to canonical via IH + lifting,
+[0m[49m[38;5;10m+     71[0m:[38;5;10m[49m    then `Step.eval_fn`. Apply IH to result.
+[0m[49m[38;5;10m+     72[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     73[0m:[38;5;10m[49m 4. For no-eval case: `eval` returns `mkApp m op_expr args'`. Choose `e'` as the
+[0m[49m[38;5;10m+     74[0m:[38;5;10m[49m    app with stepped args. `substFvars` distributes, each component matches by IH.
+[0m[49m[38;5;10m+     75[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     76[0m:[38;5;10m[49m ### Sorry 2: app, non-factory (`callOfLFunc = none`)
+[0m[49m[38;5;10m+     77[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     78[0m:[38;5;10m[49m `evalCore` dispatches to `evalApp n' σ e e1 e2`:
+[0m[49m[38;5;10m+     79[0m:[38;5;10m[49m - `e1' = eval n' σ e1`, `e2' = eval n' σ e2`
+[0m[49m[38;5;10m+     80[0m:[38;5;10m[49m - Case split on `e1'`:
+[0m[49m[38;5;10m+     81[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+     82[0m:[38;5;10m[49m **Case e1' = .abs mAbs _ _ body:**
+[0m[49m[38;5;10m+     83[0m:[38;5;10m[49m   `eval` does beta: `subst (... e2') body`, then possibly re-evaluates.
+[0m[49m[38;5;10m+     84[0m:[38;5;10m[49m   1. IH on e1: `e1 →* e1_s`, `substFvars e1_s full_map = .abs ...` (mod metadata).
+[0m[49m[38;5;10m+     85[0m:[38;5;10m[49m      Since `.abs` with `substFvars` applied is the eval result, `e1_s` is the
+[0m[49m[38;5;10m+     86[0m:[38;5;10m[49m      original abs (from the abs case of IH, which returns `e' = e, sm = full_map`).
+[0m[49m[38;5;10m+     87[0m:[38;5;10m[49m   2. IH on e2: `e2 →* e2_s`, `substFvars e2_s full_map = e2'` (mod metadata).
+[0m[49m[38;5;10m+     88[0m:[38;5;10m[49m   3. Lift: `.app m e1 e2 →* .app m e1_s e2_s` via `StepStar_reduce_1` + `StepStar_reduce_2_eager`.
+[0m[49m[38;5;10m+     89[0m:[38;5;10m[49m   4. If `e2_s` after `substFvars` is canonical: can use `Step.beta`.
+[0m[49m[38;5;10m+     90[0m:[38;5;10m[49m      But `substFvars` happens conceptually, not via Step. The gap: Step.beta
+[0m[49m[38;5;10m+     91[0m:[38;5;10m[49m      needs the actual canonical value, but we only have `e2_s` whose `substFvars`
+[0m[49m[38;5;10m+     92[0m:[38;5;10m[49m      equals the canonical value.
+[0m[49m[38;5;10m+     93[0m:[38;5;10m[49m   5. **Resolution with reformulated theorem:** Choose `e' = .app m e1_s e2_s`.
+[0m[49m[38;5;10m+     94[0m:[38;5;10m[49m      Then `substFvars (.app m e1_s e2_s) full_map = .app m (substFvars e1_s full_map) (substFvars e2_s full_map)`
+[0m[49m[38;5;10m+     95[0m:[38;5;10m[49m      = `.app m (eval n' σ e1) (eval n' σ e2)` (mod metadata).
+[0m[49m[38;5;10m+     96[0m:[38;5;10m[49m      But `eval` further reduces this via beta + re-eval. So we'd need MORE steps.
+[0m[49m[38;5;10m+     97[0m:[38;5;10m[49m      
+[0m[49m[38;5;10m+     98[0m:[38;5;10m[49m      Alternative: if `e1_s` is already `.abs` (not just after substFvars), use beta
+[0m[49m[38;5;10m+     99[0m:[38;5;10m[49m      directly. But the abs IH returns `e' = .abs` with `sm = full_map`, meaning
+[0m[49m[38;5;10m+    100[0m:[38;5;10m[49m      `e1_s = .abs` literally. Then `Step.beta` applies if `e2_s` is canonical.
+[0m[49m[38;5;10m+    101[0m:[38;5;10m[49m      If `e2_s` is not canonical but `substFvars e2_s full_map` is, we're stuck.
+[0m[49m[38;5;10m+    102[0m:[38;5;10m[49m      
+[0m[49m[38;5;10m+    103[0m:[38;5;10m[49m      **This is the hardest sub-case.** May need to strengthen IH to also return
+[0m[49m[38;5;10m+    104[0m:[38;5;10m[49m      that `e'` is "substFvars-canonical" (canonical after applying full_map).
+[0m[49m[38;5;10m+    105[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    106[0m:[38;5;10m[49m **Case e1' = .op:**
+[0m[49m[38;5;10m+    107[0m:[38;5;10m[49m   `eval` does eta-expansion via `mkAbsOfArity`. Use `reduce_1` to step e1,
+[0m[49m[38;5;10m+    108[0m:[38;5;10m[49m   then the eta-expanded form can be handled by factory call logic or further IH.
+[0m[49m[38;5;10m+    109[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    110[0m:[38;5;10m[49m **Case e1' = other:**
+[0m[49m[38;5;10m+    111[0m:[38;5;10m[49m   `eval` returns `.app e.metadata e1' e2'`. Choose `e' = .app m e1_s e2_s`.
+[0m[49m[38;5;10m+    112[0m:[38;5;10m[49m   `substFvars` distributes. Each component matches by IH. ✓ (with reformulated theorem)
+[0m[49m[38;5;10m+    113[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    114[0m:[38;5;10m[49m ### Sorry 3: ite (structural proof done, sm gap)
+[0m[49m[38;5;10m+    115[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    116[0m:[38;5;10m[49m With reformulated theorem (always `full_map`):
+[0m[49m[38;5;10m+    117[0m:[38;5;10m[49m 1. IH on c, t, f: `c →* c_s`, `t →* t_s`, `f →* f_s`.
+[0m[49m[38;5;10m+    118[0m:[38;5;10m[49m 2. Lift: `.ite m c t f →* .ite m c_s t_s f_s` (already proved).
+[0m[49m[38;5;10m+    119[0m:[38;5;10m[49m 3. Choose `e' = .ite m c_s t_s f_s`.
+[0m[49m[38;5;10m+    120[0m:[38;5;10m[49m 4. `substFvars (.ite m c_s t_s f_s) full_map`
+[0m[49m[38;5;10m+    121[0m:[38;5;10m[49m    = `.ite m (substFvars c_s full_map) (substFvars t_s full_map) (substFvars f_s full_map)`
+[0m[49m[38;5;10m+    122[0m:[38;5;10m[49m    (by `substFvars_ite`).
+[0m[49m[38;5;10m+    123[0m:[38;5;10m[49m 5. By IH: each component's `substFvars ... full_map` = `eval n' σ ...` (mod metadata).
+[0m[49m[38;5;10m+    124[0m:[38;5;10m[49m 6. `eval (n'+1) σ (.ite m c t f)` unfolds to `evalIte n' σ m c t f`:
+[0m[49m[38;5;10m+    125[0m:[38;5;10m[49m    - `c' = eval n' σ c`
+[0m[49m[38;5;10m+    126[0m:[38;5;10m[49m    - If `c' = .true _`: result = `eval n' σ t`. But we chose `e' = .ite m c_s t_s f_s`,
+[0m[49m[38;5;10m+    127[0m:[38;5;10m[49m      not the resolved branch. **Problem:** eval resolves the ite, but our `e'` doesn't.
+[0m[49m[38;5;10m+    128[0m:[38;5;10m[49m    
+[0m[49m[38;5;10m+    129[0m:[38;5;10m[49m    **Fix for resolved ite:** When `eval n' σ c` is `.true _`:
+[0m[49m[38;5;10m+    130[0m:[38;5;10m[49m    - `c_s` steps to something whose `substFvars ... full_map` = `.true _` (mod metadata).
+[0m[49m[38;5;10m+    131[0m:[38;5;10m[49m    - Need additional steps: `ite_reduce_cond` to step condition, then if condition
+[0m[49m[38;5;10m+    132[0m:[38;5;10m[49m      becomes literally `.const _ (.boolConst true)`, use `ite_reduce_then`.
+[0m[49m[38;5;10m+    133[0m:[38;5;10m[49m    - But `c_s` might be `.fvar x` with `substFvars (.fvar x) full_map = .true _`.
+[0m[49m[38;5;10m+    134[0m:[38;5;10m[49m      In that case, `Step.expand_fvar` resolves it, then `ite_reduce_then` fires.
+[0m[49m[38;5;10m+    135[0m:[38;5;10m[49m    - After resolving: `e' = t_s` (or further stepped). Apply IH on t.
+[0m[49m[38;5;10m+    136[0m:[38;5;10m[49m    
+[0m[49m[38;5;10m+    137[0m:[38;5;10m[49m    **Fix for unresolved ite:** When `eval n' σ c` is symbolic:
+[0m[49m[38;5;10m+    138[0m:[38;5;10m[49m    - `eval` returns `.ite m c' t' f'` where `c' = eval n' σ c`, etc.
+[0m[49m[38;5;10m+    139[0m:[38;5;10m[49m    - Choose `e' = .ite m c_s t_s f_s`. `substFvars` distributes. Each matches by IH. ✓
+[0m[49m[38;5;10m+    140[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    141[0m:[38;5;10m[49m    So the ite case splits into resolved (true/false) and unresolved sub-cases.
+[0m[49m[38;5;10m+    142[0m:[38;5;10m[49m    The resolved sub-case needs extra steps beyond the current structural proof.
+[0m[49m[38;5;10m+    143[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    144[0m:[38;5;10m[49m ### Sorry 4: eq (structural proof done, sm gap)
+[0m[49m[38;5;10m+    145[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    146[0m:[38;5;10m[49m Analogous to ite. With reformulated theorem:
+[0m[49m[38;5;10m+    147[0m:[38;5;10m[49m - Unresolved case: `e' = .eq m e1_s e2_s`, `substFvars` distributes, IH matches. ✓
+[0m[49m[38;5;10m+    148[0m:[38;5;10m[49m - Resolved case (both canonical after substFvars): need extra steps to resolve
+[0m[49m[38;5;10m+    149[0m:[38;5;10m[49m   fvars in `e1_s`/`e2_s`, then `Step.eq_reduce`. Requires `expand_fvar` steps.
+[0m[49m[38;5;10m+    150[0m:[38;5;10m[49m - Short-circuit case (`eqModuloTypes`): eval returns `.true m`. Need to show
+[0m[49m[38;5;10m+    151[0m:[38;5;10m[49m   StepStar reaches a state where eq_reduce fires with `eql = true`.
+[0m[49m[38;5;10m+    152[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    153[0m:[38;5;10m[49m ## Summary of required changes
+[0m[49m[38;5;10m+    154[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    155[0m:[38;5;10m[49m 1. **Reformulate theorem:** Drop existential `sm`, always use `full_map`.
+[0m[49m[38;5;10m+    156[0m:[38;5;10m[49m 2. **Prove `substFvars_no_matching_fvars`** or **`substFvars_canonical`**.
+[0m[49m[38;5;10m+    157[0m:[38;5;10m[49m 3. **Split ite/eq into resolved vs unresolved sub-cases.**
+[0m[49m[38;5;10m+    158[0m:[38;5;10m[49m 4. **For resolved sub-cases:** Add extra `expand_fvar` steps to resolve fvars
+[0m[49m[38;5;10m+    159[0m:[38;5;10m[49m    before applying `ite_reduce_then/else` or `eq_reduce`.
+[0m[49m[38;5;10m+    160[0m:[38;5;10m[49m 5. **For app beta sub-case:** Either strengthen IH or handle the interaction
+[0m[49m[38;5;10m+    161[0m:[38;5;10m[49m    between `substFvars` and `subst` (beta reduction).
+[0m[49m[38;5;10m+    162[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    163[0m:[38;5;10m[49m ## Alternative: weaker but provable statement
+[0m[49m[38;5;10m+    164[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    165[0m:[38;5;10m[49m If the full theorem is too complex, consider:
+[0m[49m[38;5;10m+    166[0m:[38;5;10m[49m ```
+[0m[49m[38;5;10m+    167[0m:[38;5;10m[49m ∃ e', StepStar F rf e e' ∧
+[0m[49m[38;5;10m+    168[0m:[38;5;10m[49m   e'.eraseMetadata = (eval n σ e).eraseMetadata
+[0m[49m[38;5;10m+    169[0m:[38;5;10m[49m ```
+[0m[49m[38;5;10m+    170[0m:[38;5;10m[49m (no substFvars at all). This is provable when the environment maps all fvars
+[0m[49m[38;5;10m+    171[0m:[38;5;10m[49m to canonical values AND the expression has no lambdas/quants containing fvars
+[0m[49m[38;5;10m+    172[0m:[38;5;10m[49m (i.e., Step can fully reduce everything eval does). For expressions with
+[0m[49m[38;5;10m+    173[0m:[38;5;10m[49m lambdas containing fvars, this weaker statement would need `AugStep` that
+[0m[49m[38;5;10m+    174[0m:[38;5;10m[49m allows substitution inside binders.
+[0m[49m[38;5;10m+    175[0m:[38;5;10m[49m 
+[0m[49m[38;5;10m+    176[0m:[38;5;10m[49m Key tactics likely needed:
+[0m[49m[38;5;10m+    177[0m:[38;5;10m[49m - `cases` on `eval n' σ c` result for ite resolved/unresolved split
+[0m[49m[38;5;10m+    178[0m:[38;5;10m[49m - `substFvars_ite/app/eq` for distributivity
+[0m[49m[38;5;10m+    179[0m:[38;5;10m[49m - `eraseMetadata_ite/app/eq` for metadata erasure distributivity
+[0m[49m[38;5;10m+    180[0m:[38;5;10m[49m - `StepStar_trans` for composing step sequences
+[0m[49m[38;5;10m+    181[0m:[38;5;10m[49m - `congr` for structural equality after eraseMetadata
+[0m[K
+Creating: [38;5;141m/local/home/rnagasam/Strata/hints/eval_StepStar__app_ite_eq__structural_proof_done__sm_composition_gap_remains_.md[0m
+[38;5;244m - Completed in 0.54s[0m
+[38;5;12m[1m [1.1][0m[0m
+[?25l[0m[?25l[0m[0m[38;5;11mTODO:
+[39m[38;5;10m[x] [3m[38;5;244mBuild and verify no errors[23m
+[0m[ ] Update log.md and write results.md[38;5;244m - Completed in 0.9s[0m
+
+[?25l[0m[38;5;141m> [0mDONE: eval_StepStar (app/ite/eq: structural proof done, sm composition gap remains)[0m[0m
+[0m[0m
+The informal proof has been written to [38;5;10mhints/eval_StepStar__app_ite_eq__structural_proof_done__sm_composition_gap_remains_.md[0m.[0m[0m
+[0m[0m
+The core finding: all 4 remaining [38;5;10msorry[0ms share the same root cause — the [1msm composition gap[22m. The IH gives per-sub-expression [38;5;10m(e_s, sm_s)[0m pairs but the theorem needs a single [38;5;10msm[0m. The recommended fix:[0m[0m
+[0m[0m
+1. [1mReformulate the theorem[22m to drop the existential [38;5;10msm[0m and always use [38;5;10mfull_map[0m (the entire environment). This makes composition across sub-expressions trivial since the IH directly gives [38;5;10msubstFvars e_s full_map = eval n' σ e[0m for each sub-expression.[0m[0m
+[0m[0m
+2. [1mProve [38;5;10msubstFvars_canonical[0m[22m: canonical values have no fvars, so [38;5;10msubstFvars v sm = v[0m. This covers cases where the IH previously returned [38;5;10msm = [][0m.[0m[0m
+[0m[0m
+3. [1mSplit ite/eq into resolved vs unresolved sub-cases[22m: the unresolved case (symbolic condition/operands) works directly with the structural lifting. The resolved case (ite true/false, eq both canonical) needs extra [38;5;10mexpand_fvar[0m steps to resolve fvars before [38;5;10mite_reduce_then/else[0m or [38;5;10meq_reduce[0m can fire.[0m[0m
+[0m[0m
+4. [1mApp beta sub-case is hardest[22m: requires handling the interaction between [38;5;10msubstFvars[0m (fvar substitution) and [38;5;10msubst[0m (beta reduction / bvar substitution).[0m[0m[38;5;12m[1m✓ Created checkpoint 1
+
+[0m[0m
+[38;5;8m
+ ▸ Credits: 8.34 • Time: 2m 13s
+
+[0m[1G[0m[0m[?25h
+Exit code: 0

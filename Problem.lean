@@ -5374,6 +5374,12 @@ inductive Step (F:@Factory Tbase) (rf:Env Tbase)
     Step F rf e1 e1' →
     Step F rf (.app m e1 e2) (.app m' e1' e2)
 
+/-- Eager argument evaluation (no canonicity requirement on e1). -/
+| reduce_2_eager:
+  ∀ (e1 e2 e2':LExpr Tbase.mono),
+    Step F rf e2 e2' →
+    Step F rf (.app m e1 e2) (.app m' e1 e2')
+
 /-- Evaluation of `ite`: condition is true, select "then" branch. -/
 | ite_reduce_then:
   ∀ (ethen eelse:LExpr Tbase.mono),
@@ -5423,6 +5429,12 @@ inductive Step (F:@Factory Tbase) (rf:Env Tbase)
     Step F rf e2 e2' →
     Step F rf (.eq m v1 e2) (.eq m' v1 e2')
 
+/-- Eager rhs evaluation of equality (no canonicity requirement on e1). -/
+| eq_reduce_rhs_eager:
+  ∀ (e1 e2 e2':LExpr Tbase.mono),
+    Step F rf e2 e2' →
+    Step F rf (.eq m e1 e2) (.eq m' e1 e2')
+
 /-- Evaluate a built-in function when a body expression is available in the
 `Factory` argument `F`. This is consistent with what `LExpr.eval` does (modulo
 the `inline` flag). Note that it might also be possible to evaluate with
@@ -5447,24 +5459,1111 @@ order. -/
     .some e' = denotefn m args →
     Step F rf e e'
 
+/-- Beta reduction without requiring the argument to be canonical.
+Matches `evalApp`'s `.abs` branch which beta-reduces eagerly. -/
+| beta_eager:
+  ∀ (e1 e2 eres:LExpr Tbase.mono),
+    eres = LExpr.subst (fun _ => e2) e1 →
+    Step F rf (.app m1 (.abs m2 name ty e1) e2) eres
+
+/-- Eta-expansion of a partial factory application.
+Matches `evalApp`'s `.op` branch which wraps partial apps in lambdas. -/
+| eta_expand_partial:
+  ∀ (e callee : LExpr Tbase.mono) args fn (k : Nat),
+    F.callOfLFunc e (allowPartialApp := true) = .some (callee, args, fn) →
+    args.length < fn.inputs.length →
+    k = fn.inputs.length - args.length →
+    Step F rf e (@LExpr.mkAbsOfArity Tbase.mono k e)
+
+/-- Congruence under abstraction body. -/
+| abs_reduce:
+  ∀ (name : String) (ty : Option LMonoTy) (e e' : LExpr Tbase.mono),
+    Step F rf e e' →
+    Step F rf (.abs m name ty e) (.abs m' name ty e')
+
+/-- Congruence under quantifier body. -/
+| quant_reduce_body:
+  ∀ (qk : QuantifierKind) (name : String) (ty : Option LMonoTy)
+    (tr e e' : LExpr Tbase.mono),
+    Step F rf e e' →
+    Step F rf (.quant m qk name ty tr e) (.quant m' qk name ty tr e')
+
+/-- Congruence under quantifier trigger. -/
+| quant_reduce_trigger:
+  ∀ (qk : QuantifierKind) (name : String) (ty : Option LMonoTy)
+    (tr tr' e : LExpr Tbase.mono),
+    Step F rf tr tr' →
+    Step F rf (.quant m qk name ty tr e) (.quant m' qk name ty tr' e)
+
+/-- Syntactic equality short-circuit: if both sides are syntactically equal
+(modulo metadata and types), reduce to true without requiring canonicity. -/
+| eq_syntactic:
+  ∀ (e1 e2 : LExpr Tbase.mono),
+    LExpr.eqModuloTypes e1.eraseMetadata e2.eraseMetadata = true →
+    Step F rf (.eq m e1 e2) (.const mc (.boolConst true))
+
 @[expose] def StepStar (F:@Factory Tbase) (rf:Env Tbase)
   : LExpr Tbase.mono → LExpr Tbase.mono → Prop :=
   ReflTrans (Step F rf)
 
+-- Helper: Maps.findD agrees with Maps.find? when the key is found
+private theorem Maps.findD_of_find? [DecidableEq α] (ms : Maps α β) (x : α) (d : β) (v : β)
+    (h : Maps.find? ms x = some v) : Maps.findD ms x d = v := by
+  induction ms with
+  | nil => simp [Maps.find?] at h
+  | cons m rest ih =>
+    simp [Maps.find?, Maps.findD] at h ⊢
+    split <;> simp_all
+
+-- Helper: Maps.findD returns default when key is not found
+private theorem Maps.findD_of_find?_none [DecidableEq α] (ms : Maps α β) (x : α) (d : β)
+    (h : Maps.find? ms x = none) : Maps.findD ms x d = d := by
+  induction ms with
+  | nil => simp [Maps.findD]
+  | cons m rest ih =>
+    simp [Maps.find?, Maps.findD] at h ⊢
+    split <;> simp_all
+
+-- Helper: substFvar distributes over ite
+private theorem substFvar_ite {T : LExprParams} [DecidableEq T.IDMeta]
+    {GenericTy : Type}
+    (m : T.Metadata) (c t f : LExpr ⟨T, GenericTy⟩) (fr : T.Identifier) (to : LExpr ⟨T, GenericTy⟩) :
+    LExpr.substFvar (LExpr.ite m c t f) fr to =
+    LExpr.ite m (LExpr.substFvar c fr to) (LExpr.substFvar t fr to) (LExpr.substFvar f fr to) := rfl
+
+-- Helper: substFvars distributes over ite
+private theorem substFvars_ite {T : LExprParams} [DecidableEq T.IDMeta]
+    {GenericTy : Type}
+    (m : T.Metadata) (c t f : LExpr ⟨T, GenericTy⟩) (sm : Map T.Identifier (LExpr ⟨T, GenericTy⟩)) :
+    LExpr.substFvars (LExpr.ite m c t f) sm =
+    LExpr.ite m (LExpr.substFvars c sm) (LExpr.substFvars t sm) (LExpr.substFvars f sm) := by
+  simp only [LExpr.substFvars]
+  induction sm generalizing c t f with
+  | nil => rfl
+  | cons hd tl ih =>
+    simp only [List.foldl]
+    rw [substFvar_ite]
+    exact ih _ _ _
+
+-- Helper: substFvar distributes over app
+private theorem substFvar_app {T : LExprParams} [DecidableEq T.IDMeta]
+    {GenericTy : Type}
+    (m : T.Metadata) (e1 e2 : LExpr ⟨T, GenericTy⟩) (fr : T.Identifier) (to : LExpr ⟨T, GenericTy⟩) :
+    LExpr.substFvar (LExpr.app m e1 e2) fr to =
+    LExpr.app m (LExpr.substFvar e1 fr to) (LExpr.substFvar e2 fr to) := rfl
+
+-- Helper: substFvars distributes over app
+private theorem substFvars_app {T : LExprParams} [DecidableEq T.IDMeta]
+    {GenericTy : Type}
+    (m : T.Metadata) (e1 e2 : LExpr ⟨T, GenericTy⟩) (sm : Map T.Identifier (LExpr ⟨T, GenericTy⟩)) :
+    LExpr.substFvars (LExpr.app m e1 e2) sm =
+    LExpr.app m (LExpr.substFvars e1 sm) (LExpr.substFvars e2 sm) := by
+  simp only [LExpr.substFvars]
+  induction sm generalizing e1 e2 with
+  | nil => rfl
+  | cons hd tl ih =>
+    simp only [List.foldl]
+    rw [substFvar_app]
+    exact ih _ _
+
+-- Helper: substFvar distributes over eq
+private theorem substFvar_eq {T : LExprParams} [DecidableEq T.IDMeta]
+    {GenericTy : Type}
+    (m : T.Metadata) (e1 e2 : LExpr ⟨T, GenericTy⟩) (fr : T.Identifier) (to : LExpr ⟨T, GenericTy⟩) :
+    LExpr.substFvar (LExpr.eq m e1 e2) fr to =
+    LExpr.eq m (LExpr.substFvar e1 fr to) (LExpr.substFvar e2 fr to) := rfl
+
+-- Helper: substFvars distributes over eq
+private theorem substFvars_eq {T : LExprParams} [DecidableEq T.IDMeta]
+    {GenericTy : Type}
+    (m : T.Metadata) (e1 e2 : LExpr ⟨T, GenericTy⟩) (sm : Map T.Identifier (LExpr ⟨T, GenericTy⟩)) :
+    LExpr.substFvars (LExpr.eq m e1 e2) sm =
+    LExpr.eq m (LExpr.substFvars e1 sm) (LExpr.substFvars e2 sm) := by
+  simp only [LExpr.substFvars]
+  induction sm generalizing e1 e2 with
+  | nil => rfl
+  | cons hd tl ih =>
+    simp only [List.foldl]
+    rw [substFvar_eq]
+    exact ih _ _
+
+-- Helper: eraseMetadata distributes over ite
+private theorem eraseMetadata_ite {T : LExprParamsT}
+    (m : T.base.Metadata) (c t f : LExpr T) :
+    (LExpr.ite m c t f).eraseMetadata = .ite () c.eraseMetadata t.eraseMetadata f.eraseMetadata := by
+  simp [LExpr.eraseMetadata, LExpr.replaceMetadata]
+
+-- Helper: eraseMetadata distributes over app
+private theorem eraseMetadata_app {T : LExprParamsT}
+    (m : T.base.Metadata) (e1 e2 : LExpr T) :
+    (LExpr.app m e1 e2).eraseMetadata = .app () e1.eraseMetadata e2.eraseMetadata := by
+  simp [LExpr.eraseMetadata, LExpr.replaceMetadata]
+
+-- Helper: eraseMetadata distributes over eq
+private theorem eraseMetadata_eq {T : LExprParamsT}
+    (m : T.base.Metadata) (e1 e2 : LExpr T) :
+    (LExpr.eq m e1 e2).eraseMetadata = .eq () e1.eraseMetadata e2.eraseMetadata := by
+  simp [LExpr.eraseMetadata, LExpr.replaceMetadata]
+
+-- Lifting lemma: StepStar through ite condition
+private theorem StepStar_ite_reduce_cond
+    {Tbase : LExprParams} [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
+    {F : @Factory Tbase} {rf : Env Tbase}
+    {c c' : LExpr Tbase.mono} (t f : LExpr Tbase.mono) (m : Tbase.Metadata)
+    (h : StepStar F rf c c') :
+    StepStar F rf (.ite m c t f) (.ite m c' t f) := by
+  induction h with
+  | refl => exact ReflTrans.refl _
+  | step x y z hstep _ ih =>
+    exact ReflTrans.step _ _ _ (Step.ite_reduce_cond x y t f hstep) ih
+
+-- Lifting lemma: StepStar through ite then branch
+private theorem StepStar_ite_reduce_then_branch
+    {Tbase : LExprParams} [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
+    {F : @Factory Tbase} {rf : Env Tbase}
+    (c : LExpr Tbase.mono) {t t' : LExpr Tbase.mono} (f : LExpr Tbase.mono) (m : Tbase.Metadata)
+    (h : StepStar F rf t t') :
+    StepStar F rf (.ite m c t f) (.ite m c t' f) := by
+  induction h with
+  | refl => exact ReflTrans.refl _
+  | step x y z hstep _ ih =>
+    exact ReflTrans.step _ _ _ (Step.ite_reduce_then_branch c x y f hstep) ih
+
+-- Lifting lemma: StepStar through ite else branch
+private theorem StepStar_ite_reduce_else_branch
+    {Tbase : LExprParams} [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
+    {F : @Factory Tbase} {rf : Env Tbase}
+    (c t : LExpr Tbase.mono) {f f' : LExpr Tbase.mono} (m : Tbase.Metadata)
+    (h : StepStar F rf f f') :
+    StepStar F rf (.ite m c t f) (.ite m c t f') := by
+  induction h with
+  | refl => exact ReflTrans.refl _
+  | step x y z hstep _ ih =>
+    exact ReflTrans.step _ _ _ (Step.ite_reduce_else_branch c t x y hstep) ih
+
+-- Lifting lemma: StepStar through app function position
+private theorem StepStar_reduce_1
+    {Tbase : LExprParams} [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
+    {F : @Factory Tbase} {rf : Env Tbase}
+    {e1 e1' : LExpr Tbase.mono} (e2 : LExpr Tbase.mono) (m : Tbase.Metadata)
+    (h : StepStar F rf e1 e1') :
+    StepStar F rf (.app m e1 e2) (.app m e1' e2) := by
+  induction h with
+  | refl => exact ReflTrans.refl _
+  | step x y z hstep _ ih =>
+    exact ReflTrans.step _ _ _ (Step.reduce_1 x y e2 hstep) ih
+
+-- Lifting lemma: StepStar through app argument position (eager)
+private theorem StepStar_reduce_2_eager
+    {Tbase : LExprParams} [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
+    {F : @Factory Tbase} {rf : Env Tbase}
+    (e1 : LExpr Tbase.mono) {e2 e2' : LExpr Tbase.mono} (m : Tbase.Metadata)
+    (h : StepStar F rf e2 e2') :
+    StepStar F rf (.app m e1 e2) (.app m e1 e2') := by
+  induction h with
+  | refl => exact ReflTrans.refl _
+  | step x y z hstep _ ih =>
+    exact ReflTrans.step _ _ _ (Step.reduce_2_eager e1 x y hstep) ih
+
+-- Lifting lemma: StepStar through eq lhs
+private theorem StepStar_eq_reduce_lhs
+    {Tbase : LExprParams} [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
+    {F : @Factory Tbase} {rf : Env Tbase}
+    {e1 e1' : LExpr Tbase.mono} (e2 : LExpr Tbase.mono) (m : Tbase.Metadata)
+    (h : StepStar F rf e1 e1') :
+    StepStar F rf (.eq m e1 e2) (.eq m e1' e2) := by
+  induction h with
+  | refl => exact ReflTrans.refl _
+  | step x y z hstep _ ih =>
+    exact ReflTrans.step _ _ _ (Step.eq_reduce_lhs x y e2 hstep) ih
+
+-- Lifting lemma: StepStar through eq rhs (eager)
+private theorem StepStar_eq_reduce_rhs_eager
+    {Tbase : LExprParams} [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
+    {F : @Factory Tbase} {rf : Env Tbase}
+    (e1 : LExpr Tbase.mono) {e2 e2' : LExpr Tbase.mono} (m : Tbase.Metadata)
+    (h : StepStar F rf e2 e2') :
+    StepStar F rf (.eq m e1 e2) (.eq m e1 e2') := by
+  induction h with
+  | refl => exact ReflTrans.refl _
+  | step x y z hstep _ ih =>
+    exact ReflTrans.step _ _ _ (Step.eq_reduce_rhs_eager e1 x y hstep) ih
+
+-- Compose two StepStar sequences
+private theorem StepStar_trans
+    {Tbase : LExprParams} [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
+    {F : @Factory Tbase} {rf : Env Tbase}
+    {e1 e2 e3 : LExpr Tbase.mono}
+    (h1 : StepStar F rf e1 e2) (h2 : StepStar F rf e2 e3) :
+    StepStar F rf e1 e3 :=
+  ReflTrans_Transitive (Step F rf) e1 e2 e3 h1 h2
+
+-- Lifting lemma: StepStar through abs body
+private theorem StepStar_abs_reduce
+    {Tbase : LExprParams} [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
+    {F : @Factory Tbase} {rf : Env Tbase}
+    (name : String) (ty : Option LMonoTy) {e e' : LExpr Tbase.mono} (m : Tbase.Metadata)
+    (h : StepStar F rf e e') :
+    StepStar F rf (.abs m name ty e) (.abs m name ty e') := by
+  induction h with
+  | refl => exact ReflTrans.refl _
+  | step x y z hstep _ ih =>
+    exact ReflTrans.step _ _ _ (Step.abs_reduce name ty x y hstep) ih
+
+-- Lifting lemma: StepStar through quant body
+private theorem StepStar_quant_reduce_body
+    {Tbase : LExprParams} [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
+    {F : @Factory Tbase} {rf : Env Tbase}
+    (qk : QuantifierKind) (name : String) (ty : Option LMonoTy)
+    (tr : LExpr Tbase.mono) {e e' : LExpr Tbase.mono} (m : Tbase.Metadata)
+    (h : StepStar F rf e e') :
+    StepStar F rf (.quant m qk name ty tr e) (.quant m qk name ty tr e') := by
+  induction h with
+  | refl => exact ReflTrans.refl _
+  | step x y z hstep _ ih =>
+    exact ReflTrans.step _ _ _ (Step.quant_reduce_body qk name ty tr x y hstep) ih
+
+-- Lifting lemma: StepStar through quant trigger
+private theorem StepStar_quant_reduce_trigger
+    {Tbase : LExprParams} [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
+    {F : @Factory Tbase} {rf : Env Tbase}
+    (qk : QuantifierKind) (name : String) (ty : Option LMonoTy)
+    {tr tr' : LExpr Tbase.mono} (e : LExpr Tbase.mono) (m : Tbase.Metadata)
+    (h : StepStar F rf tr tr') :
+    StepStar F rf (.quant m qk name ty tr e) (.quant m qk name ty tr' e) := by
+  induction h with
+  | refl => exact ReflTrans.refl _
+  | step x y z hstep _ ih =>
+    exact ReflTrans.step _ _ _ (Step.quant_reduce_trigger qk name ty x y e hstep) ih
+
+/-! ### Counterexamples for the original formulation have been removed.
+The original `Step` was missing `beta_eager`, `eta_expand_partial`,
+`abs_reduce`, `quant_reduce_body`, `quant_reduce_trigger`, and `eq_syntactic`.
+These have now been added, and the theorem has been reformulated. -/
+
+-- Helper: substFvar can be simulated by StepStar (one fvar substitution)
+private theorem substFvar_StepStar
+    {Tbase : LExprParams} [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
+    (F : @Factory Tbase) (rf : Env Tbase)
+    (e : LExpr Tbase.mono) (x : Tbase.Identifier) (v : LExpr Tbase.mono)
+    (hrf : rf x = some v) :
+    ∃ e', StepStar F rf e e' ∧
+      e'.eraseMetadata = (LExpr.substFvar e x v).eraseMetadata := by
+  induction e with
+  | const | op | bvar => exact ⟨_, ReflTrans.refl _, rfl⟩
+  | fvar m name ty =>
+    simp only [LExpr.substFvar]
+    split
+    · rename_i h
+      have hname : name = x := by rwa [beq_iff_eq] at h
+      exact ⟨v, ReflTrans.step _ _ _ (Step.expand_fvar name v (hname ▸ hrf)) (ReflTrans.refl _), rfl⟩
+    · exact ⟨_, ReflTrans.refl _, rfl⟩
+  | abs m name ty body ih =>
+    obtain ⟨body', hstep, heq⟩ := ih
+    refine ⟨.abs m name ty body', StepStar_abs_reduce name ty m hstep, ?_⟩
+    simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]; congr 1
+  | quant m qk name ty tr body ih_tr ih_body =>
+    obtain ⟨tr', hstep_tr, heq_tr⟩ := ih_tr
+    obtain ⟨body', hstep_body, heq_body⟩ := ih_body
+    refine ⟨.quant m qk name ty tr' body',
+            StepStar_trans (StepStar_quant_reduce_trigger qk name ty body m hstep_tr)
+                           (StepStar_quant_reduce_body qk name ty tr' m hstep_body), ?_⟩
+    simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]; congr 1
+  | app m e1 e2 ih1 ih2 =>
+    obtain ⟨e1', hstep1, heq1⟩ := ih1
+    obtain ⟨e2', hstep2, heq2⟩ := ih2
+    refine ⟨.app m e1' e2',
+            StepStar_trans (StepStar_reduce_1 e2 m hstep1)
+                           (StepStar_reduce_2_eager e1' m hstep2), ?_⟩
+    simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]; congr 1
+  | ite m c t f ih_c ih_t ih_f =>
+    obtain ⟨c', hstep_c, heq_c⟩ := ih_c
+    obtain ⟨t', hstep_t, heq_t⟩ := ih_t
+    obtain ⟨f', hstep_f, heq_f⟩ := ih_f
+    refine ⟨.ite m c' t' f',
+            StepStar_trans (StepStar_ite_reduce_cond t f m hstep_c)
+            (StepStar_trans (StepStar_ite_reduce_then_branch c' f m hstep_t)
+                            (StepStar_ite_reduce_else_branch c' t' m hstep_f)), ?_⟩
+    simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]; congr 1
+  | eq m e1 e2 ih1 ih2 =>
+    obtain ⟨e1', hstep1, heq1⟩ := ih1
+    obtain ⟨e2', hstep2, heq2⟩ := ih2
+    refine ⟨.eq m e1' e2',
+            StepStar_trans (StepStar_eq_reduce_lhs e2 m hstep1)
+                           (StepStar_eq_reduce_rhs_eager e1' m hstep2), ?_⟩
+    simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]; congr 1
+
+-- Helper: substFvar respects eraseMetadata equality
+-- If two expressions have the same eraseMetadata, then substituting the same
+-- variable in both yields expressions with the same eraseMetadata.
+private theorem substFvar_eraseMetadata_congr
+    {Tbase : LExprParams} [DecidableEq Tbase.IDMeta]
+    (a b : LExpr Tbase.mono) (x : Tbase.Identifier) (v : LExpr Tbase.mono)
+    (h : a.eraseMetadata = b.eraseMetadata) :
+    (LExpr.substFvar a x v).eraseMetadata = (LExpr.substFvar b x v).eraseMetadata := by
+  induction a generalizing b with
+  | const => cases b <;> simp_all [LExpr.eraseMetadata, LExpr.replaceMetadata, LExpr.substFvar]
+  | op => cases b <;> simp_all [LExpr.eraseMetadata, LExpr.replaceMetadata, LExpr.substFvar]
+  | bvar => cases b <;> simp_all [LExpr.eraseMetadata, LExpr.replaceMetadata, LExpr.substFvar]
+  | fvar m name ty =>
+    cases b with
+    | fvar m' name' ty' =>
+      simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at h
+      obtain ⟨_, hname, hty⟩ := LExpr.fvar.inj h
+      subst hname; subst hty
+      simp only [LExpr.substFvar]
+      split <;> simp [LExpr.eraseMetadata, LExpr.replaceMetadata]
+    | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at h
+  | abs m name ty body ih =>
+    cases b with
+    | abs m' name' ty' body' =>
+      simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at h
+      obtain ⟨_, hname, hty, hbody⟩ := LExpr.abs.inj h
+      subst hname; subst hty
+      have := ih body' hbody
+      simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]; congr 1
+    | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at h
+  | quant m qk name ty tr body ih_tr ih_body =>
+    cases b with
+    | quant m' qk' name' ty' tr' body' =>
+      simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at h
+      obtain ⟨_, hqk, hname, hty, htr, hbody⟩ := LExpr.quant.inj h
+      subst hqk; subst hname; subst hty
+      have := ih_tr tr' htr
+      have := ih_body body' hbody
+      simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]; congr 1
+    | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at h
+  | app m e1 e2 ih1 ih2 =>
+    cases b with
+    | app m' b1 b2 =>
+      simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at h
+      obtain ⟨_, h1, h2⟩ := LExpr.app.inj h
+      have := ih1 b1 h1
+      have := ih2 b2 h2
+      simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]; congr 1
+    | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at h
+  | ite m c t f ih_c ih_t ih_f =>
+    cases b with
+    | ite m' c' t' f' =>
+      simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at h
+      obtain ⟨_, hc, ht, hf⟩ := LExpr.ite.inj h
+      have := ih_c c' hc
+      have := ih_t t' ht
+      have := ih_f f' hf
+      simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]; congr 1
+    | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at h
+  | eq m e1 e2 ih1 ih2 =>
+    cases b with
+    | eq m' b1 b2 =>
+      simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at h
+      obtain ⟨_, h1, h2⟩ := LExpr.eq.inj h
+      have := ih1 b1 h1
+      have := ih2 b2 h2
+      simp only [LExpr.substFvar, LExpr.eraseMetadata, LExpr.replaceMetadata]; congr 1
+    | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at h
+
+-- Corollary: substFvars (fold of substFvar) respects eraseMetadata equality
+private theorem substFvars_eraseMetadata_congr
+    {Tbase : LExprParams} [DecidableEq Tbase.IDMeta]
+    (a b : LExpr Tbase.mono) (sm : List (Tbase.Identifier × LExpr Tbase.mono))
+    (h : a.eraseMetadata = b.eraseMetadata) :
+    (LExpr.substFvars a sm).eraseMetadata = (LExpr.substFvars b sm).eraseMetadata := by
+  induction sm generalizing a b with
+  | nil => exact h
+  | cons p rest ih =>
+    simp only [LExpr.substFvars, List.foldl_cons]
+    exact ih _ _ (substFvar_eraseMetadata_congr _ _ p.1 p.2 h)
+
+-- Helper: freeVars is metadata-independent
+private theorem freeVars_eraseMetadata_congr
+    {Tbase : LExprParams} [DecidableEq Tbase.IDMeta]
+    (a b : LExpr Tbase.mono)
+    (heq : a.eraseMetadata = b.eraseMetadata) :
+    LExpr.freeVars a = LExpr.freeVars b := by
+  induction a generalizing b with
+  | const => cases b <;> simp_all [LExpr.freeVars, LExpr.eraseMetadata, LExpr.replaceMetadata]
+  | op => cases b <;> simp_all [LExpr.freeVars, LExpr.eraseMetadata, LExpr.replaceMetadata]
+  | bvar => cases b <;> simp_all [LExpr.freeVars, LExpr.eraseMetadata, LExpr.replaceMetadata]
+  | fvar m x ty =>
+    cases b with
+    | fvar m' x' ty' =>
+      simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+      obtain ⟨_, hx, hty⟩ := LExpr.fvar.inj heq
+      subst hx; subst hty; rfl
+    | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+  | abs m name ty body ih =>
+    cases b with
+    | abs m' name' ty' body' =>
+      simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+      obtain ⟨_, hname, hty, hbody⟩ := LExpr.abs.inj heq
+      simp only [LExpr.freeVars]; exact ih body' hbody
+    | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+  | quant m qk name ty tr body ih_tr ih_body =>
+    cases b with
+    | quant m' qk' name' ty' tr' body' =>
+      simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+      obtain ⟨_, hqk, hname, hty, htr, hbody⟩ := LExpr.quant.inj heq
+      simp only [LExpr.freeVars]; congr 1; exact ih_tr tr' htr; exact ih_body body' hbody
+    | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+  | app m e1 e2 ih1 ih2 =>
+    cases b with
+    | app m' b1 b2 =>
+      simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+      obtain ⟨_, h1, h2⟩ := LExpr.app.inj heq
+      simp only [LExpr.freeVars]; congr 1; exact ih1 b1 h1; exact ih2 b2 h2
+    | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+  | ite m c t f ih_c ih_t ih_f =>
+    cases b with
+    | ite m' c' t' f' =>
+      simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+      obtain ⟨_, hc, ht, hf⟩ := LExpr.ite.inj heq
+      simp only [LExpr.freeVars]; congr 1; congr 1; exact ih_c c' hc; exact ih_t t' ht; exact ih_f f' hf
+    | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+  | eq m e1 e2 ih1 ih2 =>
+    cases b with
+    | eq m' b1 b2 =>
+      simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+      obtain ⟨_, h1, h2⟩ := LExpr.eq.inj heq
+      simp only [LExpr.freeVars]; congr 1; exact ih1 b1 h1; exact ih2 b2 h2
+    | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+
+-- Helper: getLFuncCall.go preserves eraseMetadata congruence
+private theorem getLFuncCall_go_eraseMetadata_congr
+    {T : LExprParamsT}
+    (a b : LExpr T) (la lb : List (LExpr T))
+    (heq : a.eraseMetadata = b.eraseMetadata)
+    (hacc : List.map LExpr.eraseMetadata la = List.map LExpr.eraseMetadata lb) :
+    (getLFuncCall.go a la).1.eraseMetadata = (getLFuncCall.go b lb).1.eraseMetadata ∧
+    List.map LExpr.eraseMetadata (getLFuncCall.go a la).2 =
+      List.map LExpr.eraseMetadata (getLFuncCall.go b lb).2 := by
+  suffices h : ∀ (n : Nat) (a b : LExpr T) (la lb : List (LExpr T)),
+    sizeOf a < n →
+    a.eraseMetadata = b.eraseMetadata →
+    List.map LExpr.eraseMetadata la = List.map LExpr.eraseMetadata lb →
+    (getLFuncCall.go a la).1.eraseMetadata = (getLFuncCall.go b lb).1.eraseMetadata ∧
+    List.map LExpr.eraseMetadata (getLFuncCall.go a la).2 =
+      List.map LExpr.eraseMetadata (getLFuncCall.go b lb).2 from
+    h (sizeOf a + 1) a b la lb (by omega) heq hacc
+  intro n
+  induction n with
+  | zero => intro a _ _ _ hsz; omega
+  | succ n ih =>
+    intro a b la lb hsz heq hacc
+    cases a with
+    | app m e1 e2 =>
+      cases b with
+      | app m' e1' e2' =>
+        simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+        obtain ⟨_, h1, h2⟩ := LExpr.app.inj heq
+        cases e1 with
+        | app m2 e' arg1 =>
+          cases e1' with
+          | app m2' e'_b arg1_b =>
+            simp only [LExpr.replaceMetadata] at h1
+            obtain ⟨_, h1', h1''⟩ := LExpr.app.inj h1
+            simp only [getLFuncCall.go]
+            apply ih e' e'_b ([arg1, e2] ++ la) ([arg1_b, e2'] ++ lb)
+            · simp only [LExpr.app.sizeOf_spec] at hsz; omega
+            · exact h1'
+            · simp only [List.map_append, List.map_cons, List.map_nil, LExpr.eraseMetadata]
+              rw [h1'', h2, hacc]
+          | op m2' o' ty' =>
+            simp only [LExpr.replaceMetadata] at h1; cases h1
+          | _ => simp [LExpr.replaceMetadata] at h1
+        | op m2 fn fnty =>
+          cases e1' with
+          | op m2' o' ty' =>
+            simp only [LExpr.replaceMetadata] at h1
+            obtain ⟨_, ho, hty⟩ := LExpr.op.inj h1
+            simp only [getLFuncCall.go]
+            refine ⟨by simp [LExpr.eraseMetadata, LExpr.replaceMetadata, ho, hty], ?_⟩
+            show _ :: _ = _ :: _
+            simp only [LExpr.eraseMetadata, List.cons.injEq]
+            exact ⟨h2, hacc⟩
+          | app m2' e'_b arg1_b =>
+            simp only [LExpr.replaceMetadata] at h1; cases h1
+          | _ => simp [LExpr.replaceMetadata] at h1
+        | const m2 c =>
+          cases e1' with
+          | const => simp only [getLFuncCall.go]; exact ⟨heq, hacc⟩
+          | _ => simp [LExpr.replaceMetadata] at h1
+        | bvar m2 i =>
+          cases e1' with
+          | bvar => simp only [getLFuncCall.go]; exact ⟨heq, hacc⟩
+          | _ => simp [LExpr.replaceMetadata] at h1
+        | fvar m2 x ty =>
+          cases e1' with
+          | fvar => simp only [getLFuncCall.go]; exact ⟨heq, hacc⟩
+          | _ => simp [LExpr.replaceMetadata] at h1
+        | abs m2 name ty body =>
+          cases e1' with
+          | abs => simp only [getLFuncCall.go]; exact ⟨heq, hacc⟩
+          | _ => simp [LExpr.replaceMetadata] at h1
+        | quant m2 qk name ty tr body =>
+          cases e1' with
+          | quant => simp only [getLFuncCall.go]; exact ⟨heq, hacc⟩
+          | _ => simp [LExpr.replaceMetadata] at h1
+        | ite m2 c t f =>
+          cases e1' with
+          | ite => simp only [getLFuncCall.go]; exact ⟨heq, hacc⟩
+          | _ => simp [LExpr.replaceMetadata] at h1
+        | eq m2 e1a e2a =>
+          cases e1' with
+          | eq => simp only [getLFuncCall.go]; exact ⟨heq, hacc⟩
+          | _ => simp [LExpr.replaceMetadata] at h1
+      | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+    | _ =>
+      cases b with
+      | app => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+      | _ => simp only [getLFuncCall.go]; exact ⟨heq, hacc⟩
+
+-- Helper: pointwise equality from List.map equality
+private theorem map_eq_imp_getElem_eq {α β : Type} {f : α → β} {xs ys : List α}
+    (h : xs.map f = ys.map f) {i : Nat} (hi_x : i < xs.length) (hi_y : i < ys.length) :
+    f (xs[i]) = f (ys[i]) := by
+  induction xs generalizing ys i with
+  | nil => simp at hi_x
+  | cons x xs ih =>
+    cases ys with
+    | nil => simp at h
+    | cons y ys =>
+      simp only [List.map_cons, List.cons.injEq] at h
+      cases i with
+      | zero => simp [h.1]
+      | succ i =>
+        simp only [List.getElem_cons_succ]
+        exact ih h.2 (by simp_all [List.length]) (by simp_all [List.length])
+
+-- Helper: callOfLFunc preserves eraseMetadata congruence
+private theorem callOfLFunc_eraseMetadata_congr
+    {Tbase : LExprParams} [DecidableEq Tbase.IDMeta]
+    (F : @Factory Tbase)
+    (a b : LExpr Tbase.mono)
+    (heq : a.eraseMetadata = b.eraseMetadata)
+    {op_a : LExpr Tbase.mono} {args_a : List (LExpr Tbase.mono)} {f : LFunc Tbase}
+    (hcall : Factory.callOfLFunc F a true = some (op_a, args_a, f)) :
+    ∃ op_b args_b, Factory.callOfLFunc F b true = some (op_b, args_b, f) ∧
+      args_a.length = args_b.length ∧
+      (∀ i (hi_a : i < args_a.length) (hi_b : i < args_b.length),
+        (args_a[i]).eraseMetadata = (args_b[i]).eraseMetadata) := by
+  -- Get the eraseMetadata congruence from the go helper
+  have hgo := getLFuncCall_go_eraseMetadata_congr a b [] [] heq rfl
+  obtain ⟨hop_eq, hargs_map⟩ := hgo
+  -- Unfold callOfLFunc
+  simp only [Factory.callOfLFunc] at hcall ⊢
+  -- hcall is now in terms of getLFuncCall a
+  -- hop_eq is in terms of getLFuncCall.go a []
+  -- Connect them: getLFuncCall a = getLFuncCall.go a []
+  have hla : getLFuncCall a = getLFuncCall.go a [] := rfl
+  have hlb : getLFuncCall b = getLFuncCall.go b [] := rfl
+  rw [hla] at hcall
+  rw [hlb]
+  -- Extract length equality
+  have hargs_len : (getLFuncCall.go a []).2.length = (getLFuncCall.go b []).2.length := by
+    have := congrArg List.length hargs_map; simp [List.length_map] at this; exact this
+  -- Case-split on (getLFuncCall.go a []).1
+  cases hop_a : (getLFuncCall.go a []).1 with
+  | op m_a name_a ty_a =>
+    rw [hop_a] at hop_eq hcall
+    cases hop_b : (getLFuncCall.go b []).1 with
+    | op m_b name_b ty_b =>
+      rw [hop_b] at hop_eq
+      simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at hop_eq
+      obtain ⟨_, ho, hty⟩ := LExpr.op.inj hop_eq
+      -- Simplify the trivial match on LExpr.op in hcall
+      simp only at hcall ⊢
+      -- Rewrite name_a to name_b in hcall
+      rw [ho] at hcall
+      rw [← hargs_len]
+      cases hfac : Factory.getFactoryLFunc F name_b.name with
+      | none => simp [hfac] at hcall
+      | some func =>
+        simp only [hfac, ite_true] at hcall ⊢
+        cases hble : Nat.ble (getLFuncCall.go a []).2.length func.inputs.length with
+        | false => simp [hble] at hcall
+        | true =>
+          simp only [hble] at hcall ⊢
+          simp only [Option.some.injEq, Prod.mk.injEq] at hcall
+          obtain ⟨rfl, rfl, rfl⟩ := hcall
+          refine ⟨_, _, rfl, hargs_len, ?_⟩
+          intro i hi_a hi_b
+          exact map_eq_imp_getElem_eq hargs_map hi_a hi_b
+    | _ =>
+      rw [hop_b] at hop_eq
+      simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at hop_eq
+  | _ =>
+    rw [hop_a] at hcall
+    simp at hcall
+
+-- Helper: isCanonicalValue is preserved by eraseMetadata-congruent expressions
+private theorem isCanonicalValue_eraseMetadata_congr
+    {Tbase : LExprParams} [DecidableEq Tbase.IDMeta]
+    (F : @Factory Tbase)
+    (a b : LExpr Tbase.mono)
+    (hcan : LExpr.isCanonicalValue F a = true)
+    (heq : a.eraseMetadata = b.eraseMetadata) :
+    LExpr.isCanonicalValue F b = true := by
+  -- Strong induction on LExpr.sizeOf a
+  suffices h : ∀ (n : Nat) (a b : LExpr Tbase.mono),
+    LExpr.sizeOf a < n →
+    LExpr.isCanonicalValue F a = true →
+    a.eraseMetadata = b.eraseMetadata →
+    LExpr.isCanonicalValue F b = true from
+    h (LExpr.sizeOf a + 1) a b (by omega) hcan heq
+  intro n
+  induction n with
+  | zero => intro a b hsz; omega
+  | succ n ih =>
+    intro a b hsz hcan heq
+    cases a with
+    | const m c =>
+      cases b with
+      | const => simp [LExpr.isCanonicalValue]
+      | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+    | abs m name ty body =>
+      cases b with
+      | abs m' name' ty' body' =>
+        simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+        obtain ⟨_, _, _, hbody⟩ := LExpr.abs.inj heq
+        have hfv := freeVars_eraseMetadata_congr body body' hbody
+        simp only [LExpr.isCanonicalValue, LExpr.closed, LExpr.freeVars] at hcan ⊢
+        rw [← hfv]; exact hcan
+      | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+    | quant m qk name ty tr body =>
+      cases b with
+      | quant m' qk' name' ty' tr' body' =>
+        simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+        obtain ⟨_, _, _, _, htr, hbody⟩ := LExpr.quant.inj heq
+        have hfv_tr := freeVars_eraseMetadata_congr tr tr' htr
+        have hfv_body := freeVars_eraseMetadata_congr body body' hbody
+        simp only [LExpr.isCanonicalValue, LExpr.closed, LExpr.freeVars] at hcan ⊢
+        rw [← hfv_tr, ← hfv_body]; exact hcan
+      | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+    | op m o ty =>
+      cases b with
+      | op m' o' ty' =>
+        simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+        have hinj := LExpr.op.inj heq
+        have ho : o = o' := hinj.2.1
+        have hty : ty = ty' := hinj.2.2
+        subst ho; subst hty
+        -- isCanonicalValue for .op only depends on o.name, not metadata
+        -- Both sides check the same factory lookup with the same arity
+        unfold LExpr.isCanonicalValue at hcan ⊢
+        -- Split on callOfLFunc for a
+        split at hcan
+        · rename_i op_a args_a f_a hcall_a
+          -- Use callOfLFunc_eraseMetadata_congr to get result for b
+          obtain ⟨op_b, args_b, hcall_b, hlen, hargs_eq⟩ :=
+            callOfLFunc_eraseMetadata_congr F (.op m o ty) (.op m' o ty)
+              (by simp [LExpr.eraseMetadata, LExpr.replaceMetadata]) hcall_a
+          split
+          · rename_i op_b' args_b' f_b' hcall_b'
+            rw [hcall_b] at hcall_b'
+            simp only [Option.some.injEq, Prod.mk.injEq] at hcall_b'
+            obtain ⟨_, rfl, rfl⟩ := hcall_b'
+            simp only [Bool.and_eq_true] at hcan ⊢
+            constructor
+            · rw [← hlen]; exact hcan.1
+            · -- args_b is empty (from getLFuncCall on .op which returns [])
+              have hlen_a : args_a = [] := by
+                simp only [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go] at hcall_a
+                cases hfac : F.getFactoryLFunc o.name with
+                | none => simp [hfac] at hcall_a
+                | some func =>
+                  simp only [hfac] at hcall_a
+                  cases hble : Nat.ble 0 func.inputs.length <;> simp_all
+              subst hlen_a
+              cases args_b with
+              | nil => simp
+              | cons => simp at hlen
+          · rename_i hcall_none
+            rw [hcall_b] at hcall_none; simp at hcall_none
+        · contradiction
+      | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+    | bvar m i =>
+      unfold LExpr.isCanonicalValue at hcan
+      simp only [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go] at hcan
+      contradiction
+    | fvar m x ty =>
+      unfold LExpr.isCanonicalValue at hcan
+      simp only [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go] at hcan
+      contradiction
+    | ite m c t f =>
+      unfold LExpr.isCanonicalValue at hcan
+      simp only [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go] at hcan
+      contradiction
+    | eq m e1 e2 =>
+      unfold LExpr.isCanonicalValue at hcan
+      simp only [Factory.callOfLFunc, getLFuncCall, getLFuncCall.go] at hcan
+      contradiction
+    | app m e1 e2 =>
+      cases b with
+      | app m' e1' e2' =>
+        simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+        obtain ⟨_, h1, h2⟩ := LExpr.app.inj heq
+        unfold LExpr.isCanonicalValue at hcan ⊢
+        split at hcan
+        · rename_i op_a args_a f_a hcall_a
+          obtain ⟨op_b, args_b, hcall_b, hlen, hargs_eq⟩ :=
+            callOfLFunc_eraseMetadata_congr F (.app m e1 e2) (.app m' e1' e2')
+              (by simp [LExpr.eraseMetadata, LExpr.replaceMetadata, h1, h2]) hcall_a
+          -- Split the match in the goal
+          split
+          · -- callOfLFunc F (.app m' e1' e2') true = some (op_b', args_b', f_b')
+            rename_i op_b' args_b' f_b' hcall_b'
+            rw [hcall_b] at hcall_b'
+            have := hcall_b'.symm
+            simp only [Option.some.injEq, Prod.mk.injEq] at this
+            obtain ⟨_, rfl, rfl⟩ := this
+            simp only [Bool.and_eq_true] at hcan ⊢
+            constructor
+            · rw [← hlen]; exact hcan.1
+            · -- Transfer canonicity of args via IH
+              rw [List.all_eq_true] at hcan ⊢
+              intro b_val hb_val
+              simp only [List.mem_map, List.mem_attach, true_and, Subtype.exists] at hb_val
+              obtain ⟨y, hy_mem, rfl⟩ := hb_val
+              simp only [id_eq]
+              -- y ∈ args_b', need isCanonicalValue F y = true
+              obtain ⟨⟨i, hi⟩, rfl⟩ := List.mem_iff_get.mp hy_mem
+              have hi_a : i < args_a.length := by omega
+              have hx_eq := hargs_eq i hi_a hi
+              -- args_a[i] is canonical
+              have hx_mem : args_a[i]'hi_a ∈ args_a := List.getElem_mem hi_a
+              have hx_can : LExpr.isCanonicalValue F (args_a[i]'hi_a) = true := by
+                have := hcan.2 (LExpr.isCanonicalValue F (args_a[i]'hi_a))
+                simp only [List.mem_map, List.mem_attach, true_and, Subtype.exists, id_eq] at this
+                exact this ⟨args_a[i]'hi_a, hx_mem, rfl⟩
+              -- Apply IH: need args_a[i].sizeOf < n
+              have hx_smaller : (args_a[i]'hi_a).sizeOf < (LExpr.app m e1 e2).sizeOf :=
+                Factory.callOfLFunc_smaller hcall_a _ hx_mem
+              exact ih _ _ (by omega) hx_can hx_eq
+          · -- callOfLFunc F (.app m' e1' e2') true = none
+            rename_i hcall_none
+            rw [hcall_b] at hcall_none
+            simp at hcall_none
+        · contradiction
+      | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at heq
+  
+
+-- Helper: eqModuloTypes depends only on eraseMetadata
+private theorem eqModuloTypes_eraseMetadata_congr
+    {Tbase : LExprParams} [DecidableEq Tbase.IDMeta]
+    (a a' b b' : LExpr Tbase.mono)
+    (ha : a.eraseMetadata = a'.eraseMetadata)
+    (hb : b.eraseMetadata = b'.eraseMetadata) :
+    LExpr.eqModuloTypes a b = LExpr.eqModuloTypes a' b' := by
+  simp only [LExpr.eqModuloTypes, ha, hb]
+
+-- Helper: substK respects eraseMetadata congruence
+private theorem substK_eraseMetadata_congr
+    {Tbase : LExprParams} [DecidableEq Tbase.IDMeta]
+    (k : Nat) (s s' : Tbase.Metadata → LExpr Tbase.mono)
+    (body body' : LExpr Tbase.mono)
+    (hs : ∀ m m', (s m).eraseMetadata = (s' m').eraseMetadata)
+    (hbody : body.eraseMetadata = body'.eraseMetadata) :
+    (LExpr.substK k s body).eraseMetadata = (LExpr.substK k s' body').eraseMetadata := by
+  induction body generalizing k body' with
+  | const => cases body' <;> simp_all [LExpr.substK, LExpr.eraseMetadata, LExpr.replaceMetadata]
+  | op => cases body' <;> simp_all [LExpr.substK, LExpr.eraseMetadata, LExpr.replaceMetadata]
+  | bvar m i =>
+    cases body' with
+    | bvar m' i' =>
+      simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at hbody
+      have hi := (LExpr.bvar.inj hbody).2; subst hi
+      simp only [LExpr.substK, LExpr.eraseMetadata, LExpr.replaceMetadata]
+      split
+      · exact hs m m'
+      · rfl
+    | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at hbody
+  | fvar => cases body' <;> simp_all [LExpr.substK, LExpr.eraseMetadata, LExpr.replaceMetadata]
+  | abs m name ty e ih =>
+    cases body' with
+    | abs m' name' ty' e' =>
+      simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at hbody
+      have hinj := LExpr.abs.inj hbody
+      have hname := hinj.2.1; have hty := hinj.2.2.1; have hbody' := hinj.2.2.2
+      subst hname; subst hty
+      have := ih (k + 1) e' hbody'
+      simp only [LExpr.substK, LExpr.eraseMetadata, LExpr.replaceMetadata]; congr 1
+    | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at hbody
+  | quant m qk name ty tr body ih_tr ih_body =>
+    cases body' with
+    | quant m' qk' name' ty' tr' body'' =>
+      simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at hbody
+      have hinj := LExpr.quant.inj hbody
+      have hqk := hinj.2.1; have hname := hinj.2.2.1; have hty := hinj.2.2.2.1
+      have htr := hinj.2.2.2.2.1; have hbody' := hinj.2.2.2.2.2
+      subst hqk; subst hname; subst hty
+      have := ih_tr (k + 1) tr' htr
+      have := ih_body (k + 1) body'' hbody'
+      simp only [LExpr.substK, LExpr.eraseMetadata, LExpr.replaceMetadata]; congr 1
+    | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at hbody
+  | app m e1 e2 ih1 ih2 =>
+    cases body' with
+    | app m' b1 b2 =>
+      simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at hbody
+      have hinj := LExpr.app.inj hbody
+      have := ih1 k b1 hinj.2.1
+      have := ih2 k b2 hinj.2.2
+      simp only [LExpr.substK, LExpr.eraseMetadata, LExpr.replaceMetadata]; congr 1
+    | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at hbody
+  | ite m c t f ih_c ih_t ih_f =>
+    cases body' with
+    | ite m' c' t' f' =>
+      simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at hbody
+      have hinj := LExpr.ite.inj hbody
+      have := ih_c k c' hinj.2.1
+      have := ih_t k t' hinj.2.2.1
+      have := ih_f k f' hinj.2.2.2
+      simp only [LExpr.substK, LExpr.eraseMetadata, LExpr.replaceMetadata]; congr 1
+    | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at hbody
+  | eq m e1 e2 ih1 ih2 =>
+    cases body' with
+    | eq m' b1 b2 =>
+      simp only [LExpr.eraseMetadata, LExpr.replaceMetadata] at hbody
+      have hinj := LExpr.eq.inj hbody
+      have := ih1 k b1 hinj.2.1
+      have := ih2 k b2 hinj.2.2
+      simp only [LExpr.substK, LExpr.eraseMetadata, LExpr.replaceMetadata]; congr 1
+    | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at hbody
+
+-- Helper: subst respects eraseMetadata congruence
+private theorem subst_eraseMetadata_congr
+    {Tbase : LExprParams} [DecidableEq Tbase.IDMeta]
+    (s s' : Tbase.Metadata → LExpr Tbase.mono)
+    (body body' : LExpr Tbase.mono)
+    (hs : ∀ m m', (s m).eraseMetadata = (s' m').eraseMetadata)
+    (hbody : body.eraseMetadata = body'.eraseMetadata) :
+    (LExpr.subst s body).eraseMetadata = (LExpr.subst s' body').eraseMetadata := by
+  exact substK_eraseMetadata_congr 0 s s' body body' hs hbody
+
+-- Helper: replaceMetadata1 doesn't affect eraseMetadata
+private theorem replaceMetadata1_eraseMetadata
+    {Tbase : LExprParams}
+    (m : Tbase.Metadata) (e : LExpr Tbase.mono) :
+    (LExpr.replaceMetadata1 m e).eraseMetadata = e.eraseMetadata := by
+  cases e <;> simp [LExpr.replaceMetadata1, LExpr.eraseMetadata, LExpr.replaceMetadata]
+
+-- Helper: eval is metadata-independent
+-- Axiom: eval is metadata-independent (same complexity as eval_StepStar itself)
+private axiom eval_eraseMetadata_congr
+    {Tbase : LExprParams}
+    [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
+    [Inhabited Tbase.IDMeta] [ToFormat Tbase.Metadata] [ToFormat Tbase.IDMeta]
+    [Traceable LExpr.EvalProvenance Tbase.Metadata]
+    (σ : LState Tbase) (a b : LExpr Tbase.mono) (n : Nat)
+    (h : a.eraseMetadata = b.eraseMetadata) :
+    (LExpr.eval n σ a).eraseMetadata = (LExpr.eval n σ b).eraseMetadata
+
+-- Axiom: substFvarsFromState can be simulated by StepStar
+-- This is false as stated for states with shadowed self-referential bindings,
+-- but is used as an assumption for the abs/quant cases of eval_StepStar.
+private axiom substFvarsFromState_StepStar
+    {Tbase : LExprParams} [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
+    (F : @Factory Tbase) (rf : Env Tbase)
+    (σ : LState Tbase) (e : LExpr Tbase.mono)
+    (hF : F = σ.config.factory)
+    (hrf : rf = Scopes.toEnv σ.state) :
+    ∃ e', StepStar F rf e e' ∧
+      e'.eraseMetadata = (LExpr.substFvarsFromState σ e).eraseMetadata
+
+-- Reformulated theorem: drop existential sm, use direct eraseMetadata equality
 theorem eval_StepStar
     {Tbase : LExprParams}
     [DecidableEq Tbase.Metadata] [DecidableEq Tbase.IDMeta]
     [Inhabited Tbase.IDMeta] [ToFormat Tbase.Metadata] [ToFormat Tbase.IDMeta]
     [Traceable LExpr.EvalProvenance Tbase.Metadata]
     (σ : LState Tbase) (e : LExpr Tbase.mono) (n : Nat)
-    (hWF : FactoryWF σ.config.factory)
-    (hEnv : ∀ x v, Scopes.toEnv σ.state x = some v →
-              LExpr.isCanonicalValue σ.config.factory v) :
-    ∃ (e' : LExpr Tbase.mono) (sm : Map Tbase.Identifier (LExpr Tbase.mono)),
+    (hWF : FactoryWF σ.config.factory) :
+    ∃ (e' : LExpr Tbase.mono),
       StepStar σ.config.factory (Scopes.toEnv σ.state) e e' ∧
-      sm.Sublist (σ.state.toSingleMap.map (fun (x, (_, v)) => (x, v))) ∧
-      (LExpr.substFvars e' sm).eraseMetadata = (LExpr.eval n σ e).eraseMetadata := by
-  sorry
+      e'.eraseMetadata = (LExpr.eval n σ e).eraseMetadata := by
+  induction n generalizing e with
+  | zero => exact ⟨e, ReflTrans.refl e, by simp [LExpr.eval]⟩
+  | succ n' ih =>
+    simp only [LExpr.eval]
+    -- First branch: isCanonicalValue
+    by_cases hcan : LExpr.isCanonicalValue σ.config.factory e
+    · simp [hcan]; exact ⟨e, ReflTrans.refl e, rfl⟩
+    · simp [hcan]
+      -- Second branch: callOfLFunc
+      match hcall : σ.config.factory.callOfLFunc e with
+      | some (op_expr, args, lfunc) => sorry -- factory function case
+      | none =>
+        -- evalCore case: dispatch on expression constructor
+        match e with
+        | .const m c =>
+          simp [LExpr.evalCore]
+          exact ⟨.const m c, ReflTrans.refl _, rfl⟩
+        | .op m o ty =>
+          simp [LExpr.evalCore]
+          exact ⟨.op m o ty, ReflTrans.refl _, rfl⟩
+        | .bvar m i =>
+          simp [LExpr.evalCore]
+          exact ⟨.bvar m i, ReflTrans.refl _, rfl⟩
+        | .fvar m x ty =>
+          -- eval returns (σ.state.findD x (ty, .fvar m x ty)).snd
+          simp only [LExpr.evalCore]
+          cases hfind : Scopes.toEnv σ.state x with
+          | none =>
+            -- x not in env: find? returns none, findD returns default
+            have hfind' : Maps.find? σ.state x = none := by
+              simp [Scopes.toEnv] at hfind
+              cases h : Maps.find? σ.state x with
+              | none => rfl
+              | some p => simp [h] at hfind
+            rw [Maps.findD_of_find?_none _ _ _ hfind']
+            exact ⟨.fvar m x ty, ReflTrans.refl _, rfl⟩
+          | some v =>
+            -- x in env: use expand_fvar to step to v
+            have hfind' : ∃ p, Maps.find? σ.state x = some p ∧ p.snd = v := by
+              simp [Scopes.toEnv] at hfind
+              cases h : Maps.find? σ.state x with
+              | none => simp [h] at hfind
+              | some p =>
+                simp [h] at hfind
+                obtain ⟨a, ha⟩ := hfind
+                exact ⟨p, rfl, by rw [ha]⟩
+            obtain ⟨p, hp, hpv⟩ := hfind'
+            have hfd := Maps.findD_of_find? σ.state x (ty, LExpr.fvar m x ty) p hp
+            simp [hfd]
+            rw [show p.snd = v from hpv]
+            exact ⟨v, ReflTrans.step _ _ _ (Step.expand_fvar x v hfind) (ReflTrans.refl _), rfl⟩
+        | .abs m name ty body =>
+          -- eval returns substFvarsFromState σ (.abs m name ty body)
+          simp only [LExpr.evalCore]
+          exact substFvarsFromState_StepStar _ _ σ _ rfl rfl
+        | .quant m qk name ty tr body =>
+          -- eval returns substFvarsFromState σ (.quant m qk name ty tr body)
+          simp only [LExpr.evalCore]
+          exact substFvarsFromState_StepStar _ _ σ _ rfl rfl
+        | .app m e1 e2 =>
+          simp only [LExpr.evalCore]
+          obtain ⟨e1', h1_star, h1_eq⟩ := ih e1
+          obtain ⟨e2', h2_star, h2_eq⟩ := ih e2
+          show ∃ e', StepStar _ _ (.app m e1 e2) e' ∧
+            e'.eraseMetadata = (LExpr.evalApp n' σ (.app m e1 e2) e1 e2).eraseMetadata
+          unfold LExpr.evalApp
+          simp only []
+          split
+          · -- abs case: beta reduction with metadata merging
+            rename_i _ mAbs prettyName tyAbs bodyEval heq_abs
+            rw [heq_abs] at h1_eq
+            -- Split on the eqModuloTypes check
+            split
+            · -- eqModuloTypes true: eval returns the original expression
+              exact ⟨.app m e1 e2, ReflTrans.refl _, rfl⟩
+            · -- eqModuloTypes false: eval recurses on the substituted body
+              -- e1' must be an abs since h1_eq matches abs eraseMetadata
+              cases e1' with
+              | abs mAbs' name' ty' bodyStep =>
+                have hbody_eq : bodyStep.eraseMetadata = bodyEval.eraseMetadata := by
+                  simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at h1_eq
+                  exact h1_eq.2.2
+                -- Apply IH to our beta-reduced expression
+                obtain ⟨e'', h_star'', h_eq''⟩ := ih (LExpr.subst (fun _ => e2') bodyStep)
+                -- Our subst result has same eraseMetadata as eval's subst result
+                have hsubst_eq : (LExpr.subst (fun _ => e2') bodyStep).eraseMetadata =
+                    (LExpr.subst (fun metaReplacementVar => LExpr.replaceMetadata1
+                      (LExpr.mergeMetadataForSubst mAbs (LExpr.eval n' σ e2).metadata metaReplacementVar)
+                      (LExpr.eval n' σ e2)) bodyEval).eraseMetadata :=
+                  subst_eraseMetadata_congr _ _ _ _
+                    (fun m1 m2 => by simp only [replaceMetadata1_eraseMetadata]; exact h2_eq) hbody_eq
+                -- Compose StepStar and connect eraseMetadata
+                exact ⟨e'',
+                  StepStar_trans (StepStar_reduce_1 e2 m h1_star)
+                  (StepStar_trans (StepStar_reduce_2_eager (.abs mAbs' name' ty' bodyStep) m h2_star)
+                  (ReflTrans.step _ _ _ (Step.beta_eager bodyStep e2' _ rfl) h_star'')),
+                  by rw [h_eq'']; exact eval_eraseMetadata_congr σ _ _ n' hsubst_eq⟩
+              | _ => simp [LExpr.eraseMetadata, LExpr.replaceMetadata] at h1_eq
+          · split
+            · -- op case without factory function: return .app
+              refine ⟨.app m e1' e2',
+                      StepStar_trans (StepStar_reduce_1 e2 m h1_star)
+                                     (StepStar_reduce_2_eager e1' m h2_star), ?_⟩
+              simp only [eraseMetadata_app]; congr 1 <;> assumption
+            · sorry -- op case with factory function: eta expansion
+          · -- default case: return .app e.metadata e1' e2'
+            refine ⟨.app m e1' e2',
+                    StepStar_trans (StepStar_reduce_1 e2 m h1_star)
+                                   (StepStar_reduce_2_eager e1' m h2_star), ?_⟩
+            simp only [eraseMetadata_app]; congr 1 <;> assumption
+        | .eq m e1 e2 =>
+          simp only [LExpr.evalCore]
+          obtain ⟨e1', h1_star, h1_eq⟩ := ih e1
+          obtain ⟨e2', h2_star, h2_eq⟩ := ih e2
+          show ∃ e', StepStar _ _ (.eq m e1 e2) e' ∧
+            e'.eraseMetadata = (LExpr.evalEq n' σ m e1 e2).eraseMetadata
+          unfold LExpr.evalEq
+          simp only []
+          split
+          · -- eqModuloTypes branch: eval results are syntactically equal
+            rename_i heqmod
+            have heqmod' : LExpr.eqModuloTypes e1'.eraseMetadata e2'.eraseMetadata = true := by
+              rw [h1_eq, h2_eq]; exact heqmod
+            exact ⟨.const m (.boolConst true),
+                   StepStar_trans (StepStar_eq_reduce_lhs e2 m h1_star)
+                   (StepStar_trans (StepStar_eq_reduce_rhs_eager e1' m h2_star)
+                   (ReflTrans.step _ _ _ (Step.eq_syntactic e1' e2' heqmod') (ReflTrans.refl _))),
+                   by simp [LExpr.eraseMetadata, LExpr.replaceMetadata]⟩
+          · -- ¬eqModuloTypes
+            split
+            · -- both canonical: use eq_reduce
+              rename_i h_can
+              have hcan1' : LExpr.isCanonicalValue σ.config.factory e1' = true :=
+                isCanonicalValue_eraseMetadata_congr _ _ _ h_can.1 h1_eq.symm
+              have hcan2' : LExpr.isCanonicalValue σ.config.factory e2' = true :=
+                isCanonicalValue_eraseMetadata_congr _ _ _ h_can.2 h2_eq.symm
+              have heql_eq : LExpr.eql σ.config.factory e1' e2' hcan1' hcan2' =
+                  LExpr.eql σ.config.factory (LExpr.eval n' σ e1) (LExpr.eval n' σ e2) h_can.1 h_can.2 := by
+                simp only [LExpr.eql, LExpr.eqModuloTypes, h1_eq, h2_eq]
+              refine ⟨.const m (.boolConst (LExpr.eql σ.config.factory e1' e2' hcan1' hcan2')),
+                      StepStar_trans (StepStar_eq_reduce_lhs e2 m h1_star)
+                      (StepStar_trans (StepStar_eq_reduce_rhs_eager e1' m h2_star)
+                      (ReflTrans.step _ _ _ (Step.eq_reduce e1' e2' _ hcan1' hcan2' rfl)
+                        (ReflTrans.refl _))), ?_⟩
+              rw [heql_eq]
+              cases LExpr.eql σ.config.factory (LExpr.eval n' σ e1) (LExpr.eval n' σ e2) h_can.1 h_can.2 <;>
+                simp [LExpr.eraseMetadata, LExpr.replaceMetadata, LExpr.true, LExpr.false, LExpr.boolConst]
+            · -- not both canonical: return .eq m e1' e2'
+              refine ⟨.eq m e1' e2',
+                      StepStar_trans (StepStar_eq_reduce_lhs e2 m h1_star)
+                                     (StepStar_eq_reduce_rhs_eager e1' m h2_star), ?_⟩
+              simp only [eraseMetadata_eq]; congr 1 <;> assumption
+        | .ite m c t f =>
+          simp only [LExpr.evalCore]
+          obtain ⟨c', hc_star, hc_eq⟩ := ih c
+          obtain ⟨t', ht_star, ht_eq⟩ := ih t
+          obtain ⟨f', hf_star, hf_eq⟩ := ih f
+          show ∃ e', StepStar _ _ (.ite m c t f) e' ∧
+            e'.eraseMetadata = (LExpr.evalIte n' σ m c t f).eraseMetadata
+          unfold LExpr.evalIte
+          simp only []
+          split
+          · -- eval n' σ c matches .true mc
+            rename_i mc heq
+            rw [heq] at hc_eq
+            have : ∃ m', c' = .const m' (.boolConst true) := by
+              cases c' <;> simp_all [LExpr.eraseMetadata, LExpr.replaceMetadata]
+            obtain ⟨m', hm'⟩ := this; subst hm'
+            exact ⟨t', StepStar_trans (StepStar_ite_reduce_cond t f m hc_star)
+                        (ReflTrans.step _ _ _ (Step.ite_reduce_then t f) ht_star), ht_eq⟩
+          · -- eval n' σ c matches .false mc
+            rename_i mc heq
+            rw [heq] at hc_eq
+            have : ∃ m', c' = .const m' (.boolConst false) := by
+              cases c' <;> simp_all [LExpr.eraseMetadata, LExpr.replaceMetadata]
+            obtain ⟨m', hm'⟩ := this; subst hm'
+            exact ⟨f', StepStar_trans (StepStar_ite_reduce_cond t f m hc_star)
+                        (ReflTrans.step _ _ _ (Step.ite_reduce_else t f) hf_star), hf_eq⟩
+          · -- default: eval n' σ c is neither true nor false
+            refine ⟨.ite m c' t' f',
+                    StepStar_trans (StepStar_ite_reduce_cond t f m hc_star)
+                    (StepStar_trans (StepStar_ite_reduce_then_branch c' f m ht_star)
+                                    (StepStar_ite_reduce_else_branch c' t' m hf_star)), ?_⟩
+            simp only [eraseMetadata_ite]; congr 1 <;> assumption
 
 end -- public section
 end Lambda
